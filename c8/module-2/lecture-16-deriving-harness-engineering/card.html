@@ -16,6 +16,10 @@ body.read svg.g{display:block;width:100%;max-width:640px;height:auto;margin:16px
 body.read svg.g text{font:500 13px var(--sans);fill:var(--ink)}
 body.read svg.g .s{font-weight:400;font-size:11.5px;fill:var(--ink2)}
 body.read svg.g .ln{stroke:var(--ink3);stroke-width:1.5;fill:none}
+body.read .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;padding:0;list-style:none;font-size:14.5px}
+body.read .legend li{display:flex;align-items:center;gap:8px}
+body.read .legend i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
+body.read .legend .d{background:var(--det)} body.read .legend .p{background:var(--prob)} body.read .legend .h{background:var(--hum)}
 body.read details.acc .b>ul{margin-top:.4em}
 body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
@@ -94,7 +98,12 @@ Links:
 
 <section class="s" id="s04"><h2><span class="n">04</span>Fill your harness card</h2>
 <p>The LLM never changed. Only the rules around it did.</p>
-<svg class="g" viewBox="0 0 580 222" role="img" aria-label="The links and your rules go to the LLM. Its labels are compared with yours. You read the mistakes and write one rule, which the next round reads.">
+<ul class="legend">
+  <li><i class="d"></i><span><b>Deterministic</b>: follows rules, same input, same output</span></li>
+  <li><i class="p"></i><span><b>Probabilistic</b>: the LLM, it predicts</span></li>
+  <li><i class="h"></i><span><b>Human</b>: you</span></li>
+</ul>
+<svg class="g" viewBox="0 0 580 222" role="img" aria-label="Deterministic: the links, your rules, your labels and the compare step. Probabilistic: the LLM. Human: you. The links and your rules go to the LLM. Its labels are compared with yours. You read the mistakes and write one rule, which the next round reads.">
   <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--ink3)" stroke-width="1.4"/></marker></defs>
   <g>
     <rect x="2" y="40" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="61" y="60" text-anchor="middle">The links</text><text class="s" x="61" y="76" text-anchor="middle">labels left out</text>
@@ -102,7 +111,7 @@ Links:
     <rect x="158" y="72" width="100" height="46" rx="10" fill="var(--prob-soft)" stroke="var(--prob)"/><text x="208" y="92" text-anchor="middle">LLM</text><text class="s" x="208" y="108" text-anchor="middle">signal or noise</text>
     <rect x="296" y="6" width="118" height="40" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="355" y="31" text-anchor="middle">Your labels</text>
     <rect x="296" y="72" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="355" y="92" text-anchor="middle">Compare</text><text class="s" x="355" y="108" text-anchor="middle">count two numbers</text>
-    <rect x="452" y="72" width="126" height="46" rx="10" fill="var(--bg2)" stroke="var(--line2)"/><text x="515" y="92" text-anchor="middle">You</text><text class="s" x="515" y="108" text-anchor="middle">write one rule</text>
+    <rect x="452" y="72" width="126" height="46" rx="10" fill="var(--hum-soft)" stroke="var(--hum)"/><text x="515" y="92" text-anchor="middle">Human (you)</text><text class="s" x="515" y="108" text-anchor="middle">write one rule</text>
   </g>
   <g class="ln" marker-end="url(#ah)">
     <path d="M120 63 L156 86"/><path d="M120 131 L156 106"/>
