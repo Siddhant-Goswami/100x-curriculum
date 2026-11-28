@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Practice set: signal from noise | 100xEngineers</title>
-<meta name="description" content="Cohort 8 Module 2, Lecture 16 practice set. Take the links you saved a month ago, let an LLM sort them into signal and noise, and improve its harness one rule at a time. Or bring a problem of your own.">
+<meta name="description" content="Cohort 8 Module 2, Lecture 16 practice set. Teach an LLM which of the links you saved were worth your time, one rule at a time. Or bring a problem of your own.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,15 +12,10 @@
 <script src="/c8/docs.js"></script>
 <style>
 body.read .hcard{border:1.5px dashed var(--line2);border-radius:14px;padding:18px 20px;margin:18px 0;font:13.5px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
-body.read .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;padding:0;list-style:none;font-size:14.5px}
-body.read .legend li{display:flex;align-items:center;gap:8px}
-body.read .legend i{width:14px;height:14px;border-radius:4px;display:block}
-body.read .legend .d{background:var(--det)} body.read .legend .p{background:var(--prob)} body.read .legend .h{background:var(--ink3)}
 body.read svg.g{display:block;width:100%;max-width:640px;height:auto;margin:16px 0}
 body.read svg.g text{font:500 13px var(--sans);fill:var(--ink)}
 body.read svg.g .s{font-weight:400;font-size:11.5px;fill:var(--ink2)}
 body.read svg.g .ln{stroke:var(--ink3);stroke-width:1.5;fill:none}
-body.read .cmd{background:var(--bg2);border-radius:10px;padding:14px 16px;margin:14px 0;font:13.5px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 body.read details.acc .b>ul{margin-top:.4em}
 body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
@@ -38,37 +33,19 @@ body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 <div class="hero">
   <p class="kick">Practice set · After Lecture 16 · Both tracks</p>
   <h1>Signal from noise</h1>
-  <p class="dek">You save more links than you use. Build the harness that tells which ones were worth your time, and make it better one rule at a time.</p>
-  <div class="meta"><span>On your own, about an hour. A sheet and any chat with an LLM are enough. Submit on the LMS before Lecture 17, Fri 4 Dec.</span></div>
+  <p class="dek">Most links you save, you never use. Teach an LLM to tell which ones were worth your time, one rule at a time.</p>
+  <div class="meta"><span>About an hour. A sheet and any chat with an LLM. Submit on the LMS before Lecture 17, Fri 4 Dec.</span></div>
 </div>
 
-<div class="call"><p class="kick">Done equals</p><p>Twenty of your own links labelled, three rounds scored with two numbers, the rules you wrote, and your harness card.</p></div>
+<div class="call"><p class="kick">Done equals</p><p>Twenty links you labelled, three rounds with two numbers each, your rules, and your harness card.</p></div>
 
-<section class="s" id="s01"><h2><span class="n">01</span>One problem everyone has</h2>
-<p>Open what you saved last month. In our own saves, fewer than 15 links in every 100 were ones we used. The rest was noise.</p>
-<p>The job: an LLM reads the links you saved and tells you which ones are worth your time. You teach it how you judge.</p>
-<p>We have built this harness already, so you start from a template: the <a href="/harness-engineering-2/">notes</a>, the <a href="/harness-engineering-2/tutorial/">step-by-step tutorial</a> and the <a href="https://github.com/Siddhant-Goswami/harness-engineering-2" target="_blank" rel="noopener">repo</a>. They were written for another session. Where they say agent, read: an LLM with its instructions and tools.</p>
-<p>Have a problem of your own you would rather solve? <a href="#s08">Use it instead</a>.</p>
-</section>
-
-<section class="s" id="s02"><h2><span class="n">02</span>Label twenty old links</h2>
+<section class="s" id="s01"><h2><span class="n">01</span>Label twenty old links</h2>
+<p>Take twenty links you saved about a month ago, from X, YouTube, Reddit or your browser history. Put them in a sheet and label each one yourself:</p>
 <ul>
-  <li>Open where you save most: X, YouTube, Instagram, Reddit, or your browser history.</li>
-  <li>Take twenty links from about a month ago. Not this week's: you cannot tell yet which ones helped.</li>
-  <li>Put them in a sheet, one row each, with the title or first line you saw when you saved it.</li>
-  <li>Label each one yourself. Keep adding links until at least four are signal.</li>
+  <li><b>signal</b>: you acted on it and it helped.</li>
+  <li><b>noise</b>: you never used it.</li>
 </ul>
-<table>
-  <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
-  <tbody>
-    <tr><td>signal</td><td>You acted on it and it helped.</td></tr>
-    <tr><td>noise</td><td>You never used it.</td></tr>
-    <tr><td>Not sure</td><td>Leave the row out.</td></tr>
-  </tbody>
-</table>
-<p>"I used it in my next project" is signal. "I saved it and it felt important" is not.</p>
-<p>Do not hand this step to an LLM. It knows what is useful in general, not what was useful to you. You are the only one who can mark these, which is the <a href="/c8/module-2/lecture-01-orientation/notes#s05">Verifier's Law</a> from Lecture 1.</p>
-<p>Your sheet needs these columns:</p>
+<p>Not sure? Leave it out. Aim for at least four signal. Only you can label these: that is the <a href="/c8/module-2/lecture-01-orientation/notes#s05">Verifier's Law</a>.</p>
 <div class="scrollx"><table>
   <thead><tr><th>No.</th><th>Link</th><th>Mine</th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr></thead>
   <tbody>
@@ -78,58 +55,46 @@ body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </table></div>
 </section>
 
-<section class="s" id="s03"><h2><span class="n">03</span>Round 1: the LLM labels them, blind</h2>
-<p>Open a new chat. Use a temporary or incognito chat if your app has one, and leave web search off. Paste this, with your twenty links under it and your labels left out.</p>
-<div class="hcard" id="prompt">Below are links one reader saved. For each one, guess whether this reader would find it worth acting on. Reply with one line per link: its number, then signal (worth acting on) or noise (not worth their time). You cannot know for sure: give your best guess for every line.
+<section class="s" id="s02"><h2><span class="n">02</span>Round 1: the LLM labels them, blind</h2>
+<p>New chat, web search off. Paste this with your links under it, without your labels.</p>
+<div class="hcard" id="prompt">Below are links one reader saved. For each one, guess whether this reader would find it worth acting on. Reply with one line per link: its number, then signal or noise. Give your best guess for every line.
 
-What this reader has told you about how they judge links:
+How this reader judges links:
 (nothing yet)
 
 Links:
 1.
 2.</div>
 <p><button class="btn ghost" data-copy="prompt" type="button">Copy the prompt</button></p>
-<p>Put its labels in the Round 1 column, next to yours. Count two numbers.</p>
-<table>
-  <thead><tr><th>Number</th><th>How to count it</th></tr></thead>
-  <tbody>
-    <tr><td>Signal found</td><td>Of the links you marked signal, how many did it mark signal?</td></tr>
-    <tr><td>Noise called signal</td><td>Of the links you marked noise, how many did it mark signal?</td></tr>
-  </tbody>
-</table>
-<p>Skip the share it got right. Most saved links are noise, so an LLM that says noise to everything agrees with you most of the time.</p>
+<p>Put its answers in the Round 1 column and count two numbers:</p>
+<ul>
+  <li><b>Signal found</b>: of your signal links, how many it called signal.</li>
+  <li><b>Noise called signal</b>: of your noise links, how many it called signal.</li>
+</ul>
 </section>
 
-<section class="s" id="s04"><h2><span class="n">04</span>Write one rule, then ask again</h2>
+<section class="s" id="s03"><h2><span class="n">03</span>Add one rule a round</h2>
 <ul>
   <li>Read the rows where you disagree. Find the mistake that repeats.</li>
-  <li>Write it down: what you saw, and what you expected.</li>
-  <li>Turn it into one rule, one sentence long. Put it in the prompt in place of "(nothing yet)".</li>
-  <li>Open a new chat. Same links, the prompt with your rule. Fill the next column and count again.</li>
+  <li>Write one rule, one sentence, in place of "(nothing yet)".</li>
+  <li>New chat, same links. Fill the next column and count again.</li>
 </ul>
-<p>Three rounds at least. Keep every rule, in order, in one file.</p>
-<p>These are three weeks of our own saves: 76 posts, 13 of them signal.</p>
+<p>Three rounds at least. Our own three weeks of saves:</p>
 <table>
   <thead><tr><th>Round</th><th>The rule added</th><th>Signal found</th><th>Noise called signal</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>None yet</td><td>13 of 13</td><td>15 of 63</td></tr>
-    <tr><td>2</td><td>A demo of what an LLM can make (a video, a design) is noise</td><td>10 of 13</td><td>4</td></tr>
+    <tr><td>2</td><td>A demo of what an LLM can make is noise</td><td>10 of 13</td><td>4</td></tr>
     <tr><td>3</td><td>A hype repost of someone else's work is noise</td><td>10 of 13</td><td>1</td></tr>
-    <tr><td>4</td><td>A tool for your own setup is signal, whatever it is shown on</td><td>13 of 13</td><td>4</td></tr>
+    <tr><td>4</td><td>A tool for your own setup is signal</td><td>13 of 13</td><td>4</td></tr>
   </tbody>
 </table>
-<p>The first rule fixed eleven links and threw out three the reader had used. A rule moves the line everywhere, not only where you aimed it. So you count again after every rule, and undo one that made things worse.</p>
-<p>Each rule is a piece of your judgment, written down. That is the rubric from the <a href="/c8/module-2/lecture-15-building-a-second-brain/notes#s08">four steps</a> in Lecture 15.</p>
+<p>A rule moves the line everywhere, not only where you aimed it. Undo a rule that made a number worse.</p>
 </section>
 
-<section class="s" id="s05"><h2><span class="n">05</span>What you just built</h2>
-<p>A harness that gets better every round. Here it is, in three colours.</p>
-<ul class="legend">
-  <li><i class="d"></i>Follows rules: a file, a count, a rule</li>
-  <li><i class="p"></i>Predicts: the LLM</li>
-  <li><i class="h"></i>A person: you</li>
-</ul>
-<svg class="g" viewBox="0 0 580 222" role="img" aria-label="This week's links and your rules go to the LLM. The LLM labels each link signal or noise. Its labels are compared with your labels. You read the mistakes and write one rule. The rule goes into your rules, and the next round reads it.">
+<section class="s" id="s04"><h2><span class="n">04</span>Fill your harness card</h2>
+<p>The LLM never changed. Only the rules around it did.</p>
+<svg class="g" viewBox="0 0 580 222" role="img" aria-label="The links and your rules go to the LLM. Its labels are compared with yours. You read the mistakes and write one rule, which the next round reads.">
   <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--ink3)" stroke-width="1.4"/></marker></defs>
   <g>
     <rect x="2" y="40" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="61" y="60" text-anchor="middle">The links</text><text class="s" x="61" y="76" text-anchor="middle">labels left out</text>
@@ -146,95 +111,55 @@ Links:
   </g>
   <text class="s" x="288" y="214" text-anchor="middle">the next round reads it</text>
 </svg>
-<p>The LLM never changed. Each round, only the rules around it did.</p>
-<p>Two boxes can be handed over. Code can do the comparing. A second LLM can read the mistakes and write the next rule. Two things stay with you: your labels, and the decision that a rule stays only if the two numbers got better.</p>
-</section>
-
-<section class="s" id="s06"><h2><span class="n">06</span>If you code: let it improve itself</h2>
-<p>This part is a bonus. Nothing here is needed to submit.</p>
-<p>The template repo does the same rounds with commands. It needs Python and git.</p>
-<div class="cmd">git clone https://github.com/Siddhant-Goswami/harness-engineering-2
-cd harness-engineering-2
-python3 loop.py next</div>
-<p><code>next</code> looks at the folder and prints the one command to run. It takes you through bringing in your links, labelling them, the blind round and the count. The <a href="/harness-engineering-2/tutorial/">tutorial</a> shows every step with screenshots.</p>
-<p>Then the repo hands over both boxes. This part needs Claude Code, Codex or Hermes. It runs on a whole month of links: yours, labelled, or the made-up month that ships with the repo (about $1.50 in Claude Code).</p>
-<p>Here the first LLM writes a short weekly report from your links, and code scores which links it picked.</p>
-<ul>
-  <li>A second LLM reads the worst week and writes one rule.</li>
-  <li>Code scores again. The rule stays if the score rose. If not, code undoes it.</li>
-  <li>The second LLM never sees your labels and never decides what stays.</li>
-  <li>One week of your labels stays hidden until the end, then is scored once. It shows whether the rules work on links the loop never saw.</li>
-</ul>
-<p>If you run it, add the list of rounds and both final scores to what you submit.</p>
-</section>
-
-<section class="s" id="s07"><h2><span class="n">07</span>Fill your harness card</h2>
-<p>The same five lines as in the lecture, for the harness you just built. Two questions sort the first three lines.</p>
-<ol>
-  <li>Was it given to the LLM before it wrote, or fetched because the LLM asked for it? Fetched is <b>Asks</b>.</li>
-  <li>If it was given: is it written down from earlier use and kept for next time (<b>Remembers</b>), or is it the instructions and pages for this question (<b>Reads</b>)?</li>
-</ol>
-<p>The third column is ours. Write your own: yours may differ, and "nothing" is an honest answer.</p>
+<p>Our answers, to compare with yours:</p>
 <table>
-  <thead><tr><th>Line</th><th>Ask yourself</th><th>Signal from noise, by hand</th></tr></thead>
+  <thead><tr><th>Line</th><th>Signal from noise</th></tr></thead>
   <tbody>
-    <tr><td>Reads</td><td>What is it given before it writes: instructions, pages for this question?</td><td>The prompt, and the twenty links</td></tr>
-    <tr><td>Asks</td><td>What can it request while it answers, that something then fetches?</td><td>Nothing. In the repo, it can ask to open a link and read the page</td></tr>
-    <tr><td>Remembers</td><td>What was written down from earlier use, and is kept for next time?</td><td>The rules, pasted in at the start of every round</td></tr>
-    <tr><td>Checks</td><td>What can stop an answer before anyone acts on it? Verification by rule, by judgment (a second LLM call), a person, or nothing?</td><td>Nothing stops one label. A new rule is checked by you: it stays only if the two numbers got better</td></tr>
-    <tr><td>Record</td><td>Where do you look when it is wrong?</td><td>The sheet: every round's labels, the two numbers, and the mistake behind each rule</td></tr>
+    <tr><td>Reads</td><td>The prompt and the twenty links</td></tr>
+    <tr><td>Asks</td><td>Nothing</td></tr>
+    <tr><td>Remembers</td><td>The rules, pasted in every round</td></tr>
+    <tr><td>Checks</td><td>You: a rule stays only if the numbers got better</td></tr>
+    <tr><td>Record</td><td>The sheet: every round, its numbers, its rule</td></tr>
   </tbody>
 </table>
-<p>Your labels are how you score. They are not a part of the system: the LLM never sees them.</p>
 <div class="hcard" id="blank">HARNESS CARD
 System:
-Its one job:
 LLM and chat app:
 
 Reads      What is it given before it writes?
 Asks       What can it request, that something fetches?
-Remembers  What was written down from earlier use, and kept? Where?
-Checks     What can stop an answer before anyone acts on it? Verification by rule, by judgment (a second LLM call), a person, or nothing?
+Remembers  What was written down from earlier use, and kept?
+Checks     What can stop an answer before anyone acts on it?
 Record     Where do you look when it is wrong?
 
-Round 1, no rules:   signal found    of    , noise called signal    of
+Round 1, no rules:  signal found    of    , noise called signal    of
 Rule 1:
-Round 2:             signal found    of    , noise called signal    of
+Round 2:            signal found    of    , noise called signal    of
 Rule 2:
-Round 3:             signal found    of    , noise called signal    of
+Round 3:            signal found    of    , noise called signal    of
 
-One rule that made a number worse, and what I did about it:
-The next part I would add, and the line it sits on:</div>
+A rule that made a number worse:
+The next part I would add, and its line:</div>
 <p><button class="btn ghost" data-copy="blank" type="button">Copy a blank card</button></p>
 </section>
 
-<section class="s" id="s08"><h2><span class="n">08</span>Your own problem instead</h2>
-<p>If you have a problem you want a harness for, use it in place of the links. The card and the hand-in stay the same.</p>
+<section class="s" id="s05"><h2><span class="n">05</span>Or use your own problem</h2>
 <details class="acc"><summary>Open the steps for your own problem</summary><div class="b">
-<p>Good candidates: the problem you ran the <a href="/c8/module-2/lecture-15-building-a-second-brain/notes#s08">four steps</a> on after Lecture 15, your second brain, or any app you built in this cohort. You need no code. Any chat is the LLM, and you can be every other part by hand.</p>
+<p>Any problem you want a harness for: the one from the <a href="/c8/module-2/lecture-15-building-a-second-brain/notes#s08">four steps</a> in Lecture 15, your second brain, or an app you built. Same card, same hand-in.</p>
 <ul>
-  <li><b>Draw it.</b> Every box between the question going in and the answer coming out, in the three colours.</li>
-  <li><b>Fill the five lines.</b> Doing it by hand counts: if you paste the policy in yourself, that is Reads, done by you.</li>
-  <li><b>Write three questions real people ask,</b> each with its ideal answer. Make at least one judgment-based.</li>
-  <li><b>Ask each one in a new chat.</b> Temporary chat, web search off. Give the LLM only what your five lines say it has.</li>
-  <li><b>Mark each answer</b> right, wrong, or held back. Held back means a check you wrote stopped it before you used it.</li>
-  <li><b>Keep one wrong answer.</b> Its cause usually sits on the line that says "nothing".</li>
-  <li><b>Add one part there, by hand.</b> Paste the page that question needed (Reads). Or keep a note of what was decided and why, and paste it in next time (Remembers). Or write one rule an answer must pass, and hold back any answer that fails it (Checks).</li>
-  <li><b>Ask the same three again</b> and score them the same way. A part earns its place if more answers are right, or fewer wrong ones get through.</li>
+  <li>Write three questions real people ask, each with its ideal answer. One judgment-based.</li>
+  <li>Fill the five lines. Ask each question in a new chat, giving the LLM only what your lines say.</li>
+  <li>Mark each answer right, wrong, or held back by a check.</li>
+  <li>Add one part where a line says "nothing", by hand. Ask again and score the same way.</li>
 </ul>
-<p>All three right the first time? The questions are too easy. Add one whose answer is only in your head.</p>
-<p>On the card, write your rounds as right, wrong and held back, of 3, and the part you added in place of each rule.</p>
 </div></details>
 </section>
 
-<section class="s" id="s09"><h2><span class="n">09</span>Submit it on the LMS</h2>
-<p>One file or one link: your sheet with all three rounds, your rules in order, and your card. Submit it on the LMS before Lecture 17, Fri 4 Dec 2026, and have it open in Lecture 17.</p>
-<p>If a link is private, write a short description in place of its title.</p>
+<section class="s" id="s06"><h2><span class="n">06</span>Submit it on the LMS</h2>
+<p>Your sheet, your rules and your card, in one file or link. Submit before Lecture 17, Fri 4 Dec 2026.</p>
 </section>
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
-  <li><a href="/harness-engineering-2/">The template: notes on the harness that improves itself</a></li>
-  <li><a href="/harness-engineering-2/tutorial/">The template, step by step</a></li>
   <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">The Harness Bench</a></li>
   <li><a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15 notes: from search to understanding</a></li>
   <li><a href="/#L16">Curriculum map</a></li>
