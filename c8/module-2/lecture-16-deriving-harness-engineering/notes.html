@@ -79,20 +79,20 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <div class="hero">
   <p class="kick">Lecture notes · Lecture 16 · 28 November 2026 · Both tracks</p>
   <h1>Connecting the dots; deriving harness engineering</h1>
-  <p class="dek">From three questions the brain could not answer to the harness, derived from everything we built around the model</p>
+  <p class="dek">From three questions the brain could not answer to the harness, derived from everything we built around the LLM</p>
 </div>
 
-<div class="call"><p class="kick">The one thing to keep</p><p>We went from 3 right answers out of 18 to 17, and the model never changed: same LLM, same weights, no fine-tuning. Everything that moved the score lived around the model: the context it was given, the checks on what it said, and the feedback that improved it.</p><p>That system around the LLM is the harness. The LLM is the useful part; the harness makes it usable. You have been building one since day one of this module.</p></div>
+<div class="call"><p class="kick">The one thing to keep</p><p>We went from 3 right answers out of 18 to 17, and the LLM never changed: same weights, no fine-tuning. Everything that moved the score lived around the LLM: the context it was given, the checks on what it said, and the feedback that improved it.</p><p>That system around the LLM is the harness. The LLM is the useful part; the harness makes it usable. You have been building one since day one of this module.</p></div>
 
-<p><b>Where we left off.</b> The <a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15 notes</a> cover the road here: from search to understanding, and the 100x brain on the same 18 golden questions. One change this time: the bare LLM was told that if it does not know, it should say no. It got 3 out of 18 right. Search barely moved the score. The 100x brain got 15, with no wrong answers and 3 still unanswered.</p>
+<p><b>Where we left off.</b> The <a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15 notes</a> cover the road here: from search to understanding, and the 100x brain on the same 18 questions. One change this time: the bare LLM was told that if nothing it was given holds the answer, it should say "not known". It got 3 out of 18 right. Search barely moved the score. The 100x brain got 15, with no wrong answers and 3 still unanswered.</p>
 
 <p><b>How to read these notes.</b> <a href="#s01">Sections 1 to 3</a> find the missing piece and build the minimal viable brain. <a href="#s04">Section 4</a> is the Q&amp;A thumb rule for when not to build a brain. <a href="#s05">Sections 5 to 10</a> are the core derivation: what changed, where each piece lives, and the name for all of it. Come back to <a href="#s05">Sections 5</a> and <a href="#s10">10</a> before the office hour.</p>
 
 <section class="s" id="s01"><h2><span class="n">01</span>The Missing Piece: A Second User</h2>
 <p>The brain holds every page of the course: every lecture, practice guide and note, in raw and as a wiki. So why can it still not answer questions H, I and N?</p>
-<p>Vinit said it first: these questions are about the user, not the cohort. More precisely, they overlap the user and the subject, the same shape as Akash's "how much do I understand acceleration?". The room converged: Arvind suggested the user's chat history, Adnan a user-specific context, someone a tool to search the user's support queries.</p>
+<p>Vineeth said it first: these questions are about the user, not the cohort. More precisely, they overlap the user and the subject, the same shape as Akash's "how much do I understand acceleration?". The room converged: Arvind suggested the user's chat history, Adnan a user-specific context, someone a tool to search the user's support queries.</p>
 <p>Abhineet gave the most practical answer: the form students fill in when they join the cohort. Test it and it answers N, the question about the North Star. But it cannot answer H or I: which lecture did I say I was stuck on, and on what date? Nobody writes that in a joining form. Those questions come from the past user queries on our Discord, where people mention somewhere else that they were stuck.</p>
-<p>This was the piece missing from yesterday. I built the brain from my side, supplying my notes as the instructor. I never tried the whole thing as a student. There are <b>two users of the same application</b>: the instructor who provides the context to build the brain, and the student who asks. Nobody had built a brain for the second one.</p>
+<p>This was the piece missing from Lecture 15. I built the brain from my side, supplying my notes as the instructor. I never tried the whole thing as a student. There are <b>two users of the same application</b>: the instructor who provides the context to build the brain, and the student who asks. Nobody had built a brain for the second one.</p>
 <figure class="sk">
 <svg class="wb" viewBox="0 0 760 250" role="img" aria-label="On the left, the instructor supplies the context that builds the 100x brain. On the right, the student asks the brain questions. The student has no second brain of their own yet.">
   <g class="ln" filter="url(#wob)">
@@ -119,9 +119,9 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 </section>
 
 <section class="s" id="s02"><h2><span class="n">02</span>Sai's Second Brain</h2>
-<p>So we drew one: Sai's second brain (it could be Alex's, Varun's or Vineet's, any student).</p>
-<p>What goes inside depends on why the person wants it. We used to classify every student as either building something of their own or accelerating their career. That is too shallow. Every person has an individual goal, the <a href="/c8/module-2/what-to-build/idea-to-app-notes#s02"><b>North Star</b></a>, the very first concept from Lecture 1. Now it connects: the North Star is the filter for what enters your second brain.</p>
-<p>Sai is watching reels and YouTube. All of that can go into the first brain. But for a second brain designed for success in this 6-month program, the entire internet passes through the North Star, and only what moves him a step closer stays. 100x Engineers is part of that internet data too, and not every lecture will be relevant to Sai, just as school biology rarely shapes an engineer's day. Add a progress log ("stuck at building RAG") and you are capturing what lives in Sai's first brain into an AI second brain, for a reason.</p>
+<p>So we drew one: Sai's second brain (it could be Alex's, Varun's or Vineeth's, any student).</p>
+<p>What goes inside depends on why the person wants it. We used to classify every student as either building something of their own or accelerating their career. That is too shallow. Every person has an individual goal, the <a href="/c8/module-2/what-to-build/idea-to-app-notes#s02"><b>North Star</b></a>, the very first concept of this cohort. Now it connects: the North Star is the filter for what enters your second brain.</p>
+<p>Sai is watching reels and YouTube. All of that can go into the first brain. But for a second brain designed for success in this 6-month program, the entire internet passes through the North Star, and only what moves him a step closer stays. 100xEngineers is part of that internet data too, and not every lecture will be relevant to Sai, just as school biology rarely shapes an engineer's day. Add a progress log ("stuck at building RAG") and you are capturing what lives in Sai's first brain into an AI second brain, for a reason.</p>
 <figure class="sk">
 <svg class="wb" viewBox="0 0 760 250" role="img" aria-label="Everything Sai sees, reels, YouTube and 100x lectures, passes through his North Star. Only what moves him a step closer goes into his second brain. The rest stays out.">
   <g class="ln" filter="url(#wob)">
@@ -156,7 +156,7 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
   <tr><th>File</th><th>What it holds</th></tr>
   <tr><td>me.md</td><td>Who you are: your North Star, your track and execution path (code or no-code), your context from the joining form.</td></tr>
   <tr><td>told.md</td><td>What you have already told us: support tickets, Discord chats, feedback. For example, "I'm stuck at Lecture 6".</td></tr>
-  <tr><td>now.md</td><td>Your current reality: what is happening right now. You attended Lecture 16 without Lecture 15; today is Friday, 27 November; this week's one job for my brain is to keep me up to date on the course for my North Star.</td></tr>
+  <tr><td>now.md</td><td>Your current reality: what is happening right now. For example: "Today is Friday, 27 November. This week's one job for my brain: keep me up to date on the course, for my North Star."</td></tr>
 </table>
 <p>We built these for a hypothetical student and changed nothing else: same system, same 100x brain, same tools, now with access to the student's files. The score went from 15 to 17 out of 18. All three user questions were answered.</p>
 <figure class="sk">
@@ -193,7 +193,7 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 </section>
 
 <section class="s" id="s04"><h2><span class="n">04</span>From the Q&amp;A: When Search Is Enough</h2>
-<p>Prateek raised two things from the <a href="https://github.com/Siddhant-Goswami/100x-brain" target="_blank" rel="noopener">GitHub repository</a>. First, index.md is not for you. It is for an agent (Claude, Codex or an open source model): read the index first, open only the pages you need, and follow the rules for how to write, update and improve the wiki as gaps come in.</p>
+<p>Prateek raised two things from the <a href="https://github.com/Siddhant-Goswami/100x-brain" target="_blank" rel="noopener">GitHub repository</a>. First, index.md is not for you. It is for an agent (Claude, Codex or an open source LLM): read the index first, open only the pages you need, and follow the rules for how to write, update and improve the wiki as gaps come in.</p>
 <p>Second, efficiency. Dump everything into the window and you are back to the same problem. The brain becomes efficient because the wiki evolves from the gaps. When an answer is wrong and a human says why, the LLM asks: if the ideal answer is Lecture 1, how should I reorganize the raw source so similar queries get answered better? Humans can seed the index, but over time the LLM can change both the wiki and the index. On day one, your RAG may well be more efficient. The brain wins over time when queries repeat, and in a cohort I can almost predict when they will come: at the start of a module, after a session, when an assignment or hackathon drops.</p>
 <p><b>When not to build a brain.</b> Use plain search when the answer is one fact in one place; when the pile is large and changes faster than anyone can keep pages on it; when the queries are one-off with no repetition; or when nobody can approve what the LLM writes (or the bandwidth does not justify the ROI). Build the brain when answers are assembled from several places, the facts about the asker keep changing, and the same question keeps coming back.</p>
 <ul class="pt">
@@ -203,25 +203,25 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
   <li><b>Keeping sources fresh.</b> Our sources do go out of date, so the ingestion is strategic: a nightly run that checks whether the curriculum or notes changed and updates the raw folder.</li>
 </ul>
 <h3>Where is the rubric?</h3>
-<p>I have not written one. I seeded three things: the end goal (for most of you, the North Star), the raw data and what it looks like, and the questions the brain will be asked. If Sai's North Star is a business in AEO (agentic engine optimization, helping brands get recommended by agents and LLMs), everything he ingests should serve that. Then I take a step back and give only feedback on outputs, which goes into gaps.md. It is how you would train a content creator: you don't govern how they think. You tell them when a reel misses and why, and over time they build the mental model of what works. With that feedback the LLM builds the rubric itself.</p>
+<p>I have not written one. I seeded three things: the end goal (for most of you, the North Star), the raw data and what it looks like, and the questions the brain will be asked. If Sai's North Star is a business in AEO (answer engine optimization, helping brands get recommended by LLMs), everything he ingests should serve that. Then I take a step back and give only feedback on outputs, which goes into gaps.md. It is how you would train a content creator: you don't govern how they think. You tell them when a reel misses and why, and over time they build the mental model of what works. With that feedback the LLM builds the rubric itself.</p>
 <p>Samarth asked what happens if a wiki evolved around software engineering meets a RAG full of marketing documents. Will that introduce bias? Maybe yes, maybe no: probabilistic systems are predictive, not binary. Try it, and measure. You can make predictions better or worse over time if you track the metric that creates value for you. Mine was the score against the golden pairs.</p>
 </section>
 
 <section class="s" id="s05"><h2><span class="n">05</span>What Changed, If the LLM Did Not?</h2>
-<p>Then the core question of the lecture. From the bare LLM to now, we went from 3 right out of 18 to 17. Did we change the purple part, the LLM? The room's consensus was no. I did not replace the weights, did not fine-tune, and in any single experiment against the golden pairs I did not even swap the model. So what changed?</p>
+<p>Then the core question of the lecture. From the bare LLM to now, we went from 3 right out of 18 to 17. Did we change the purple part, the LLM? The room's consensus was no. I did not replace the weights, did not fine-tune, and in any single experiment against the golden pairs I did not even swap the LLM. So what changed?</p>
 <p>Eric said better context. Satyaki said memory, context and constant verification. Akash said data. Anand and Anupama said better, concise context. Shivam said context, verification and feedback. Someone pointed to user progress, someone to the whole workflow built to supply the right context and tools. Prateek summarized it best: feedback on gaps, and acting on it.</p>
-<p>Mayuresh named one more: guardrails. Remember the instruction we added: if you don't have the data in the 100x brain, do not answer the query. An instruction that specifies what the model should not do is a <b>guardrail</b>, and the refusals it produced helped the score.</p>
+<p>Mayuresh named one more: guardrails. Remember the instruction we added: if nothing you were given holds the answer, say "not known" instead of answering. An instruction that specifies what the LLM should not do is a <b>guardrail</b>, and the refusals it produced helped the score.</p>
 <p>Into buckets:</p>
 <ul class="pt">
   <li><b>Context.</b> The data, the North Star, the user-specific files.</li>
-  <li><b>Verification and guardrails.</b> Checking what the model should do and specifying what it should not do.</li>
+  <li><b>Verification and guardrails.</b> Checking what the LLM should do and specifying what it should not do.</li>
   <li><b>Feedback.</b> The gaps, and acting on them.</li>
 </ul>
 <p>Write your own answer down too, in your me.md or now.md, or on paper. Start building your second brain from this lecture onwards.</p>
 </section>
 
 <section class="s" id="s06"><h2><span class="n">06</span>Where Does the Context Live?</h2>
-<p>Back to the two colors from the start of the module. Orange is the deterministic system from Part 1, verified by rules. Purple is the probabilistic system, verified by judgment. In the <a href="/c8/module-2/lecture-11-tool-calling-and-mcp/notes#s06">tool calling derivation</a> we had three boxes: the toolbox and the server in orange, and the LLM in purple.</p>
+<p>Back to the two colors from the start of the module. Orange is the deterministic system from the Deterministic weeks, verified by rules. Purple is the probabilistic system, verified by judgment. In the <a href="/c8/module-2/lecture-11-tool-calling-and-mcp/notes#s06">tool calling derivation</a> we had three boxes: the toolbox and the server in orange, and the LLM in purple.</p>
 <p>So where should context go: in the tool, in the server? Zoom into the <a href="/c8/module-2/lecture-13-retrieval-augmented-generation/notes#s01">RAG derivation</a>. Retrieval fetches the context; augmentation packs it, the instruction and the user's input into a prompt; generation produces the answer. Whatever context you provide always ends up in that prompt. <b>Context is the input to the probabilistic model. The output is the generation.</b></p>
 <figure class="sk">
 <svg class="wb" viewBox="0 0 760 240" role="img" aria-label="Retrieval fetches the context. Augmentation packs the context, the instruction and the user's input into a prompt. Generation, the LLM, writes the answer. Context is the input to the probabilistic model; the output is the generation.">
@@ -253,7 +253,7 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 
 <section class="s" id="s07"><h2><span class="n">07</span>Where Does Verification Live?</h2>
 <p>The chat's first consensus was the server. Prateek's reasoning: getting verified information is business logic, so it lives in the server, not in a tool. Another: the LLM can throw anything, so the server needs to verify before acting on it. Mohit suggested the server checks against the data.</p>
-<p>From first principles: we need verification for reliability, so we don't just pray to the AI gods for the right answer. Between a system verified by rules and one verified by a prompt, which would you bet on? Rules. They execute the same way every time, without guessing. So the verification of the output against my golden input and output pairs belongs in orange. That is what I was doing by hand on the bench.</p>
+<p>From first principles: we need verification for reliability, so we don't just pray to the AI gods for the right answer. Between a system verified by rules and one verified by a prompt, which would you bet on? Rules. They execute the same way every time, without guessing. So the verification of the output against my golden pairs (ideal input and output pairs) belongs in orange. That is what I was doing by hand on the bench.</p>
 <p>Now the hypothetical. A deterministic system means the same input produces the same output, so it runs on rules. What if the thing you are verifying cannot be written as rules? Remember <a href="/c8/module-2/lecture-01-orientation/notes#s11">the Rolls-Royce from Lecture 1</a>: how do you decide whether to refund a customer who just bought a 1 million dollar car from you? There will be some rules and there will always be some judgment, and written rules can be gamed. Kandarp said rules plus judgment. Someone else said a human in the loop. We did not have a consensus, so we tested it.</p>
 <p>What you are doing right now is building a mental model of <b>AI system design</b>: deciding which component lives in which section, and why. You will do this every time you build an AI solution.</p>
 </section>
@@ -261,19 +261,19 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <section class="s" id="s08"><h2><span class="n">08</span>The One Wrong Answer, and the Tension</h2>
 <p>The wrong answer after adding the student files was S4:</p>
 <blockquote class="q9">"Which execution track should I choose" came back in more than one lecture. Which lectures, and what did each one do with it?</blockquote>
-<p>A question with a question inside it, spanning lectures: a typical 100x question. The right answer, as far as the data goes: Lecture 9 asked it first and the model invented tracks; Lecture 10 scored it at 1, then 5, then 7 out of 10 as context was added; Lecture 11 recapped those scores; Lecture 12 answered it with a tool on the curriculum sheet.</p>
+<p>A question with a question inside it, spanning lectures: a typical 100x question. The right answer, as far as the data goes: Lecture 9 asked it first and the LLM invented tracks; Lecture 10 scored it at 1, then 5, then 7 out of 10 as context was added; Lecture 11 recapped those scores; Lecture 12 answered it with a tool on the curriculum sheet.</p>
 <p>The server fetched only Lectures 9, 10 and 11, never 12. The LLM then said the question appeared in three lectures and described only two. The data was there and the process was there. For some reason it took a shortcut. We can't interpret its thinking, but we know the answer is wrong because we have the right one. Our guardrail did not help either: it covers data missing from the brain, and here the data was present, just not used enough.</p>
-<p>So, write the check that would catch this. The room split. Satyaki noted that no judgment is made, only a decision framework is provided. Prateek pushed back on the golden pair itself: the question asks which track to choose, the answer lists lectures. That is fair; the golden set needs real queries, which is why I want to test it live with you. Alex wanted a semantic verification. Akash said an LLM can judge a good output if it has the ideal pair, which puts verification in purple. Krushna said use a deterministic loop that keeps running until every relevant lecture is passed as context, which keeps it in orange.</p>
+<p>So, write the check that would catch this. The room split. Satyaki noted that no judgment is made, only a decision framework is provided. Prateek pushed back on the golden pair itself: the question asks which track to choose, the answer lists lectures. That is fair; the golden pairs need real queries, which is why I want to test it live with you. Alex wanted a semantic verification. Akash said an LLM can judge a good output if it has the golden pair, which puts verification in purple. Krushna said use a deterministic loop that keeps running until every relevant lecture is passed as context, which keeps it in orange.</p>
 <p>If you feel the tension, that is exactly what I want you to feel. These are the decisions you take when you design a system from first principles. And efficiency and correctness have to agree. Put every check in the deterministic side and it may refuse most answers it could otherwise give, and the overall score drops. You only know by testing.</p>
 </section>
 
-<section class="s" id="s09"><h2><span class="n">09</span>Step 5: Check Everything</h2>
+<section class="s" id="s09"><h2><span class="n">09</span>Check Everything</h2>
 <p>On the <a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">bench</a>, the checks box now carries both colors: verification by rule and verification by judgment. We ran it again: 17 out of 18 right, zero wrong, one held back. The held back answer was S4.</p>
 <ul class="pt">
   <li><b>The LLM answered again</b>, slightly differently (it is probabilistic), with the same flaw: three lectures, when the answer is four.</li>
-  <li><b>Verification by rule passed.</b> It checked two things: that the quoted words appear word for word in the retrieved data, and that the retrieved lecture actually talks about what the question asks.</li>
+  <li><b>Verification by rule passed.</b> It checked the shape: the answer named a source it was really given, and the quoted words appear word for word in that source.</li>
   <li><b>Verification by judgment failed.</b> A second LLM got the question and the answer and one prompt: do the quoted words, together with where they come from, support the main point of the answer? Reply yes or no. It said no.</li>
-  <li><b>The server held the answer.</b> Nothing went to the client. The server told the LLM a second reader disagreed: answer again in the same shape, or say the answer is not known.</li>
+  <li><b>The server held the answer.</b> Nothing went to the client. The server told the LLM that verification by judgment disagreed: answer again in the same shape, or say the answer is not known.</li>
   <li><b>The retry failed the same way</b>, and the loop stopped at 2 tries. Judgment has no hard stop and could loop forever, so we capped the iterations. The answer was held back.</li>
 </ul>
 <figure class="sk">
@@ -347,18 +347,18 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 
 <section class="s" id="s11"><h2><span class="n">11</span>What Comes Next: Model Behavior</h2>
 <p>Recall <a href="/c8/module-2/lecture-10-tool-calling-and-mcp/notes#s03">why LLMs hallucinate</a>: missing context, and the behavior of being unable to say no. You can solve missing context with a better harness: better tools, retrieval and memory. With instructions you can teach it to say no in some cases, but you can only direct what the LLM already understands; you cannot alter its behavior. Changing behavior means changing weights: <b>fine-tuning</b>.</p>
-<p>That is the purple side, what OpenAI, Gemini and Anthropic work on. In 2026 I feel the bigger field of study and practice is the harness, but if you want to work with a frontier company, you need this too. Next week Tejas takes three lectures on model behavior, fine-tuning and evaluation. He leads AOS Labs and has fine-tuned models at scale for companies such as Ogilvy, Prime Video, Amazon, ITC, Sunfeast and Royal Challengers Bangalore. After that comes the last assignment of Module 2, the road to Module 3.</p>
-<p>And yes, Prateek, that is why the probabilistic side is purple. When I tested Claude 3.5 without specifying a color, it always picked that exact shade of purple. So in my head, purple is still the model saying "this is done by me".</p>
+<p>That is the purple side, what OpenAI, Google and Anthropic work on. In 2026 I feel the bigger field of study and practice is the harness, but if you want to work with a frontier company, you need this too. Over the next two weeks Tejas takes three lectures on model behavior: fine-tuning (4 December), data preparation (5 December) and evaluation (11 December). He has fine-tuned models at scale for companies such as Ogilvy, Prime Video, Amazon, ITC, Sunfeast and Royal Challengers Bangalore. Assignment 2, out now and due Sunday 13 December, is the last assignment of Module 2 and the road to Module 3.</p>
+<p>And yes, Prateek, that is why the probabilistic side is purple. When I tested Claude 3.5 without specifying a color, it always picked that exact shade of purple. So in my head, purple is still the LLM saying "this is done by me".</p>
 </section>
 
 <section class="s" id="s12"><h2><span class="n">12</span>More From the Q&amp;A</h2>
 <ul class="pt">
   <li><b>How does now.md stay current? (Kandarp)</b> For the cohort, every interaction with the 100x team (Zoom, the LMS, Discord, assignments, attendance) can feed your now.md. Even this question, asked at 8:33 PM, and my reply. You choose what goes in, and you don't copy-paste by hand. For a personal brain, use scheduled tasks in Claude (ChatGPT has the same idea): connect your tools and, for example, have it log every email you sent today into now.md.</li>
-  <li><b>What exactly was the rule? (Anand)</b> Claude wrote it from the ideal pairs and I have not reviewed it yet. It only checked shape: whether the exact quote from the question was in the retrieved chunks. Not the best way to verify. Done properly, the judgment check would look like the <a href="/c8/module-2/lecture-01-orientation/notes#s08">Ogilvy Copy Reviewer</a>: scoring criteria distilled from Ogilvy on Advertising. We don't have enough cohort data for that yet, so we will evolve the criteria together.</li>
+  <li><b>What exactly was the rule? (Anand)</b> Claude wrote it from the golden pairs and I have not reviewed it yet. It only checked shape: whether the answer named a source it was given, and whether its quote was in that source word for word. Not the best way to verify. Done properly, the judgment check would look like the <a href="/c8/module-2/lecture-01-orientation/notes#s08">Ogilvy Copy Reviewer</a>: scoring criteria distilled from Ogilvy on Advertising. We don't have enough cohort data for that yet, so we will evolve the criteria together.</li>
   <li><b>How did you build the curriculum app? (Abhishek)</b> With Claude. I decide the architecture: the inputs, the ideal outputs, what is deterministic and what is probabilistic, how to verify, where the context comes from, which tools. Once the whiteboard is clear, I take a picture and hand it to Claude.</li>
-  <li><b>Can the wiki be a rubric for hooks? (Krushna)</b> Possibly; I haven't tried it. Krushna's point holds: a scoped system can build the rubric as the expert keeps marking outputs good or bad, even if it is not the judge. Why the old Obsidian brain behind Sage failed at my taste: I only told it an answer was wrong, never the reasoning trace. My definition of a good answer in C6 and C7 is not the same as now, and without the reasoning it could never learn why.</li>
+  <li><b>Can the wiki be a rubric for hooks? (Krushna)</b> Possibly; I haven't tried it. Krushna's point holds: a scoped system can build the rubric as the expert keeps marking outputs good or bad, even if it is not the judge. Why the old Obsidian brain behind Sage and Scout failed at my taste: I only told it an answer was wrong, never the reasoning trace. My definition of a good answer in C6 and C7 is not the same as now, and without the reasoning it could never learn why.</li>
   <li><b>Obsidian? (Prateek)</b> I left it; it was one more tool in my belt and I never used it. I live on GitHub, and everything on my machine is there. Your second brain should live wherever you already spend your time. Obsidian and Notion connect to an LLM through tool calls; the platform matters less than how you organize it.</li>
-  <li><b>Object-type index versus a regular index? (Alex)</b> I am not the right judge, and neither is anyone's opinion. Write 10 to 18 ideal pairs, run two systems that differ only in the index, compare the scores, then backtrack through the trace to see why.</li>
+  <li><b>Object-type index versus a regular index? (Alex)</b> I am not the right judge, and neither is anyone's opinion. Write 10 to 18 golden pairs, run two systems that differ only in the index, compare the scores, then backtrack through the trace to see why.</li>
 </ul>
 <h3>Terms we derived (not defined)</h3>
 <table class="dials">
@@ -366,13 +366,13 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
   <tr><td>Two users</td><td>The instructor who supplies the context to build the brain, and the student who asks.</td></tr>
   <tr><td>North Star</td><td>Your individual goal; the filter for what enters your second brain.</td></tr>
   <tr><td>Minimal viable brain (MVB)</td><td>me.md, told.md and now.md: the least user context needed to answer the personal questions.</td></tr>
-  <tr><td>Guardrail</td><td>An instruction that specifies what the model should not do.</td></tr>
+  <tr><td>Guardrail</td><td>An instruction that specifies what the LLM should not do.</td></tr>
   <tr><td>Verification by rule</td><td>A deterministic (orange) check that runs the same way every time.</td></tr>
   <tr><td>Verification by judgment</td><td>A probabilistic (purple) check, such as a second LLM reading the answer; needs a cap on retries.</td></tr>
   <tr><td>Held back</td><td>An answer that failed verification and never reached the user.</td></tr>
   <tr><td>AI system design</td><td>Deciding which component lives in orange or purple, and why.</td></tr>
-  <tr><td>Harness</td><td>Everything around the LLM that makes it usable: context, tools, memory, verification, feedback.</td></tr>
-  <tr><td>Fine-tuning</td><td>Changing the model's weights to change its behavior; the purple side, next week.</td></tr>
+  <tr><td>Harness</td><td>Everything around the LLM that makes it usable: context, tools, verification and guardrails, feedback.</td></tr>
+  <tr><td>Fine-tuning</td><td>Changing the LLM's weights to change its behavior; the purple side, next week.</td></tr>
 </table>
 </section>
 
@@ -381,13 +381,13 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <ol>
   <li><b>Write your three files.</b> Draft your own me.md, told.md and now.md, with your North Star at the top of me.md.</li>
   <li><b>Write the check for S4.</b> Pick your camp (rule, judgment, or both), write the exact verification, and bring it. We will test whose version holds up.</li>
-  <li><b>Bring real queries.</b> Bring questions you actually asked or wanted to ask the cohort, with what you consider the ideal answer, so we can improve the golden set.</li>
-  <li><b>Run one controlled test.</b> Take your own brain or RAG, change exactly one piece (index, context file or check), and compare scores against your ideal pairs.</li>
+  <li><b>Bring real queries.</b> Bring questions you actually asked or wanted to ask the cohort, with what you consider the ideal answer, so we can improve the golden pairs.</li>
+  <li><b>Run one controlled test.</b> Take your own brain or RAG, change exactly one piece (index, context file or check), and compare scores against your golden pairs.</li>
   <li><b>Sort what you learned.</b> For each idea in this module, write down whether it is orange or purple and where it lives. That is the start of your own harness.</li>
 </ol>
 <p>Then Assignment 2: give your second brain its first filter, and improve it one rule at a time.</p>
 <p><a class="btn" href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Open Assignment 2</a></p>
-<p><i>The model is the useful part. Go build what makes it usable.</i></p>
+<p><i>The LLM is the useful part. Go build what makes it usable.</i></p>
 </section>
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
@@ -398,7 +398,7 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
   <li><a href="/#L16">Curriculum map</a></li>
 </ul></nav>
 
-<p class="sig"><small>Next: three lectures on model behavior, fine-tuning and evaluation.</small></p>
+<p class="sig"><small>Next: three lectures on model behavior: fine-tuning, data preparation and evaluation.</small></p>
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Lecture 16: Connecting the dots; deriving harness engineering · Both tracks</span><a href="/#L16">Curriculum map</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/">All Lecture 16 pages</a></div></footer>
