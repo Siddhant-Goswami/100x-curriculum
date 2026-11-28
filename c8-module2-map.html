@@ -916,7 +916,7 @@ var STOPS = [
   {id:'L18',n:18,w:12,d:'Sat',x:2615,y:940,nocode:{},code:{},kw:'data preparation dataset clean'},
   {id:'L19',n:19,w:13,d:'Fri',x:2545,y:1105,kw:'evaluation evals rubric llm as judge golden dataset'},
   {id:'A2',kind:'bridge',br:'a2',num:'A2',t:'Assignment 2: the bridge to agents',type:'Assignment 2 · Bridge',x:2850,y:985,
-    can:'Right after Lecture 19, the last Probabilistic lecture, cross this bridge. Assignment 2 is how you unlock the agents module (Module 3).',
+    can:'Released after Lecture 16, due Sun 13 Dec. Teach an LLM to tell signal from noise in what you save, with your North Star as the filter, one rule at a time. Handing it in unlocks the agents module (Module 3).',
     kw:'assignment 2 bridge unlock agents module 3'},
   {id:'M1',kind:'m3',m:1,num:'M1',x:3000,y:905},
   {id:'M2',kind:'m3',m:2,num:'M2',x:3030,y:775},
@@ -1013,7 +1013,7 @@ function status(s){
     if(days(TODAY,d(2026,11,12))>=0) return {cls:'st-active',txt:'Due before L11, Thu 12 Nov',hot:true};
     return {cls:'st-held',txt:'After Lecture 10 · practice set'};
   }
-  if(s.id==='A2') return P3_UNLOCKED ? {cls:'st-next',txt:'Open now · unlocks Module 3',hot:true} : {cls:'st-up',txt:'After Lecture 19'};
+  if(s.id==='A2') return {cls:'st-next',txt:'Open now · due Sun 13 Dec · unlocks Module 3',hot:true};
   if(s.kind==='m3') return {cls:'st-locked',txt:'Locked · Module 3'};
   if(s.id==='cap') return {cls:'st-locked',txt:'After Module 3'};
   if(s.id==='b2') return TODAY<=FIRST_PROOF ? {cls:'st-active',txt:'Self-paced · Week 0'} : {cls:'st-held',txt:'Week 0 · done'};
@@ -1302,7 +1302,7 @@ REGIONS.forEach(function(r){ var C=CONTS[r.c];
 });
 /* Bridge labels (level 1+) */
 TRAVEL.filter(function(s){ return s.kind==='bridge'; }).forEach(function(s){ var B=s.cont;
-  var sub = s.id==='b3' ? 'Due '+fmt(s.due)+' · into Deterministic' : s.id==='HK' ? 'After Lecture 8 · '+fmt(s.date)+' to '+fmt(s.end) : s.id==='A2' ? 'After Lecture 19 · unlocks Module 3' : 'After Module 3 · to your North Star';
+  var sub = s.id==='b3' ? 'Due '+fmt(s.due)+' · into Deterministic' : s.id==='HK' ? 'After Lecture 8 · '+fmt(s.date)+' to '+fmt(s.end) : s.id==='A2' ? 'Due Sun 13 Dec · unlocks Module 3' : 'After Module 3 · to your North Star';
   addItem('<span class="k">Bridge</span><span class="n">'+esc(B.name)+'</span><span class="m">'+sub+'</span>', s.blabel[0], s.blabel[1], 1, 3, 'bl halo', {tag:'button','data-stop':s.id,'aria-label':'Bridge: '+B.name+'. '+sub});
 });
 /* Stop pins */
@@ -1619,7 +1619,7 @@ function stopCard(s, focus){
   }
   if(s.id==='b3') h += '<div class="law"><b>WHY A BRIDGE</b>What to build ends with a process you have run once by hand, with a number attached. Do not automate anything on the card during the 21 days: it is the input to Week 1, where Deterministic starts turning it into a system.</div>';
   if(s.id==='HK') h += '<div class="law"><b>WHY A BRIDGE</b>Deterministic ends with Lecture 8 and a deployed MVP. The hackathon runs '+fmt(s.date)+' to '+fmt(s.end)+(s.results?', with results on '+fmt(s.results):'')+'. Then Lecture 9 opens Probabilistic, where nothing is guaranteed to repeat.</div>';
-  if(s.id==='A2') h += '<div class="law"><b>WHY A BRIDGE</b>Probabilistic ends with Lecture 19. Assignment 2 puts what you built there to work, and handing it in is what unlocks Module 3.</div>';
+  if(s.id==='A2') h += '<div class="law"><b>WHY A BRIDGE</b>Released after Lecture 16, due Sun 13 Dec, after Lecture 19 closes Probabilistic. Assignment 2 puts the harness to work on what you save, and handing it in is what unlocks Module 3.</div>';
   if(s.id==='cap') h += '<div class="law"><b>THE LAST BRIDGE</b>Module 3 ends, the capstone begins. It is built for the North Star you wrote at the start, and measured against it.</div>';
   if(s.done && !upcomingLec(s)){
     var open=cpOpen(s), on=cpDone(s);

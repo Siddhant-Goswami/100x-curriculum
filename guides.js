@@ -905,6 +905,11 @@ GUIDES.L16 = { all: {
   hub: {link:'l16Notes', title:'Open the Lecture 16 notes', sub:'The LLM never changed: the harness, with the whiteboard', more:[['l16Bench','Harness Bench'],['l16Card','Assignment 2: signal from noise']]}
 }};
 
+/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 13 Dec 2026. */
+GUIDES.A2 = { all: {
+  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: your North Star as the filter, one rule at a time', more:[['l16Notes','Lecture 16 notes']]}
+}};
+
 /* No-code side of the separate practicals: each card opens that track's own notes page (notes-no-code, beside the code notes). */
 GUIDES.L3.nocode = {
   hub: {link:'l03NotesNoCode', title:'Open the Lecture 3 notes', sub:'No-code track: Decide what it does, then draw it', more:[['l03OfficeHour','Office hour, 1 Oct']]}
