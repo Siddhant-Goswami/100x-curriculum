@@ -899,7 +899,7 @@ GUIDES.L15 = { all: {
 
 /* Lecture 16, both tracks: the overview, the Harness Bench and the harness card. Notes follow the lecture. */
 /* Held back. Full hub: {link:'l16Hub', title:'Open the Lecture 16 pages', sub:'The overview, the Harness Bench and the harness card', more:[['l16Bench','Harness Bench'],['l16Card','Harness card']]} */
-/* 28 Nov: the Harness Bench is open (its redirect is gone); the card page is open too and is now the practice set: the signal-from-noise harness from Harness Engineering 2.0 by default, the learner's own problem as the alternative; the overview is still held back. */
+/* 28 Nov: the Harness Bench is open (its redirect is gone); the card page is open too and is now the practice set: one exercise for everyone, the signal-from-noise harness (from Harness Engineering 2.0, not linked); the overview is still held back. */
 GUIDES.L16 = { all: {
   hub: {link:'l16Bench', title:'Open the Harness Bench', sub:'One LLM, eighteen questions, four parts you switch on and off', more:[['l16Card','Practice set: signal from noise']]}
 }};
