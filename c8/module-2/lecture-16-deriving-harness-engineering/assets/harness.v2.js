@@ -295,7 +295,7 @@
       '<details class="named"><summary class="lab">Everything around the LLM has one name. Guess it, then open this.</summary><p class="big">The harness</p><p>Everything around the LLM: what it reads, what it can ask for, what the system remembers, what checks the answer, and the record of what crossed. Arranging those parts, and measuring each one, is harness engineering.</p></details>' +
       '<p class="q">Now the same three moves on something you already have: the links you saved.</p>' +
       '<ol class="take plain"><li>Let an LLM sort them into signal and noise.</li><li>Find the ones it got wrong.</li><li>Add one rule that catches them, and count again.</li></ol>' +
-      '<div class="row"><a class="btn go" href="' + BASE + 'card">Open the practice set</a><button class="btn ghost" id="again">Start again</button></div>';
+      '<div class="row"><a class="btn go" href="' + BASE + 'card">Open Assignment 2</a><button class="btn ghost" id="again">Start again</button></div>';
   }
 
   /* ---------- drawing and moving ---------- */

@@ -166,7 +166,8 @@ var GUIDE_LINKS = {
   l15Brain: 'https://github.com/Siddhant-Goswami/100x-brain',  /* the 100x brain: raw/ sources, wiki/ pages, served at /api/brain (api/_brain.mjs packed by its tools/pack.py) */
   l16Hub: '/c8/module-2/lecture-16-deriving-harness-engineering/',
   l16Bench: '/c8/module-2/lecture-16-deriving-harness-engineering/bench',  /* replays recorded real-model runs (assets/runs/, built by _plan/lecture-16/record2.mjs); calls no model */
-  l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',
+  l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',  /* Assignment 2 */
+  l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
   l11Checklist: '/c8/module-2/checklist/',  /* Before Lecture 11: everything from the probabilistic half so far, as ticks */
   groqPlay: 'https://console.groq.com/playground',
   l02Bridge: '/c8/module-2/lecture-02-what-is-an-interface/notes#s05',
@@ -888,7 +889,7 @@ GUIDES.L14 = { code: {
 /* Lectures held back (27 Nov): the map card shows Coming soon even on or after the day, and the overview, brief and
    Lecture 16 pages redirect to the map (vercel.json). Only the Brain Bench is open. To bring them back: delete COMING_SOON
    and the five redirects, and restore the two hubs kept in the comments below. */
-var COMING_SOON = {L16:1};
+var COMING_SOON = {};
 
 /* Lecture 15, both tracks: the notes (28 Nov) and the Brain Bench. The overview and the Your brain brief stay held back
    (their redirects are still in vercel.json), because the lecture did not run the by-hand brief.
@@ -899,9 +900,9 @@ GUIDES.L15 = { all: {
 
 /* Lecture 16, both tracks: the overview, the Harness Bench and the harness card. Notes follow the lecture. */
 /* Held back. Full hub: {link:'l16Hub', title:'Open the Lecture 16 pages', sub:'The overview, the Harness Bench and the harness card', more:[['l16Bench','Harness Bench'],['l16Card','Harness card']]} */
-/* 28 Nov: the Harness Bench is open (its redirect is gone); the card page is open too and is now the practice set: one exercise for everyone, the signal-from-noise harness (from Harness Engineering 2.0, not linked); the overview is still held back. */
+/* 29 Nov: notes live (the user's own post-read, word for word, with sketches); the card page is Assignment 2: one exercise for everyone, the signal-from-noise harness (from Harness Engineering 2.0, not linked); the overview is still held back. */
 GUIDES.L16 = { all: {
-  hub: {link:'l16Bench', title:'Open the Harness Bench', sub:'One LLM, eighteen questions, four parts you switch on and off', more:[['l16Card','Practice set: signal from noise']]}
+  hub: {link:'l16Notes', title:'Open the Lecture 16 notes', sub:'The LLM never changed: the harness, with the whiteboard', more:[['l16Bench','Harness Bench'],['l16Card','Assignment 2: signal from noise']]}
 }};
 
 /* No-code side of the separate practicals: each card opens that track's own notes page (notes-no-code, beside the code notes). */
@@ -1039,6 +1040,14 @@ var RECAP = {
       '"How much do I understand acceleration?" has no source to search. The answer is only in a head.',
       'Four steps to capture a judgment: frequent queries, sort by verifiable, reasoning trace, rubric.',
       'Same 18 questions: the LLM alone got 3, search 4 with 5 wrong, the 100x brain 15 (marks corrected after class).'
+    ]}},
+  L16: { all: {
+    line: 'The LLM never changed: 3 right out of 18 became 17 because of everything around it, the context, the checks and the feedback. That system around the LLM is the harness.',
+    points: [
+      'The brain could not answer three questions about the asker. A second user, the student, needs a brain too.',
+      'Three files, me.md, told.md and now.md, took the 100x brain from 15 to 17 of 18.',
+      'Context is the input to the LLM. Verification by rule is orange; verification by judgment is purple.',
+      'One wrong answer passed the rule, failed the judgment and was held back: 17 right, 0 wrong.'
     ]}}
 };
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Practice set: signal from noise | 100xEngineers</title>
-<meta name="description" content="Cohort 8 Module 2, Lecture 16 practice set. Teach an LLM which of the links you saved were worth your time, one rule at a time.">
+<title>Assignment 2: signal from noise | 100xEngineers</title>
+<meta name="description" content="Cohort 8 Module 2, Assignment 2, after Lecture 16. Your North Star is the filter for what enters your second brain: teach an LLM to use it on the links you saved, one rule at a time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@ body.read .legend li{display:flex;align-items:center;gap:8px}
 body.read .legend i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
 body.read .legend .d{background:var(--det)} body.read .legend .p{background:var(--prob)} body.read .legend .h{background:var(--hum)}
 body.read details.acc .b>ul{margin-top:.4em}
-body.read #blank{white-space:pre;overflow-x:auto;overflow-wrap:normal}
+body.read #blank,body.read #me{white-space:pre;overflow-x:auto;overflow-wrap:normal}
 body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
 <script src="/analytics.js" defer></script>
@@ -29,25 +29,37 @@ body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 <body data-page="l16-card" class="read">
 <header class="top"><div class="in">
   <a class="brand" href="/#L16">100x<b>·</b><span>C8 Module 2</span></a>
-  <nav aria-label="Lecture 16 pages"><a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">Harness Bench</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Practice set</a></nav>
+  <nav aria-label="Lecture 16 pages"><a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">Harness Bench</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Notes</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a></nav>
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
 <div class="wrap">
   <main>
 <details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
 <div class="hero">
-  <p class="kick">Practice set · After Lecture 16 · Both tracks</p>
+  <p class="kick">Assignment 2 · After Lecture 16 · Both tracks</p>
   <h1>Signal from noise</h1>
-  <p class="dek">Most links you save, you never use. Teach an LLM to tell which ones were worth your time, one rule at a time.</p>
-  <div class="meta"><span>About an hour. A sheet and any chat with an LLM. Submit on the LMS before Lecture 17, Fri 4 Dec.</span></div>
+  <p class="dek">Your North Star is the filter for what enters your second brain. Teach an LLM to use it, one rule at a time.</p>
+  <div class="meta"><span>About an hour. A sheet, a text file and any chat with an LLM. Submit on the LMS before Lecture 17, Fri 4 Dec.</span></div>
 </div>
 
-<div class="call"><p class="kick">Done equals</p><p>Twenty links you labelled and your harness card.</p></div>
+<div class="call"><p class="kick">Done equals</p><p>Twenty links you labelled, your me.md with its rules, and your harness card.</p></div>
 
-<section class="s" id="s01"><h2><span class="n">01</span>Label twenty old links</h2>
+<section class="s" id="s01"><h2><span class="n">01</span>Write your North Star in me.md</h2>
+<p>me.md is the first of the <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes#s06">three files</a> of your second brain. Start it in any text editor. The rules section stays empty for now.</p>
+<div class="hcard" id="me"># Me
+
+## My North Star
+By [month and year], I am [role] doing [thing] at [level, income or scale].
+
+## How I judge what I save
+(nothing yet)</div>
+<p><button class="btn ghost" data-copy="me" type="button">Copy me.md</button></p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Label twenty old links</h2>
 <p>Take twenty links you saved about a month ago, from X, YouTube, Reddit or your browser history. In a sheet, write each one's title or first line, then label it yourself:</p>
 <ul>
-  <li><b>signal</b>: you acted on it and it helped.</li>
+  <li><b>signal</b>: it moved you closer to your North Star. You acted on it and it helped.</li>
   <li><b>noise</b>: you never used it.</li>
 </ul>
 <p>Not sure? Swap it for another. Fewer than four signal? Add older links. Only you can label these: that is the <a href="/c8/module-2/lecture-01-orientation/notes#s05">Verifier's Law</a>.</p>
@@ -60,12 +72,12 @@ body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </table></div>
 </section>
 
-<section class="s" id="s02"><h2><span class="n">02</span>Round 1: the LLM labels them, blind</h2>
-<p>Open a temporary chat, web search off. Paste this, then copy only the No. and Link columns under "Links".</p>
-<div class="hcard" id="prompt">Below are links one reader saved. For each one, guess whether this reader would find it worth acting on. Reply with one line per link: its number, then signal or noise. Give your best guess for every line.
+<section class="s" id="s03"><h2><span class="n">03</span>Round 1: the LLM labels them, blind</h2>
+<p>Open a temporary chat, web search off. Paste this, then your me.md, then only the No. and Link columns.</p>
+<div class="hcard" id="prompt">Below is me.md, then links I saved. For each link, guess whether it moves me closer to my North Star. Reply with one line per link: its number, then signal or noise. Give your best guess for every line.
 
-How this reader judges links:
-(nothing yet)
+me.md:
+
 
 Links:
 1.
@@ -78,12 +90,16 @@ Links:
 </ul>
 </section>
 
-<section class="s" id="s03"><h2><span class="n">03</span>Add one rule a round</h2>
+<section class="s" id="s04"><h2><span class="n">04</span>Give feedback, then add one rule</h2>
 <ul>
-  <li>Read the rows where you disagree. Two wrong the same way is a pattern.</li>
-  <li>Write one rule, one sentence, about a kind of link. Never name a link: the rule must work on one you save tomorrow.</li>
-  <li>The first rule replaces "(nothing yet)". Each later rule goes on a new line under the last.</li>
-  <li>New temporary chat, same LLM, same links. Fill the next column and count again.</li>
+  <li>Read the rows where you disagree. In a file called gaps.md, write each one and why. The reason, not just "wrong".</li>
+  <li>In a new chat, paste gaps.md and ask for one rule:</li>
+</ul>
+<div class="hcard" id="rule">Here is where an LLM judged my saved links wrong, and why. Write one rule, one sentence, that would fix the pattern. Describe a kind of link. Never name a link: the rule must work on one I save tomorrow.</div>
+<p><button class="btn ghost" data-copy="rule" type="button">Copy the ask</button></p>
+<ul>
+  <li>Keep the rule only if you agree, or rewrite it. Add it under "How I judge what I save" in me.md, one rule per line.</li>
+  <li>New temporary chat, same LLM, same links, the new me.md. Fill the next column and count again.</li>
 </ul>
 <p>Three rounds at least. None wrong in round 1? Add ten more links.</p>
 <p>Ours, on 76 links:</p>
@@ -96,32 +112,32 @@ Links:
     <tr><td>4</td><td>A tool for your own setup is signal</td><td>13 of 13</td><td>4 of 63</td></tr>
   </tbody>
 </table>
-<p>A rule moves the line everywhere, not only where you aimed it. Made a number worse? Delete that rule, keep its row on the card, and write a different one. With twenty links, a change of one is weak evidence.</p>
+<p>A rule moves the line everywhere, not only where you aimed it. Made a number worse? Delete it from me.md, keep its row on the card, and try a different one. With twenty links, a change of one is weak evidence.</p>
 </section>
 
-<section class="s" id="s04"><h2><span class="n">04</span>Fill your harness card</h2>
-<p>The LLM never changed. Only the rules around it did.</p>
+<section class="s" id="s05"><h2><span class="n">05</span>Fill your harness card</h2>
+<p>The LLM never changed. Only me.md did.</p>
 <ul class="legend">
   <li><i class="d"></i>Deterministic</li>
   <li><i class="p"></i>Probabilistic</li>
   <li><i class="h"></i>Human</li>
 </ul>
-<svg class="g" viewBox="0 0 580 222" role="img" aria-label="Deterministic: the links, your rules, your labels and the compare step. Probabilistic: the LLM. Human: you. The links and your rules go to the LLM. Its labels are compared with yours. You read the mistakes and write one rule, which the next round reads.">
+<svg class="g" viewBox="0 0 580 222" role="img" aria-label="Deterministic: the links, me.md, your labels and the compare step. Probabilistic: the LLM. Human: you. The links and me.md go to the LLM. Its labels are compared with yours. You write why it was wrong in gaps.md, approve one rule, and the rule goes into me.md for the next round.">
   <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--ink3)" stroke-width="1.4"/></marker></defs>
   <g>
     <rect x="2" y="40" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="61" y="60" text-anchor="middle">The links</text><text class="s" x="61" y="76" text-anchor="middle">it reads these</text>
-    <rect x="2" y="108" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="61" y="128" text-anchor="middle">Your rules</text><text class="s" x="61" y="144" text-anchor="middle">it remembers these</text>
+    <rect x="2" y="108" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="61" y="128" text-anchor="middle">me.md</text><text class="s" x="61" y="144" text-anchor="middle">North Star + rules</text>
     <rect x="158" y="72" width="100" height="46" rx="10" fill="var(--prob-soft)" stroke="var(--prob)"/><text x="208" y="92" text-anchor="middle">LLM</text><text class="s" x="208" y="108" text-anchor="middle">signal or noise</text>
     <rect x="296" y="6" width="118" height="40" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="355" y="31" text-anchor="middle">Your labels</text>
     <rect x="296" y="72" width="118" height="46" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="355" y="92" text-anchor="middle">Compare</text><text class="s" x="355" y="108" text-anchor="middle">count two numbers</text>
-    <rect x="452" y="72" width="126" height="46" rx="10" fill="var(--hum-soft)" stroke="var(--hum)"/><text x="515" y="92" text-anchor="middle">Human (you)</text><text class="s" x="515" y="108" text-anchor="middle">write one rule</text>
+    <rect x="452" y="72" width="126" height="46" rx="10" fill="var(--hum-soft)" stroke="var(--hum)"/><text x="515" y="92" text-anchor="middle">Human (you)</text><text class="s" x="515" y="108" text-anchor="middle">why, in gaps.md</text>
   </g>
   <g class="ln" marker-end="url(#ah)">
     <path d="M120 63 L156 86"/><path d="M120 131 L156 106"/>
     <path d="M258 95 L294 95"/><path d="M355 46 L355 70"/><path d="M414 95 L450 95"/>
     <path d="M515 118 L515 196 L61 196 L61 156" stroke-dasharray="4 4"/>
   </g>
-  <text class="s" x="288" y="214" text-anchor="middle">the next round reads it</text>
+  <text class="s" x="288" y="214" text-anchor="middle">one rule you approve goes into me.md</text>
 </svg>
 <div class="hcard" id="blank">MY HARNESS CARD
 
@@ -138,18 +154,18 @@ One box in the picture I would hand over next, and to what
 <p><button class="btn ghost" data-copy="blank" type="button">Copy a blank card</button></p>
 </section>
 
-<section class="s" id="s05"><h2><span class="n">05</span>Submit it on the LMS</h2>
-<p>Paste your card and a link to your sheet, shared so anyone with the link can view. Submit before Lecture 17, Fri 4 Dec 2026.</p>
+<section class="s" id="s06"><h2><span class="n">06</span>Submit it on the LMS</h2>
+<p>Paste your card and your me.md, with a link to your sheet shared so anyone with the link can view. Submit before Lecture 17, Fri 4 Dec 2026.</p>
 </section>
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes: the LLM never changed</a></li>
   <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">The Harness Bench</a></li>
-  <li><a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15 notes: from search to understanding</a></li>
   <li><a href="/#L16">Curriculum map</a></li>
 </ul></nav>
   </main>
 </div>
-<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Lecture 16: practice set</span><a href="/#L16">Curriculum map</a></div></footer>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Lecture 16: Assignment 2</span><a href="/#L16">Curriculum map</a></div></footer>
 <script>
 document.querySelectorAll('[data-copy]').forEach(function (b) {
   var label = b.textContent;
