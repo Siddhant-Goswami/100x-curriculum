@@ -293,9 +293,9 @@
       '<li><b>Measure every part.</b> ' + costs.join(' ') + ' So you never assume. You switch it off, count, and read the record.</li>' +
       '</ol>' +
       '<details class="named"><summary class="lab">Everything around the LLM has one name. Guess it, then open this.</summary><p class="big">The harness</p><p>Everything around the LLM: what it reads, what it can ask for, what the system remembers, what checks the answer, and the record of what crossed. Arranging those parts, and measuring each one, is harness engineering.</p></details>' +
-      '<p class="q">Now the same three moves on a system of your own.</p>' +
-      '<ol class="take plain"><li>Write down what surrounds its LLM.</li><li>Find one answer it got wrong.</li><li>Add the one part that catches it.</li></ol>' +
-      '<div class="row"><a class="btn go" href="' + BASE + 'card">Fill your harness card</a><button class="btn ghost" id="again">Start again</button></div>';
+      '<p class="q">Now the same three moves on something you already have: the links you saved.</p>' +
+      '<ol class="take plain"><li>Let an LLM sort them into signal and noise.</li><li>Find the ones it got wrong.</li><li>Add one rule that catches them, and count again.</li></ol>' +
+      '<div class="row"><a class="btn go" href="' + BASE + 'card">Open the practice set</a><button class="btn ghost" id="again">Start again</button></div>';
   }
 
   /* ---------- drawing and moving ---------- */
