@@ -177,6 +177,8 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 .rns textarea{width:100%;min-height:76px;border:1.5px solid var(--fl);background:var(--card);border-radius:9px;padding:10px 12px;font:16px/1.45 var(--sans);color:var(--ink);resize:vertical;box-sizing:border-box}
 .rns textarea:focus{outline:0;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 22%,transparent)}
 .rns .quick{margin:10px 0 2px}
+.rns textarea{display:block;overflow:hidden}
+@media (max-width:640px){.panel.rns{padding:10px}.rns textarea{min-height:120px;padding:10px}.rns .quick button{text-align:left;border-radius:12px!important}}
 .rbig{padding:18px 20px;text-align:center}
 .rbig .big{margin:0;font-size:20px;color:var(--ink2)}
 .rbig .big b{display:block;font:700 64px/1.05 var(--sans);color:var(--ink);letter-spacing:-.02em}
@@ -362,7 +364,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   <p>Send CHECK on WhatsApp. Your hours, role and map link are already in the message; just press send. You get one message back. No calls unless you ask.</p>
   <div class="btnrow"><button type="button" class="btn" id="rCheck">Send CHECK on WhatsApp</button><button type="button" class="btn ghost" id="rMap">Copy link to my map</button></div>
   <p class="rfoot" id="rMsg" aria-live="polite"></p>
-  <p class="rfoot">Jev, an AI model from TypeSafe, sorts your tasks. Your North Star stays on this phone. Your tasks go to Jev to be sorted, and the server keeps only Jev’s answers, for 30 days, under a one-way code. Your hours and role, never your tasks, count toward the room’s total. The CHECK message carries your map link, which holds your tasks; it goes only if you press send. <a href="/privacy">Privacy</a></p>
+  <p class="rfoot">Jev, an AI model from TypeSafe, sorts your tasks. Your tasks go to Jev to be sorted, and the server keeps only Jev’s answers, for 30 days, under a one-way code. Your hours and role, never your tasks, count toward the room’s total. Your North Star stays on this phone. The CHECK message carries your map link, which holds your tasks and North Star; it goes only if you press send. <a href="/privacy">Privacy</a></p>
 </section>
 
 <section class="s nr" id="verify">
@@ -635,6 +637,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 
   /* ---------- write your week: the task rows ---------- */
   var PILL={det:'<span class="pill det">Amber</span>',prob:'<span class="pill prob">Violet</span>',hum:'<span class="pill hum">Green</span>'};
+  if(ROOM)PILL={det:'<span class="pill det">Rule-checked</span>',prob:'<span class="pill prob">Criteria-checked</span>',hum:'<span class="pill hum">Judgment</span>'};
   function blank(){return{t:'',f:'weekly',e:30}}
   function rows(){
     var opts=function(v){return OFTEN.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')};
@@ -932,7 +935,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   Promise.all([j1,j2]).then(function(d){
     JOBS=d[0].jobs;AVG=d[0].avg;BANK=d[1].roles;
     var h=/^#w=(.+)$/.exec(location.hash),ok=false;
-    if(h)try{ok=unpack(JSON.parse(unb64(h[1])));history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
+    if(h)try{var hd=JSON.parse(unb64(h[1]));ok=unpack(hd);if(ok&&ROOM&&hd.n!=null){me.ns=String(hd.n).slice(0,220);me.nsAuto=0;if(hd.r)me.r=String(hd.r);if(hd.y)me.y=String(hd.y);store.set(ME_KEY,me)}history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
     if(!ok)ok=unpack(store.get(KEY,null));
     if(!ok)tasks=ROOM?[blank(),blank(),blank(),blank(),blank()]:[blank(),blank(),blank()];
     if(ROOM)roomStart();
@@ -982,8 +985,8 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#rRole').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;var was=me.r;me.r=b.dataset.v;
       if(was!==me.r&&(!me.ns||me.nsAuto))me.ns='';roomMe();roleChips()};
     $('#rYrs').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;me.y=b.dataset.v;roomMe();chips($('#rYrs'),YRS,me.y)};
-    $('#nsTxt').addEventListener('input',function(e){me.ns=e.target.value;me.nsAuto=0;store.set(ME_KEY,me)});
-    $('#nsEnd').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var R=role();me.ns='By '+nsMonth()+', I am '+R[4][+b.dataset.n]+'.';me.nsAuto=1;$('#nsTxt').value=me.ns;store.set(ME_KEY,me);$('#nsTxt').focus()};
+    $('#nsTxt').addEventListener('input',function(e){me.ns=e.target.value;me.nsAuto=0;store.set(ME_KEY,me);nsFit()});
+    $('#nsEnd').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var R=role();me.ns='By '+nsMonth()+', I am '+R[4][+b.dataset.n]+'.';me.nsAuto=1;$('#nsTxt').value=me.ns;store.set(ME_KEY,me);nsFit();$('#nsTxt').focus()};
     $('#rCopy').innerHTML=TONIGHT.map(function(c,i){return '<div class="cp"><div><p><b>'+esc(c[0])+'</b></p>'+(c[1].indexOf('\n')>=0?'<pre>'+esc(c[1])+'</pre>':'<p>'+esc(c[1])+'</p>')+'</div><button type="button" class="btn ghost" data-cp="'+i+'">Copy</button></div>'}).join('');
     $('#rCopy').onclick=function(e){var b=e.target.closest('[data-cp]');if(!b)return;copy(TONIGHT[+b.dataset.cp][1],b,'Copy')};
     $('#rCheck').onclick=sendCheck;
@@ -999,7 +1002,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     if(!R)return;
     if(me.y)roomReady();
     $('#nsEnd').innerHTML=R[4].map(function(x,i){return '<button type="button" data-n="'+i+'">'+esc(x)+'</button>'}).join('');
-    $('#nsTxt').value=me.ns||'';$('#nsTxt').placeholder='By '+nsMonth()+', I am '+R[4][0]+'.';
+    $('#nsTxt').value=me.ns||'';$('#nsTxt').placeholder='By '+nsMonth()+', I am '+R[4][0]+'.';nsFit();
     if(!job||job.t!==R[2]){var bi=-1;BANK.forEach(function(b,i){if(R[3]&&b[0]===R[3])bi=i});setJob({t:R[2],r:bi>=0?bi:null},true)}
   }
   var TONIGHT=[
@@ -1016,11 +1019,12 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   function hr1(h){return (Math.round(h*2)/2).toString().replace(/\.5$/,'½')}
   function checkMsg(){var n=numbers(),R=role(),Y=YRS.filter(function(y){return y[0]===me.y})[0];
     return 'CHECK, '+Math.round(n.can)+' hrs'+(R?', '+R[1]:'')+(Y?', '+Y[1]+' years':'')}
-  function mapLink(){return location.href.split('#')[0]+'#w='+b64(JSON.stringify(pack()))}
+  function mapLink(){var d=pack();d.n=(me.ns||'').trim();d.r=me.r||'';d.y=me.y||'';return location.href.split('#')[0]+'#w='+b64(JSON.stringify(d))}
   function sendCheck(){var m=checkMsg()+'\nMy map: '+mapLink();window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can)});
     if(WA){location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);return}
     copy(m,$('#rCheck'),'Send CHECK on WhatsApp');$('#rMsg').textContent='Copied. Paste it in the WhatsApp chat.'}
   var sentSig='',sendT=null,quick=null;
+  function nsFit(){var t=$('#nsTxt');t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'}
   function ownPrompt(t){var f=OFTEN.filter(function(o){return o[0]===t.f})[0];
     return 'My task: '+t.t.trim()+'. I do it '+(f?f[1].toLowerCase():'weekly')+'.\n\nWork through this with me, one step at a time:\n1. Before doing the task, write three pass/fail rules a finished version must pass. Each rule needs one right answer, like "the total in the row matches the total on the invoice". Ask me if you need to know more.\n2. Make up realistic sample input for this task. No real data.\n3. Do the task on that sample.\n4. Check the result against each rule, one by one, and say pass or fail.'}
   function roomNum(){
