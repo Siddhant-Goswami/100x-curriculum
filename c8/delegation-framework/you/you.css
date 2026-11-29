@@ -171,3 +171,61 @@ body.sc-in .rail{opacity:0!important;pointer-events:none}
 .pick2 .mq b{font-weight:600}
 .chips{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .chips li{font-size:13.5px;border:1px solid var(--line2);border-radius:99px;padding:4px 11px;background:var(--bg)}
+
+/* ---------- room parts: the same panels, task rows, chips and North Star box as /w16, so these pages read as its next step ---------- */
+:root{--fl:color-mix(in srgb,var(--ink) 24%,var(--card));--flh:color-mix(in srgb,var(--ink) 55%,var(--card))}
+.stage{border-color:var(--line2);border-radius:14px;box-shadow:var(--float)}
+.panel{background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--float);padding:4px 18px;margin:0 0 14px}
+body.read section.s .you{background:var(--bg2);border-radius:10px;padding:14px 16px;font-size:16px}
+.rfoot{font-size:13.5px;color:var(--ink2)}
+main input[type=text],main input[type=number],main select{background:var(--card)!important;border:1.5px solid var(--fl)!important;border-radius:9px;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+main input[type=text]:hover,main input[type=number]:hover,main select:hover{border-color:var(--flh)!important}
+main input[type=text]:focus,main input[type=number]:focus,main select:focus{outline:0;border-color:var(--coral)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 22%,transparent)}
+main input::placeholder{color:var(--ink3);opacity:.8}
+main select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:30px!important;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%)!important;background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+main .btn{cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
+main .btn:hover{filter:brightness(1.05)}
+main .btn.ghost{background:var(--card);border:1.5px solid var(--fl);color:var(--ink);font-weight:500}
+main .btn.ghost:hover{border-color:var(--flh)}
+main .btn[disabled]{opacity:.45;cursor:default;filter:none}
+.quick button{background:var(--card)!important;border:1.5px solid var(--fl)!important;color:var(--ink)!important;cursor:pointer;padding:6px 13px!important;text-align:left}
+.quick button:hover{border-color:var(--coral)!important;color:var(--coral-ink)!important}
+.quick.add button::before{content:"+ ";color:var(--coral-ink);font-weight:600}
+.btnrow{margin:14px 0 6px}
+
+/* North Star box */
+.rns{padding:14px 18px}
+.rns textarea{display:block;width:100%;min-height:76px;border:1.5px solid var(--fl);background:var(--card);border-radius:9px;padding:10px 12px;font:16px/1.45 var(--sans);color:var(--ink);resize:vertical;box-sizing:border-box;overflow:hidden}
+.rns textarea:focus{outline:0;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 22%,transparent)}
+.rns .quick{margin:10px 0 2px}
+.nsck{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px;font-size:13px}
+.nsck span{border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--ink2)}
+.nsck span::before{content:"○ "}
+.nsck span.ok{background:var(--hum-soft);color:var(--hum-ink)}
+.nsck span.ok::before{content:"✓ "}
+.nsck em{font-style:normal;color:var(--ink2);align-self:center}
+@media (max-width:640px){.panel.rns{padding:10px}.rns textarea{min-height:120px}.rns .quick button{border-radius:12px!important}}
+
+/* task rows, as on /w16, with one line for how you know it is right */
+.trows{border-top:1px solid var(--line2);margin:0 0 14px}
+.trow{display:grid;grid-template-columns:22px minmax(0,1fr) 168px 112px 30px;gap:6px 8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow .n{font:700 11px var(--mono);color:var(--ink3)}
+.trow input,.trow select{width:100%;min-width:0;border-radius:8px;padding:8px 10px;font:15px var(--sans);color:var(--ink)}
+.trow .min{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink2)}
+.trow .min input{text-align:right;font:500 14px var(--mono)}
+.trow .x{border:1.5px solid var(--fl);background:var(--card);border-radius:8px;width:30px;height:30px;padding:0;font-size:17px;color:var(--ink2);cursor:pointer}
+.trow .x:hover{border-color:var(--flh);color:var(--ink)}
+.trow .ok{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2);white-space:nowrap}
+.trow .ok input{font-size:14px;padding:7px 10px}
+.sugg .h{font-size:14px;color:var(--ink2);margin:12px 0 0}
+@media (max-width:640px){.trow{grid-template-columns:22px 1fr 1fr 30px}.trow .t{grid-column:2/-1}.trow select{grid-column:2}.trow .min{grid-column:3}.trow .x{grid-column:4;grid-row:2}.trow .ok{white-space:normal;flex-wrap:wrap}.trow .ok span{flex-basis:100%}}
+
+/* what reached us: rows as in the room's "Your tasks, by how they are checked" */
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 0 12px 12px;border-bottom:1px solid var(--line);border-left:3px solid var(--line2);margin-left:-6px}
+.nrow:last-child{border-bottom:0}
+.nrow.y{border-left-color:var(--hum)}
+.nrow b{font-weight:500;font-size:15px}
+.nrow small{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px;line-height:1.4}
+.nrow .tag{font:600 11px var(--mono);letter-spacing:.04em;border-radius:6px;padding:2px 7px;background:var(--bg2);color:var(--ink2);white-space:nowrap}
+.nrow.y .tag{background:var(--hum-soft);color:var(--hum-ink)}

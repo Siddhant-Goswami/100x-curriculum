@@ -131,14 +131,24 @@ window.You = {story: function (cfg) {
     Object.keys(groups).forEach(function (ter) {
       var ids = groups[ter].slice().sort(function (a, b) { return out[b].m - out[a].m; }), T = L.T[ter === 'none' ? 'prob' : ter];
       var vis = ids.filter(function (i) { return out[i].cls.indexOf('gone') < 0; });
-      var cap = Math.PI * T[2] * T[3] * .5, f = 1;
-      function boxes(labN) { var need = 0; vis.forEach(function (i, rank) { var o = out[i], r = o.r * f; o.lab = rank < labN; o.lines = o.lab ? wrap(o.t.s, L.ch) : []; if (o.lab && o.meta) o.lines.push('');
-        var lw = Math.max.apply(null, [0].concat(o.lines.map(function (x) { return x.length; }))) * L.fs * .56, lh = o.lines.length ? o.lines.length * L.lh + 6 : 0;
+      var cap = Math.PI * T[2] * T[3] * .42, f = 1, forced = function (o) { return (s === 3 || s === 6) && / on|new/.test(o.cls); };
+      function boxes(labN) { var need = 0; vis.forEach(function (i, rank) { var o = out[i], r = o.r * f; o.lab = rank < labN || forced(o); o.lines = o.lab ? wrap(o.t.s, L.ch) : []; if (o.lab && o.meta) o.lines.push('');
+        var lw = Math.max.apply(null, [0].concat(o.lines.map(function (x) { return x.length; }))) * L.fs * .6 + 12, lh = o.lines.length ? o.lines.length * L.lh + 10 : 0;
         o.box = {w: Math.max(2 * r + 8, lw + 6), h: 2 * r + 8 + lh, oy: lh / 2}; need += o.box.w * o.box.h; }); return need; }
       var labN = L.max; while (boxes(labN) > cap && labN > 1) labN--;
       var need = boxes(labN); if (need > cap) { f = Math.max(.55, Math.sqrt(cap / need)); vis.forEach(function (i) { out[i].r *= f; }); f = 1; boxes(labN); }
-      if (s === 3 || s === 6) vis.forEach(function (i) { var o = out[i]; if (/ on|new/.test(o.cls) && !o.lab) { o.lab = true; o.lines = wrap(o.t.s, L.ch); } });
-      var pos = K.pack(vis.map(function (i) { return out[i].box; }), {cx: T[0], cy: T[1] + (tall ? 6 : 10), rx: T[2] * .9, ry: T[3] * .86});
+      var E = {cx: T[0], cy: T[1] + (tall ? 6 : 10), rx: T[2] * .9, ry: T[3] * .86}, pos;
+      /* pack, then look: if two boxes still overlap, drop the label of the smallest pin that is not the one in the card, and pack again */
+      function clash(P) { for (var a = 0; a < vis.length; a++) for (var b = a + 1; b < vis.length; b++) { var A = out[vis[a]].box, B = out[vis[b]].box, pa = P[a], pb = P[b];
+        if (Math.abs(pa.x - pb.x) < (A.w + B.w) / 2 - 2 && Math.abs((pa.y + A.oy) - (pb.y + B.oy)) < (A.h + B.h) / 2 - 2) return true; } return false; }
+      for (var tries = 0; tries < 12; tries++) {
+        pos = K.pack(vis.map(function (i) { return out[i].box; }), E);
+        if (!clash(pos)) break;
+        var drop = vis.filter(function (i) { return out[i].lab && !forced(out[i]); }).sort(function (a, b) { return out[a].m - out[b].m; })[0];
+        if (drop == null) { f *= .85; vis.forEach(function (i) { out[i].r *= .85; }); }
+        else labN = Math.min(labN, vis.filter(function (i) { return out[i].lab && !forced(out[i]); }).length - 1);
+        f = 1; boxes(labN);
+      }
       vis.forEach(function (i, j) { out[i].x = pos[j].x; out[i].y = pos[j].y; });
       ids.forEach(function (i) { if (out[i].x == null) { out[i].x = T[0]; out[i].y = T[1]; out[i].lines = []; } });
     });
@@ -223,3 +233,86 @@ window.You.quotes = function (SRC) {
     });
   });
 };
+
+/* ---------- the room's North Star box, editable here.
+   You.ns({el, ns, month, ends:[endings], send:true|false, wa}) ---------- */
+(function () {
+  var Y = window.You, KEY = 'w16.you.' + location.pathname + '.';
+  function get(k, d) { try { var v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (x) { return d; } }
+  function set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (x) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function copy(t, b, label) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copy failed'; }); setTimeout(function () { b.textContent = label; }, 2200); }
+  function wa(num, t) { location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(t); }
+  Y.get = get; Y.set = set;
+
+  var NUM = /\d|\b(zero|none|no|one|two|three|four|five|six|seven|eight|nine|ten|twice|double|half|every|all)\b/i;
+  Y.ns = function (c) {
+    var box = document.getElementById(c.el), lead = 'By ' + c.month + ', I am ';
+    box.innerHTML = '<div class="panel rns"><textarea id="nsTxt" maxlength="400" aria-label="Your North Star"></textarea>' +
+      '<div class="nsck" aria-live="polite"><span data-c="d">A month and year</span><span data-c="n">Something to count</span><em></em></div>' +
+      (c.ends && c.ends.length ? '<div class="quick" id="nsEnd">' + c.ends.map(function (x, i) { return '<button type="button" data-n="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      (c.send ? '<div class="btnrow"><button type="button" class="btn" id="nsSend">Send my North Star on WhatsApp</button><button type="button" class="btn ghost" id="nsCopy">Copy it</button></div>' : '');
+    var ta = document.getElementById('nsTxt');
+    ta.value = get('ns', c.ns || '');
+    function fit() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+    function check() {
+      var v = ta.value.trim(), rest = v.replace(/^by\s+\w+\s+20\d\d,?/i, ''), d = /\b20\d\d\b/.test(v), n = NUM.test(rest);
+      box.querySelector('[data-c=d]').classList.toggle('ok', d); box.querySelector('[data-c=n]').classList.toggle('ok', n);
+      box.querySelector('.nsck em').textContent = !v ? '' : d && n ? 'Someone else could check this.' : !d ? 'Start with "' + lead.trim() + '"' : 'Add a number someone could count, like "30 students a week".';
+      [].forEach.call(box.querySelectorAll('#nsEnd button'), function (b, i) { b.setAttribute('aria-pressed', v === lead + c.ends[i] + '.'); });
+    }
+    ta.addEventListener('input', function () { set('ns', ta.value); fit(); check(); });
+    var end = document.getElementById('nsEnd');
+    if (end) end.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (!b) return; ta.value = lead + c.ends[+b.dataset.n] + '.'; set('ns', ta.value); fit(); check(); ta.focus(); });
+    if (c.send) {
+      var msg = function () { return 'NORTH STAR\n' + ta.value.trim() + '\n' + location.href.split('#')[0]; };
+      document.getElementById('nsSend').addEventListener('click', function () { window.posthog && posthog.capture('w16_you_ns'); wa(c.wa, msg()); });
+      document.getElementById('nsCopy').addEventListener('click', function () { copy(msg(), this, 'Copy it'); });
+    }
+    requestAnimationFrame(fit); check();
+    Y.nsValue = function () { return ta.value.trim(); };
+  };
+
+  /* ---------- the room's task rows, for people whose map had only our suggestions.
+     You.week({el, ex:[[t,f,e,ok]], j, r, y, wa, room}) ---------- */
+  var OFTEN = [['daily', 'Daily'], ['few_week', 'A few times a week'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly']], MAX = 8;
+  function b64(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  Y.week = function (c) {
+    var el = document.getElementById(c.el), rows = get('week', null);
+    if (!rows || !rows.length) rows = [0, 1, 2].map(function () { return {t: '', f: 'weekly', e: 30, ok: ''}; });
+    var save = function () { set('week', rows); };
+    var opts = function (v) { return OFTEN.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); };
+    function draw() {
+      el.innerHTML = rows.map(function (t, i) {
+        return '<div class="trow" data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' +
+          '<input class="t" type="text" maxlength="200" data-f="t" value="' + esc(t.t) + '" placeholder="' + (i ? 'Turn ___ into ___' : 'Turn what comes in into what goes out') + '" aria-label="Task ' + (i + 1) + '">' +
+          '<select data-f="f" aria-label="How often">' + opts(t.f) + '</select>' +
+          '<label class="min"><input type="number" min="0" max="600" step="5" data-f="e" value="' + t.e + '" aria-label="Minutes each time">min</label>' +
+          '<button type="button" class="x" data-x="' + i + '" aria-label="Remove task ' + (i + 1) + '">×</button>' +
+          '<label class="ok"><span>Right when</span><input type="text" maxlength="200" data-f="ok" value="' + esc(t.ok) + '" placeholder="how you know it is right" aria-label="Task ' + (i + 1) + ': how you know it is right"></label></div>';
+      }).join('');
+      document.getElementById('wkAdd').disabled = rows.length >= MAX;
+    }
+    el.addEventListener('input', function (e) { var f = e.target.dataset.f, r = e.target.closest('.trow'); if (!f || !r) return; var t = rows[+r.dataset.i];
+      t[f] = f === 'e' ? Math.max(0, Math.min(600, Math.round(+e.target.value || 0))) : e.target.value; save(); note(''); });
+    el.addEventListener('change', function (e) { if (e.target.dataset.f === 'f') { rows[+e.target.closest('.trow').dataset.i].f = e.target.value; save(); } });
+    el.addEventListener('click', function (e) { var x = e.target.closest('[data-x]'); if (!x) return; rows.splice(+x.dataset.x, 1); if (!rows.length) rows.push({t: '', f: 'weekly', e: 30, ok: ''}); save(); draw(); });
+    document.getElementById('wkAdd').addEventListener('click', function () { if (rows.length < MAX) { rows.push({t: '', f: 'weekly', e: 30, ok: ''}); save(); draw(); el.querySelector('.trow:last-child .t').focus(); } });
+    document.getElementById('wkSugg').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (!b) return; var x = c.ex[+b.dataset.s], i = rows.findIndex(function (t) { return !t.t.trim(); });
+      if (i < 0) { if (rows.length >= MAX) return; rows.push({}); i = rows.length - 1; }
+      rows[i] = {t: x[0], f: x[1], e: x[2], ok: x[3]}; save(); draw(); var inp = el.querySelectorAll('.trow')[i].querySelector('.t'); inp.focus(); inp.select(); });
+    document.getElementById('wkSugg').innerHTML = c.ex.map(function (x, i) { return '<button type="button" data-s="' + i + '">' + esc(x[0]) + '</button>'; }).join('');
+    function filled() { return rows.filter(function (t) { return t.t.trim(); }); }
+    function link() { return c.room + '#w=' + b64(JSON.stringify({j: c.j, c: null, k: filled().map(function (t) { return [t.t.trim(), t.f, t.e, '', t.ok.trim(), 0, '', '', '', '']; }), n: Y.nsValue ? Y.nsValue() : '', r: c.r, y: c.y})); }
+    function msg() {
+      var W = {}; OFTEN.forEach(function (o) { W[o[0]] = o[1]; });
+      return ['MY WEEK'].concat(filled().map(function (t, i) { return (i + 1) + '. ' + t.t.trim().replace(/\.$/, '') + '. ' + W[t.f] + ', ' + t.e + ' min.' + (t.ok.trim() ? ' Right when: ' + t.ok.trim() : ''); }),
+        ['', 'North Star: ' + (Y.nsValue ? Y.nsValue() : ''), '', 'My map: ' + link()]).join('\n');
+    }
+    function note(t) { document.getElementById('wkMsg').textContent = t; }
+    function ready() { if (filled().length) return true; note('Write task 1 first, or tap an example to start from it.'); el.querySelector('.t').focus(); return false; }
+    document.getElementById('wkSend').addEventListener('click', function () { if (!ready()) return; window.posthog && posthog.capture('w16_you_week', {tasks: filled().length}); wa(c.wa, msg()); });
+    document.getElementById('wkMap').addEventListener('click', function () { if (!ready()) return; window.posthog && posthog.capture('w16_you_map'); window.open(link(), '_blank', 'noopener'); });
+    draw();
+  };
+})();
