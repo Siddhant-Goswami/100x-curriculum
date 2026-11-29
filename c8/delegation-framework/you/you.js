@@ -312,7 +312,6 @@ window.You.quotes = function (SRC) {
     function note(t) { document.getElementById('wkMsg').textContent = t; }
     function ready() { if (filled().length) return true; note('Write task 1 first, or tap an example to start from it.'); el.querySelector('.t').focus(); return false; }
     document.getElementById('wkSend').addEventListener('click', function () { if (!ready()) return; window.posthog && posthog.capture('w16_you_week', {tasks: filled().length}); wa(c.wa, msg()); });
-    document.getElementById('wkMap').addEventListener('click', function () { if (!ready()) return; window.posthog && posthog.capture('w16_you_map'); window.open(link(), '_blank', 'noopener'); });
     draw();
   };
 })();
