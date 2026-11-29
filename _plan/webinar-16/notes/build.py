@@ -14,16 +14,16 @@ print(r.stdout[-3000:], r.stderr[-2000:])
 s = raw.read_text()
 swaps = [
     ("<title>Lecture Notes: Verify and automate your work | 100xEngineers</title>",
-     "<title>Verify and automate your work: session notes | 100xEngineers</title>"),
+     "<title>Verify and Automate Your Work: session notes | 100xEngineers</title>"),
     ('data-page="l01-notes"', 'data-page="w16-notes"'),
     ('<a class="brand" href="/#L1">100x<b>·</b><span>C8 Module 2</span></a>',
      '<a class="brand" href="/verify-and-automate/">100x<b>·</b><span>Masterclass</span></a>'),
     ('<nav aria-label="Lecture 1 pages"><a href="/c8/module-2/x/">Overview</a><a href="/c8/module-2/x/notes">Notes</a></nav>',
      '<nav aria-label="Session pages"><a href="/verify-and-automate/" aria-current="page">Notes</a><a href="/w16">Your map</a><a href="/signal">Demo</a><a href="/harness-engineering-2/tutorial/">Tutorial</a></nav>'),
     ("Lecture notes · Lecture 1 · 29 November 2026 · Masterclass",
-     "Session notes · Verify and automate your work · 29 November 2026"),
+     "Session notes · Masterclass · 29 November 2026"),
     ('<span>100xEngineers · Cohort 8 · Module 2 · Lecture 1: Verify and automate your work · Masterclass</span><a href="/#L1">Curriculum map</a><a href="/c8/module-2/x/">All Lecture 1 pages</a>',
-     '<span>100xEngineers · Masterclass · Verify and automate your work</span><a href="/w16">Your map</a>'),
+     '<span>100xEngineers · Masterclass · Verify and Automate Your Work</span><a href="/w16">Your map</a>'),
 ]
 for old, new in swaps:
     assert old in s, old
