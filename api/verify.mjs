@@ -182,6 +182,29 @@ async function session(request) {
 }
 const cookie = (v, age) => 'df_s=' + v + '; Path=/api/verify; Max-Age=' + age + '; HttpOnly; Secure; SameSite=Lax';
 
+/* ---------- webinar rooms: a room code instead of Google sign-in, for one live session ----------
+   People open the link from WhatsApp, Instagram or the Zoom chat, where Google blocks sign-in inside the app.
+   POST ?step=room&room=w16 sets df_r = device.room.expiry.hmac; it works only until the room's end time.
+   Room devices get their own caps (ROOM_LIM), no per-IP limits (Jio and Airtel phones share IPs),
+   and a higher site cap; the whole room is still bounded by that cap, so cost stays under a dollar. */
+const ROOMS = { w16: '2026-11-29T18:30:00Z' }; /* Webinar 16, 29 Nov 2026: open until midnight IST */
+const ROOM_LIM = { day: 40, all: 40, site: 8000 };
+async function roomSession(request) {
+  const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)df_r=([a-f0-9]+)\.(\w+)\.(\d+)\.([\w-]+)/);
+  if (!m || !SECRET || +m[3] * 1000 < Date.now() || !ROOMS[m[2]]) return null;
+  if ((await hmac('room.' + m[1] + '.' + m[2] + '.' + m[3])) !== m[4]) return null;
+  return { rid: m[1], room: m[2] };
+}
+async function joinRoom(room) {
+  const end = ROOMS[room] && Date.parse(ROOMS[room]);
+  if (!end || end < Date.now()) return reply(404, { error: 'This room is closed.' });
+  if (!SECRET) return reply(503, { error: 'Rooms are not set up.' });
+  const rid = Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString('hex'), exp = Math.floor(end / 1000);
+  const v = rid + '.' + room + '.' + exp, age = exp - Math.floor(Date.now() / 1000);
+  console.log(JSON.stringify({ step: 'room', room }));
+  return reply(200, { ok: true, room }, { 'set-cookie': 'df_r=' + v + '.' + (await hmac('room.' + v)) + '; Path=/api/verify; Max-Age=' + age + '; HttpOnly; Secure; SameSite=Lax' });
+}
+
 /* ---------- limits: Upstash Redis over REST, free plan ----------
    Free plan: 500K commands a month. A request costs at most 2 commands (one script to check and take, one to cache),
    and the script stops the site at OPS a day (15,000 x 31 = 465K), so the month can't run past the free plan.
@@ -229,11 +252,13 @@ const istDay = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 
 
 class Stop extends Error { constructor(status, body) { super(body.error || 'stop'); this.status = status; this.body = body; } }
 /* Runs call(i) for every item not in the cache, as far as the limits allow. Returns the values (null = sort by hand). */
-async function metered(uid, ip, cks, call) {
+async function metered(uid, ip, cks, call, inRoom) {
   const day = istDay();
   if (closedDay === day) return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 };
   const K = ['df:ops:' + day, 'df:b:' + uid, 'df:d:' + day + ':' + uid, 'df:a:' + uid, 'df:i:' + ip + ':' + Math.floor(Date.now() / 3600e3), 'df:g:' + day];
-  const caps = uid === 'eval' ? [LIM.ops, 60, 1e6, 1e9, 1e6, LIM.site] : [LIM.ops, LIM.burst, LIM.day, LIM.all, LIM.ip, LIM.site];
+  const caps = uid === 'eval' ? [LIM.ops, 60, 1e6, 1e9, 1e6, LIM.site]
+    : inRoom ? [LIM.ops, LIM.burst, ROOM_LIM.day, ROOM_LIM.all, 1e6, Math.max(LIM.site, ROOM_LIM.site)]
+    : [LIM.ops, LIM.burst, LIM.day, LIM.all, LIM.ip, LIM.site];
   const r = await redis(['EVAL', TAKE, String(K.length + cks.length), ...K, ...cks, ...caps.map(String)]);
   if (r[0] === -1) { closedDay = day; return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 }; }
   if (r[0] === -2) throw new Stop(429, { error: 'Too many at once. Try again in a minute.', retry_after: r[1] });
@@ -274,8 +299,10 @@ export async function handle(request) {
   const step = new URL(request.url).searchParams.get('step');
   if (request.method === 'GET' && step === 'me') { const me = await session(request); return reply(200, { signed_in: !!me, email: me ? me.email : null, client_id: GOOGLE_ID || null }); }
   if (request.method !== 'POST') return reply(405, { error: 'POST only.' });
+  if (step === 'room') return joinRoom(String(new URL(request.url).searchParams.get('room') || ''));
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'anon';
-  const wait = rateHit(ip);
+  const rs = await roomSession(request);
+  const wait = rs ? 0 : rateHit(ip); /* room phones share mobile IPs; their device cookie limits them instead */
   if (wait) return reply(429, { error: 'Too many sorts. Try again in ' + Math.ceil(wait / 60) + ' min.', retry_after: wait });
 
   let body;
@@ -292,7 +319,8 @@ export async function handle(request) {
     return reply(200, { ok: true, email: g.email || '' }, { 'set-cookie': cookie(v + '.' + (await hmac(v)), SESSION_S) });
   }
 
-  let uid = ((await session(request)) || {}).uid;
+  let uid = ((await session(request)) || {}).uid, room = false;
+  if (!uid && rs) { uid = 'r:' + rs.rid; room = true; }
   if (!uid && EVAL_KEY && request.headers.get('x-eval-key') === EVAL_KEY) uid = 'eval';
   if (!uid) return reply(401, { signin: true, error: 'Sign in to sort with Jev.' });
   const key = process.env.TYPESAFE_API_KEY, off = !key || process.env.JEV_OFF === '1' || !R_URL || !R_TOKEN;
@@ -307,7 +335,7 @@ export async function handle(request) {
       const qs = checkQuestions();
       const cks = await Promise.all(items.map(c => sha([MODEL, 'check', c.task, c.check].join('\n')).then(h => 'df:c:' + h.slice(0, 32))));
       const m = await metered(uid, ip, cks, i => jev({ task: items[i].task, check: items[i].check }, qs, key)
-        .then(r => ({ is_rule: +r.answers.is_rule.noul.toFixed(3), is_clear: +r.answers.is_clear.noul.toFixed(3), fits: +r.answers.fits.noul.toFixed(3) })));
+        .then(r => ({ is_rule: +r.answers.is_rule.noul.toFixed(3), is_clear: +r.answers.is_clear.noul.toFixed(3), fits: +r.answers.fits.noul.toFixed(3) })), room);
       if (m.vals.every(v => !v)) { console.log(JSON.stringify({ step: 'check', fallback: m.limited || m.down })); return reply(200, { fallback: true, limited: m.limited, left: m.left }); }
       const out = m.vals.map((n, i) => (n ? Object.assign(judgeSig(items[i].bucket, n), { sig: n }) : { fallback: true }));
       console.log(JSON.stringify({ step: 'check', model: MODEL, cached: m.cached, limited: m.limited, left: m.left, moves: out.map((o, i) => o.fallback ? 'x' : items[i].bucket + '>' + o.bucket + (o.verified ? '+' : '-')) }));
@@ -330,10 +358,10 @@ export async function handle(request) {
     /* the cache keeps Jev's signals, not the bucket, so changing T re-sorts cached tasks correctly */
     const cks = await Promise.all(tasks.map(t => sha([MODEL, 'sort', job, t.task, t.how_often].join('\n')).then(h => 'df:s:' + h.slice(0, 32))));
     const m = await metered(uid, ip, cks, i => jev({ job, task: tasks[i].task, how_often: tasks[i].how_often.replace('_', ' a ') }, qs, key)
-      .then(r => ({ sig: signals(r.answers), undo: +r.answers.undo.noul.toFixed(3) })));
+      .then(r => ({ sig: signals(r.answers), undo: +r.answers.undo.noul.toFixed(3) })), room);
     if (m.vals.every(v => !v)) { console.log(JSON.stringify({ step: 'sort', fallback: m.limited || m.down })); return reply(200, { fallback: true, limited: m.limited, left: m.left }); }
     const out = m.vals.map(v => (v ? Object.assign(judge(v.sig), { undo: v.undo, sig: v.sig }) : { fallback: true }));
-    console.log(JSON.stringify({ step: 'sort', model: MODEL, cached: m.cached, limited: m.limited, left: m.left, buckets: out.map(o => o.bucket || 'x'), unsure: out.filter(o => o.ask && o.ask.length).length }));
+    console.log(JSON.stringify({ step: 'sort', room: room ? rs.room : undefined, model: MODEL, cached: m.cached, limited: m.limited, left: m.left, buckets: out.map(o => o.bucket || 'x'), unsure: out.filter(o => o.ask && o.ask.length).length }));
     return reply(200, { tasks: out, model: MODEL, left: m.left, limited: m.limited });
   } catch (e) {
     if (e instanceof Stop) return reply(e.status, e.body);
