@@ -190,7 +190,7 @@ const cookie = (v, age) => 'df_s=' + v + '; Path=/api/verify; Max-Age=' + age + 
      a device: 24 Jev calls, 8 tasks a request, 4 requests a minute, 15 requests per 10 min per warm instance;
      an IP: 150 requests per 10 min per warm instance;
      the room: its own Jev budget and its own Redis budget, apart from the C8 learners', so neither can starve the other. */
-const ROOMS = { w16: '2026-11-29T11:30:00Z' }; /* Webinar 16, 29 Nov 2026: open until 5 PM IST */
+const ROOMS = { w16: '2026-12-06T18:30:00Z' }; /* Webinar 16, 29 Nov 2026: kept open for late joiners until the end of 6 Dec IST */
 const ROOM_LIM = { day: 24, all: 24, site: 6000, ops: 20000, tasks: 8, joins: 60, ipReqs: 150, devReqs: 15 };
 async function roomSession(request) {
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)df_r=([a-f0-9]+)\.(\w+)\.(\d+)\.([\w-]+)/);
