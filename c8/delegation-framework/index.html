@@ -341,6 +341,12 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   <div class="panel" id="nList" data-nolabel></div>
 </section>
 
+<section class="s rm" id="rdemo2">
+  <h2>The demo: signal from noise</h2>
+  <p>Siddhant saves about a hundred links a month. Which ones matter is his judgment, so nobody can write the check. Or can they? Guess which ones he used, then see how an LLM did.</p>
+  <div class="btnrow"><a class="btn" style="text-decoration:none" href="/c8/delegation-framework/signal">Open the demo and make my guess</a></div>
+</section>
+
 <section class="s rm" id="rtonight" data-need-week>
   <h2 id="tnH">Tonight: run your quick win</h2>
   <div id="tnOwn" data-nolabel>
@@ -353,16 +359,10 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     <p>The prompt below does all three with you, for your task, in any free AI chat.</p>
     <div class="btnrow"><button type="button" class="btn" id="tnCopy">Copy the prompt for my task</button></div>
   </div>
-  <p id="tnNone" hidden>None of your tasks is rule-checked yet, so start with the invoice from the demo. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
-  <details class="words rex" id="tnEx"><summary>The invoice example from the demo</summary>
+  <p id="tnNone" hidden>None of your tasks is rule-checked yet, so start with a made-up invoice. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
+  <details class="words rex" id="tnEx"><summary>A practice example: one invoice</summary>
     <div class="panel rcopy" id="rCopy" data-nolabel></div>
   </details>
-</section>
-
-<section class="s rm" id="rdemo2">
-  <h2>Demo 2: the task nobody can check</h2>
-  <p>Siddhant saves about a hundred links a month. Which ones matter is his judgment, so nobody can write the check. Or can they? Guess which ones he used, then see how an LLM did.</p>
-  <div class="btnrow"><a class="btn" style="text-decoration:none" href="/c8/delegation-framework/signal">Open demo 2 and make my guess</a></div>
 </section>
 
 <section class="s rm rnext" id="rnext" data-need-week>
@@ -1045,9 +1045,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     var top=['det','prob','hum'].sort(function(a,b){return n[b]-n[a]})[0];
     $('#nSay').textContent={det:'Mostly rule-checked: you have a quick win this week.',prob:'Mostly criteria-checked: your experience is the asset. This is the hard half, and where people like you win.',hum:'Mostly judgment: your job is safest today. Use AI to draft, and watch which tasks turn checkable.'}[top];
     quick=tonight||null;
-    $('#tnH').textContent=quick?'Tonight: run your quick win':'Tonight: run the invoice demo';
+    $('#tnH').textContent=quick?'Tonight: run your quick win':'Tonight: run the invoice example';
     $('#tnOwn').hidden=!quick;$('#tnNone').hidden=!!quick;if(!quick)$('#tnEx').open=true;
-    if(quick)$('#tnP').innerHTML='Your quick win: <b>'+esc(quick.t)+'</b>. A rule can check it, so it is the first task to hand over. Do it the way the invoice was done:';
+    if(quick)$('#tnP').innerHTML='Your quick win: <b>'+esc(quick.t)+'</b>. A rule can check it, so it is the first task to hand over. Do it in three steps:';
     var opts=function(v){return ['det','prob','hum'].map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+RT[k]+'</option>'}).join('')};
     $('#nList').innerHTML=week.slice().sort(function(a,b){return b.m-a.m}).map(function(t){var i=tasks.indexOf(t);
       return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+(t===tonight?'<span class="tag">Your quick win</span>':'')+(t===gap?'<span class="tag">Your gap</span>':'')+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+

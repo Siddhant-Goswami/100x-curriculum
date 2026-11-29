@@ -95,11 +95,16 @@ h1{font-size:clamp(26px,4.6vw,40px);line-height:1.15;margin:0 0 10px;letter-spac
 .note{font-size:13.5px;color:var(--ink3);margin-top:18px}
 html,body{overflow-x:hidden}
 @media(max-width:560px){.bar .say{display:none}.bar .btn{flex:1}.r{grid-template-columns:20px minmax(0,1fr)}.r .res{grid-column:2;text-align:left}.tform{flex-direction:column}}
+.k3{display:grid;gap:10px;margin:16px 0}
+.k{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--kc);border-radius:12px;padding:14px 16px}
+.k span{font:700 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--kc)}
+.k b{display:block;font-size:18px;margin:4px 0}.k p{margin:0;font-size:15px;color:var(--ink2)}
+.k.rule{--kc:var(--amber)}.k.crit{--kc:var(--violet)}.k.judg{--kc:var(--green)}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><span>Demo 2 · the task nobody can check</span><span id="pos">1 / 6</span></div>
+<div class="top"><span>The demo · signal from noise</span><span id="pos">1 / 7</span></div>
 
 <section class="step on" data-say="Type the number in the chat.">
   <h1>Of the links you saved last month, how many did you ever open again?</h1>
@@ -140,6 +145,17 @@ html,body{overflow-x:hidden}
   <form class="tform" id="tform" hidden><input id="rule" placeholder="A post that … is signal / noise" autocomplete="off"><button class="btn" id="go">Test it</button></form>
   <div id="recWrap"><p style="margin:14px 0 0;font-weight:600">Tap a rule the room might write, and see what the check said.</p><div class="chips" id="chips"></div></div>
   <div class="out" id="out"></div>
+</section>
+
+<section class="step" data-say="Which of the three is biggest in your week?">
+  <h1>One job. Three kinds of check.</h1>
+  <p class="sub">The judgment did not go away. He did it once, on old links, and it became the check for everything after.</p>
+  <div class="k3">
+    <div class="k rule"><span>Rule-checked</span><b>Collect the saved posts into a sheet. Count what was found. Keep or undo a rule.</b><p>A rule decides. Plain code does it, every week.</p></div>
+    <div class="k crit"><span>Criteria-checked</span><b>Is this post worth his time?</b><p>He decides, with a list he can write down: the six sentences. An LLM applies them.</p></div>
+    <div class="k judg"><span>Judgment</span><b>Which posts mattered, a month later?</b><p>Nobody can write this check. He labels his own past, once.</p></div>
+  </div>
+  <p class="line">You can only hand over what you can check. So the first job is writing the check.</p>
 </section>
 
 <section class="step" data-say="Type your pile and your ‘a month later’ in the chat.">
@@ -210,7 +226,7 @@ $('#tform').addEventListener('submit',function(e){e.preventDefault();var v=$('#r
 if(/^(localhost|127\.)/.test(location.hostname)){LIVE=true;$('#tform').hidden=false;$('#recWrap').querySelector('p').textContent='Recorded earlier, if the live check stalls:'}
 
 /* nav */
-var LABEL=['Show the count','Lock my picks','','How he taught it','Try to teach it','Swap the pile',''];
+var LABEL=['Show the count','Lock my picks','','How he taught it','Try to teach it','Three kinds of check','Swap the pile',''];
 function sync(){
   steps.forEach(function(s,k){s.classList.toggle('on',k===i)});$('#pos').textContent=(i+1)+' / '+steps.length;
   $('#say').textContent=steps[i].dataset.say||'';$('#back').hidden=i===0;
@@ -226,7 +242,7 @@ $('#next').addEventListener('click',function(){
   if(i===1)locked=true;
   i++;sub=0;if(i===1)drawLinks($('#links'),false);if(i===2)reveal();sync();scrollTo(0,0)});
 $('#back').addEventListener('click',function(){if(i===2&&sub){sub--;reveal();return sync()}i--;sub=i===0?1:i===2?3:0;if(i===2)reveal();sync();scrollTo(0,0)});
-if(location.hash.match(/^#[1-6]$/)){i=+location.hash[1]-1;if(i>=1)drawLinks($('#links'),false);if(i===2){sub=/open/.test(location.search)?3:0;if(sub){picks={L089:1,L098:1,L082:1,L102:1};locked=true}reveal()}}
+if(location.hash.match(/^#[1-7]$/)){i=+location.hash[1]-1;if(i>=1)drawLinks($('#links'),false);if(i===2){sub=/open/.test(location.search)?3:0;if(sub){picks={L089:1,L098:1,L082:1,L102:1};locked=true}reveal()}}
 sync();
 </script>
 </body>
