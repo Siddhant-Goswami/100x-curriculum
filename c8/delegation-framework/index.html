@@ -200,6 +200,9 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 .rcopy .btn{padding:6px 12px;font-size:13px}
 .rnext .btnrow{display:flex;flex-wrap:wrap;gap:10px}
 .rfoot{font-size:13.5px;color:var(--ink2)}
+.rbig #nSay{margin:0 0 14px;font-size:14.5px}.rbig #nSay:empty{display:none}
+.rbig .sub{margin-bottom:6px}
+details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 </style>
 <script src="/analytics.js" defer></script>
 </head>
@@ -296,6 +299,7 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
   <h2 class="rm" data-need-job>Your tasks</h2>
   <p class="rm" data-need-job>Write each one as <b>turn something into something</b>: “turn sprint data into the weekly status report”, not “reporting”. Then how often and how many minutes. Three is enough, eight is better. Write in English.</p>
   <p class="rm rfoot" id="rFounder" data-need-job hidden>Founder? Map your team’s week, not only your own.</p>
+  <p class="rm rfoot" id="rNoJob" data-need-job hidden>No job right now? List the tasks your North Star needs.</p>
   <p class="nr">List tasks from your actual job. Each one should pass two tests. <b>It repeats</b>: you do it every day, or every other day. <b>It matters</b>: automating it would really pay off. Ordering groceries repeats, but it unlocks nothing. Daily competitor research, a weekly report, a queue of support tickets: those are worth a look.</p>
   <div class="ask nr" id="ask">
     <div id="askForm">
@@ -325,27 +329,40 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
   <div class="panel rbig">
     <p class="big"><b id="nH">0 h</b>a week</p>
     <p class="sub">AI can do, and you can check</p>
+    <p class="rfoot" id="nSay"></p>
     <div class="rbar" id="nBar" aria-hidden="true"></div>
     <p class="nleg" id="nLeg"></p>
   </div>
-  <p class="you" id="nNs" hidden></p>
+  <p class="you" id="nNs" data-nolabel hidden></p>
   <h3>Your tasks, by how they are checked</h3>
   <p class="rfoot">Rule-checked: a rule decides. Criteria-checked: an expert decides, with a list she can write down. Judgment: nobody can write the check. Change any colour; you know your job better than Jev.</p>
   <div class="panel" id="nList" data-nolabel></div>
 </section>
 
 <section class="s rm" id="rtonight" data-need-week>
-  <h2>Do this tonight</h2>
-  <p>The invoice demo, on a made-up invoice, never a client’s. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
-  <div class="panel rcopy" id="rCopy" data-nolabel></div>
+  <h2 id="tnH">Tonight: run your quick win</h2>
+  <div id="tnOwn" data-nolabel>
+    <p id="tnP"></p>
+    <ol>
+      <li><b>Write three pass/fail rules</b> before you run anything.</li>
+      <li><b>Run it on made-up data</b>, never a client’s.</li>
+      <li><b>Check the result</b> against each rule yourself.</li>
+    </ol>
+    <p>The prompt below does all three with you, for your task, in any free AI chat.</p>
+    <div class="btnrow"><button type="button" class="btn" id="tnCopy">Copy the prompt for my task</button></div>
+  </div>
+  <p id="tnNone" hidden>None of your tasks is rule-checked yet, so start with the invoice from the demo. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
+  <details class="words rex" id="tnEx"><summary>The invoice example from the demo</summary>
+    <div class="panel rcopy" id="rCopy" data-nolabel></div>
+  </details>
 </section>
 
 <section class="s rm rnext" id="rnext" data-need-week>
   <h2>Your next step</h2>
-  <p>Send CHECK and your hours on WhatsApp. You get one message back. No calls unless you ask.</p>
+  <p>Send CHECK on WhatsApp. Your hours, role and map link are already in the message; just press send. You get one message back. No calls unless you ask.</p>
   <div class="btnrow"><button type="button" class="btn" id="rCheck">Send CHECK on WhatsApp</button><button type="button" class="btn ghost" id="rMap">Copy link to my map</button></div>
   <p class="rfoot" id="rMsg" aria-live="polite"></p>
-  <p class="rfoot">Jev, an AI model from TypeSafe, sorts your tasks. Your North Star stays on this phone. Your tasks go to Jev to be sorted, and the server keeps only Jev’s answers, for 30 days, under a one-way code. Your hours and role, never your tasks, count toward the room’s total. <a href="/privacy">Privacy</a></p>
+  <p class="rfoot">Jev, an AI model from TypeSafe, sorts your tasks. Your North Star stays on this phone. Your tasks go to Jev to be sorted, and the server keeps only Jev’s answers, for 30 days, under a one-way code. Your hours and role, never your tasks, count toward the room’s total. The CHECK message carries your map link, which holds your tasks; it goes only if you press send. <a href="/privacy">Privacy</a></p>
 </section>
 
 <section class="s nr" id="verify">
@@ -735,7 +752,7 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
         $('#sortMsg').textContent=(ROOM?'Sorted by Jev. Your number is below.':'Sorted by Jev ('+d.model+'). Now write the verifiers in step 2.')+(un?' '+plural(un,'task needs','tasks need')+' your answer.':'')+(over?' '+plural(over,'task','tasks')+' went past today’s Jev limit.':'')+leftMsg(d)}
       window.posthog&&posthog.capture('delegation_sort',{value:d.fallback?'fallback':['det','prob','hum'].map(function(k){return k+':'+todo.filter(function(t){return t.b===k}).length}).join(' '),room:ROOM||undefined});
       changed();
-      if(week.length&&!un0())setTimeout(function(){$(ROOM?'#rnum':'#verify').scrollIntoView({behavior:'smooth'})},80);
+      if(week.length&&(ROOM||!un0()))setTimeout(function(){$(ROOM?'#rnum':'#verify').scrollIntoView({behavior:'smooth'})},80);
     })});
   }
   function un0(){return tasks.some(function(t){return t.ask&&t.ask.some(function(k){return !(t.ans&&t.ans[k]!=null)})})}
@@ -970,20 +987,20 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
     $('#rCopy').innerHTML=TONIGHT.map(function(c,i){return '<div class="cp"><div><p><b>'+esc(c[0])+'</b></p>'+(c[1].indexOf('\n')>=0?'<pre>'+esc(c[1])+'</pre>':'<p>'+esc(c[1])+'</p>')+'</div><button type="button" class="btn ghost" data-cp="'+i+'">Copy</button></div>'}).join('');
     $('#rCopy').onclick=function(e){var b=e.target.closest('[data-cp]');if(!b)return;copy(TONIGHT[+b.dataset.cp][1],b,'Copy')};
     $('#rCheck').onclick=sendCheck;
-    $('#rMap').onclick=function(){copy(location.href.split('#')[0]+'#w='+b64(JSON.stringify(pack())),$('#rMap'),'Copy link to my map')};
+    $('#rMap').onclick=function(){copy(mapLink(),$('#rMap'),'Copy link to my map')};
+    $('#tnCopy').onclick=function(){if(quick)copy(ownPrompt(quick),$('#tnCopy'),'Copy the prompt for my task')};
     roomMe(true);
   }
   /* role and years chosen: join the room (sets the device cookie), use the role as the job, show the North Star */
   function roomMe(quiet){
     store.set(ME_KEY,me);var R=role();
     $('#rKeep').hidden=!(R&&me.y);
-    $('#rFounder').hidden=me.r!=='fdr';
+    $('#rFounder').hidden=me.r!=='fdr';$('#rNoJob').hidden=me.r!=='stu'&&me.r!=='job';
     if(!R)return;
     if(me.y)roomReady();
     $('#nsEnd').innerHTML=R[4].map(function(x,i){return '<button type="button" data-n="'+i+'">'+esc(x)+'</button>'}).join('');
     $('#nsTxt').value=me.ns||'';$('#nsTxt').placeholder='By '+nsMonth()+', I am '+R[4][0]+'.';
     if(!job||job.t!==R[2]){var bi=-1;BANK.forEach(function(b,i){if(R[3]&&b[0]===R[3])bi=i});setJob({t:R[2],r:bi>=0?bi:null},true)}
-    if(!quiet&&me.y)setTimeout(function(){$('#rns').scrollIntoView({behavior:'smooth'})},80);
   }
   var TONIGHT=[
     ['A made-up invoice','INVOICE\nInvoice no: INV-2026-0417\nDate: 12 November 2026\nFrom: Lotus Print Works, Pune\nBill to: Meadow Foods Pvt Ltd\n\nItem                     Qty   Rate    Amount\nBrochures, A4, colour     500   18.00   9,000.00\nVisiting cards, boxes      20  250.00   5,000.00\nStandee, 6 ft               2  1,750.00 3,500.00\n\nSubtotal                               17,500.00\nGST 18%                                 3,150.00\nTotal                                  20,650.00'],
@@ -994,15 +1011,18 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
   function copy(txt,btn,label){var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent=label},2200)};
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){done('Copied')},function(){
       var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();done(ok?'Copied':'Copy failed')})}
-  var WA=''; /* the 100x WhatsApp number, digits only with country code; empty = copy the message instead */
+  var WA='919880036079'; /* the WhatsApp number behind the chat bubble on 100xengineers.com; empty = copy the message instead */
   function numbers(){var by={det:0,prob:0,hum:0};week.forEach(function(t){by[t.b]+=t.m});return{det:by.det/60,prob:by.prob/60,hum:by.hum/60,can:(by.det+by.prob)/60}}
   function hr1(h){return (Math.round(h*2)/2).toString().replace(/\.5$/,'½')}
   function checkMsg(){var n=numbers(),R=role(),Y=YRS.filter(function(y){return y[0]===me.y})[0];
     return 'CHECK, '+Math.round(n.can)+' hrs'+(R?', '+R[1]:'')+(Y?', '+Y[1]+' years':'')}
-  function sendCheck(){var m=checkMsg();window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can)});
+  function mapLink(){return location.href.split('#')[0]+'#w='+b64(JSON.stringify(pack()))}
+  function sendCheck(){var m=checkMsg()+'\nMy map: '+mapLink();window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can)});
     if(WA){location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);return}
-    copy(m,$('#rCheck'),'Send CHECK on WhatsApp');$('#rMsg').textContent='Copied “'+m+'”. Paste it in the WhatsApp chat.'}
-  var sentSig='',sendT=null;
+    copy(m,$('#rCheck'),'Send CHECK on WhatsApp');$('#rMsg').textContent='Copied. Paste it in the WhatsApp chat.'}
+  var sentSig='',sendT=null,quick=null;
+  function ownPrompt(t){var f=OFTEN.filter(function(o){return o[0]===t.f})[0];
+    return 'My task: '+t.t.trim()+'. I do it '+(f?f[1].toLowerCase():'weekly')+'.\n\nWork through this with me, one step at a time:\n1. Before doing the task, write three pass/fail rules a finished version must pass. Each rule needs one right answer, like "the total in the row matches the total on the invoice". Ask me if you need to know more.\n2. Make up realistic sample input for this task. No real data.\n3. Do the task on that sample.\n4. Check the result against each rule, one by one, and say pass or fail.'}
   function roomNum(){
     if(!week.length)return;
     var n=numbers(),tot=n.det+n.prob+n.hum||1;
@@ -1012,9 +1032,15 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
     var ns=(me.ns||'').trim();$('#nNs').hidden=!ns;$('#nNs').innerHTML='<b>Your North Star.</b> '+esc(ns);
     var big=function(k){return week.filter(function(t){return t.b===k}).sort(function(a,b){return b.m-a.m})[0]};
     var tonight=big('det'),gap=big('prob');
+    var top=['det','prob','hum'].sort(function(a,b){return n[b]-n[a]})[0];
+    $('#nSay').textContent={det:'Mostly rule-checked: you have a quick win this week.',prob:'Mostly criteria-checked: your experience is the asset. This is the hard half, and where people like you win.',hum:'Mostly judgment: your job is safest today. Use AI to draft, and watch which tasks turn checkable.'}[top];
+    quick=tonight||null;
+    $('#tnH').textContent=quick?'Tonight: run your quick win':'Tonight: run the invoice demo';
+    $('#tnOwn').hidden=!quick;$('#tnNone').hidden=!!quick;if(!quick)$('#tnEx').open=true;
+    if(quick)$('#tnP').innerHTML='Your quick win: <b>'+esc(quick.t)+'</b>. A rule can check it, so it is the first task to hand over. Do it the way the invoice was done:';
     var opts=function(v){return ['det','prob','hum'].map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+RT[k]+'</option>'}).join('')};
     $('#nList').innerHTML=week.slice().sort(function(a,b){return b.m-a.m}).map(function(t){var i=tasks.indexOf(t);
-      return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+(t===tonight?'<span class="tag">Do this one tonight</span>':'')+(t===gap?'<span class="tag">Your gap</span>':'')+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+
+      return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+(t===tonight?'<span class="tag">Your quick win</span>':'')+(t===gap?'<span class="tag">Your gap</span>':'')+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+
         '<select data-nb="'+i+'" aria-label="How '+esc(t.s)+' is checked">'+opts(t.b)+'</select></div>'}).join('');
     /* numbers only, never task text: the room's total comes from these events */
     var sig=[me.r,me.y,n.det,n.prob,n.hum].join('|');

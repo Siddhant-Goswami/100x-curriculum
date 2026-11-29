@@ -185,20 +185,31 @@ const cookie = (v, age) => 'df_s=' + v + '; Path=/api/verify; Max-Age=' + age + 
 /* ---------- webinar rooms: a room code instead of Google sign-in, for one live session ----------
    People open the link from WhatsApp, Instagram or the Zoom chat, where Google blocks sign-in inside the app.
    POST ?step=room&room=w16 sets df_r = device.room.expiry.hmac; it works only until the room's end time.
-   Room devices get their own caps (ROOM_LIM), no per-IP limits (Jio and Airtel phones share IPs),
-   and a higher site cap; the whole room is still bounded by that cap, so cost stays under a dollar. */
-const ROOMS = { w16: '2026-11-29T18:30:00Z' }; /* Webinar 16, 29 Nov 2026: open until midnight IST */
-const ROOM_LIM = { day: 40, all: 40, site: 8000 };
+   With no sign-in, abuse is bounded in layers (all before or inside the one Redis script):
+     a new device pass: 60 an hour per IP (shared mobile IPs fit; a script minting passes does not);
+     a device: 24 Jev calls, 8 tasks a request, 4 requests a minute, 15 requests per 10 min per warm instance;
+     an IP: 150 requests per 10 min per warm instance;
+     the room: its own Jev budget and its own Redis budget, apart from the C8 learners', so neither can starve the other. */
+const ROOMS = { w16: '2026-11-29T11:30:00Z' }; /* Webinar 16, 29 Nov 2026: open until 5 PM IST */
+const ROOM_LIM = { day: 24, all: 24, site: 6000, ops: 20000, tasks: 8, joins: 60, ipReqs: 150, devReqs: 15 };
 async function roomSession(request) {
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)df_r=([a-f0-9]+)\.(\w+)\.(\d+)\.([\w-]+)/);
   if (!m || !SECRET || +m[3] * 1000 < Date.now() || !ROOMS[m[2]]) return null;
   if ((await hmac('room.' + m[1] + '.' + m[2] + '.' + m[3])) !== m[4]) return null;
   return { rid: m[1], room: m[2] };
 }
-async function joinRoom(room) {
+const JOIN = `local n = redis.call('INCR', KEYS[1]) if n == 1 then redis.call('EXPIRE', KEYS[1], 3600) end return n`;
+async function joinRoom(request, room, ip) {
   const end = ROOMS[room] && Date.parse(ROOMS[room]);
   if (!end || end < Date.now()) return reply(404, { error: 'This room is closed.' });
   if (!SECRET) return reply(503, { error: 'Rooms are not set up.' });
+  const have = await roomSession(request);
+  if (have && have.room === room) return reply(200, { ok: true, room }); /* a reload keeps its pass and costs nothing */
+  if (windowHit('j:' + ip, ROOM_LIM.joins, 3600e3)) return reply(429, { error: 'Too many joins from this network.' });
+  if (R_URL && R_TOKEN) {
+    const n = await redis(['EVAL', JOIN, '1', 'df:rj:' + ip + ':' + Math.floor(Date.now() / 3600e3)]).catch(() => 0);
+    if (n > ROOM_LIM.joins) return reply(429, { error: 'Too many joins from this network.' });
+  }
   const rid = Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString('hex'), exp = Math.floor(end / 1000);
   const v = rid + '.' + room + '.' + exp, age = exp - Math.floor(Date.now() / 1000);
   console.log(JSON.stringify({ step: 'room', room }));
@@ -213,7 +224,7 @@ const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const R_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const LIM = { ops: 15000, burst: 4, day: 60, all: 300, ip: 120, site: +process.env.JEV_DAILY_CAP || 1500 };
 const CACHE_S = 30 * 86400;
-let closedDay = ''; /* once the site cap is hit, this instance stops asking Redis until tomorrow */
+let closedDay = '', closedRoomDay = ''; /* once a cap is hit, this instance stops asking Redis until tomorrow */
 async function redis(cmd) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3000);
   try {
@@ -254,13 +265,14 @@ class Stop extends Error { constructor(status, body) { super(body.error || 'stop
 /* Runs call(i) for every item not in the cache, as far as the limits allow. Returns the values (null = sort by hand). */
 async function metered(uid, ip, cks, call, inRoom) {
   const day = istDay();
-  if (closedDay === day) return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 };
-  const K = ['df:ops:' + day, 'df:b:' + uid, 'df:d:' + day + ':' + uid, 'df:a:' + uid, 'df:i:' + ip + ':' + Math.floor(Date.now() / 3600e3), 'df:g:' + day];
+  if ((inRoom ? closedRoomDay : closedDay) === day) return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 };
+  const ns = inRoom ? 'room:' : ''; /* the room counts its Redis commands and its Jev calls apart from the learners' */
+  const K = ['df:ops:' + ns + day, 'df:b:' + uid, 'df:d:' + day + ':' + uid, 'df:a:' + uid, 'df:i:' + ip + ':' + Math.floor(Date.now() / 3600e3), 'df:g:' + ns + day];
   const caps = uid === 'eval' ? [LIM.ops, 60, 1e6, 1e9, 1e6, LIM.site]
-    : inRoom ? [LIM.ops, LIM.burst, ROOM_LIM.day, ROOM_LIM.all, 1e6, Math.max(LIM.site, ROOM_LIM.site)]
+    : inRoom ? [ROOM_LIM.ops, LIM.burst, ROOM_LIM.day, ROOM_LIM.all, 1e6, ROOM_LIM.site]
     : [LIM.ops, LIM.burst, LIM.day, LIM.all, LIM.ip, LIM.site];
   const r = await redis(['EVAL', TAKE, String(K.length + cks.length), ...K, ...cks, ...caps.map(String)]);
-  if (r[0] === -1) { closedDay = day; return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 }; }
+  if (r[0] === -1) { if (inRoom) closedRoomDay = day; else closedDay = day; return { vals: cks.map(() => null), limited: 'site', left: 0, cached: 0 }; }
   if (r[0] === -2) throw new Stop(429, { error: 'Too many at once. Try again in a minute.', retry_after: r[1] });
   let room = r[0];
   const vals = cks.map((k, i) => (r[2 + i] ? JSON.parse(r[2 + i]) : null)), cached = vals.filter(Boolean).length;
@@ -280,12 +292,13 @@ function headers(extra) {
 }
 const reply = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: headers(extra) });
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-function rateHit(ip) {
-  const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < RATE.windowMs);
-  arr.push(now); hits.set(ip, arr);
+function windowHit(key, limit, windowMs) {
+  const now = Date.now(), arr = (hits.get(key) || []).filter(t => now - t < windowMs);
+  arr.push(now); hits.set(key, arr);
   if (hits.size > 5000) hits.clear();
-  return arr.length > RATE.limit ? Math.ceil((RATE.windowMs - (now - arr[0])) / 1000) : 0;
+  return arr.length > limit ? Math.ceil((windowMs - (now - arr[0])) / 1000) : 0;
 }
+const rateHit = ip => windowHit(ip, RATE.limit, RATE.windowMs);
 /* Only this site's pages may call it. Scripts can fake Origin, so the sign-in is the real gate; this stops other sites. */
 function sameSite(request) {
   const o = request.headers.get('origin');
@@ -299,10 +312,11 @@ export async function handle(request) {
   const step = new URL(request.url).searchParams.get('step');
   if (request.method === 'GET' && step === 'me') { const me = await session(request); return reply(200, { signed_in: !!me, email: me ? me.email : null, client_id: GOOGLE_ID || null }); }
   if (request.method !== 'POST') return reply(405, { error: 'POST only.' });
-  if (step === 'room') return joinRoom(String(new URL(request.url).searchParams.get('room') || ''));
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'anon';
+  if (step === 'room') return joinRoom(request, String(new URL(request.url).searchParams.get('room') || ''), ip);
   const rs = await roomSession(request);
-  const wait = rs ? 0 : rateHit(ip); /* room phones share mobile IPs; their device cookie limits them instead */
+  /* room phones share mobile IPs, so the IP guard is looser for them and each device has its own */
+  const wait = rs ? (windowHit('r:' + ip, ROOM_LIM.ipReqs, RATE.windowMs) || windowHit('d:' + rs.rid, ROOM_LIM.devReqs, RATE.windowMs)) : rateHit(ip);
   if (wait) return reply(429, { error: 'Too many sorts. Try again in ' + Math.ceil(wait / 60) + ' min.', retry_after: wait });
 
   let body;
@@ -325,6 +339,7 @@ export async function handle(request) {
   if (!uid) return reply(401, { signin: true, error: 'Sign in to sort with Jev.' });
   const key = process.env.TYPESAFE_API_KEY, off = !key || process.env.JEV_OFF === '1' || !R_URL || !R_TOKEN;
 
+  if (step === 'check' && room) return reply(200, { fallback: true }); /* the room page has no check step */
   if (step === 'check') {
     /* one check {task, check, bucket}, or several as {items:[...]} so a whole week costs one request */
     const many = Array.isArray(body.items), items = (many ? body.items : [body]).slice(0, LIMIT.tasks)
@@ -348,7 +363,7 @@ export async function handle(request) {
   }
 
   const job = clean(body.job, LIMIT.job);
-  const tasks = (Array.isArray(body.tasks) ? body.tasks : []).slice(0, LIMIT.tasks)
+  const tasks = (Array.isArray(body.tasks) ? body.tasks : []).slice(0, room ? ROOM_LIM.tasks : LIMIT.tasks)
     .map(t => ({ task: clean(t && t.task, LIMIT.task), how_often: OFTEN.includes(t && t.how_often) ? t.how_often : 'weekly' }))
     .filter(t => t.task);
   if (!tasks.length) return reply(400, { error: 'Send {job, tasks:[{task, how_often}]} with at least one task.' });
