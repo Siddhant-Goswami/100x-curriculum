@@ -350,8 +350,6 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       <li><b>Run it on made-up data</b>, never a client’s.</li>
       <li><b>Check the result</b> against each rule yourself.</li>
     </ol>
-    <p>The prompt below does all three with you, for your task, in any free AI chat.</p>
-    <div class="btnrow"><button type="button" class="btn" id="tnCopy">Copy the prompt for my task</button></div>
   </div>
   <p id="tnNone" hidden>None of your tasks is rule-checked yet, so start with a made-up invoice. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
   <details class="words rex" id="tnEx"><summary>A practice example: one invoice</summary>
@@ -361,10 +359,10 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 
 <section class="s rm rnext" id="rnext" data-need-week>
   <h2>Your next step</h2>
-  <p>Send CHECK on WhatsApp. Your hours, role and map link are already in the message; just press send. You get one message back. No calls unless you ask.</p>
-  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send CHECK on WhatsApp</button><button type="button" class="btn ghost" id="rMap">Copy link to my map</button></div>
+  <p>Your hours, role and map are already in the message. Just press send.</p>
+  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send CHECK on WhatsApp</button></div>
   <p class="rfoot" id="rMsg" aria-live="polite"></p>
-  <p class="rfoot">Jev, an AI model from TypeSafe, sorts your tasks. Your tasks go to Jev to be sorted, and the server keeps only Jev’s answers, for 30 days, under a one-way code. Your hours and role, never your tasks, count toward the room’s total. Your North Star stays on this phone. The CHECK message carries your map link, which holds your tasks and North Star; it goes only if you press send. <a href="/privacy">Privacy</a></p>
+  <p class="rfoot"><a href="/privacy#webinar">How your data is used</a></p>
 </section>
 
 <section class="s nr" id="verify">
@@ -990,8 +988,6 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#rCopy').innerHTML=TONIGHT.map(function(c,i){return '<div class="cp"><div><p><b>'+esc(c[0])+'</b></p>'+(c[1].indexOf('\n')>=0?'<pre>'+esc(c[1])+'</pre>':'<p>'+esc(c[1])+'</p>')+'</div><button type="button" class="btn ghost" data-cp="'+i+'">Copy</button></div>'}).join('');
     $('#rCopy').onclick=function(e){var b=e.target.closest('[data-cp]');if(!b)return;copy(TONIGHT[+b.dataset.cp][1],b,'Copy')};
     $('#rCheck').onclick=sendCheck;
-    $('#rMap').onclick=function(){copy(mapLink(),$('#rMap'),'Copy link to my map')};
-    $('#tnCopy').onclick=function(){if(quick)copy(ownPrompt(quick),$('#tnCopy'),'Copy the prompt for my task')};
     roomMe(true);
   }
   /* role and years chosen: join the room (sets the device cookie), use the role as the job, show the North Star */
