@@ -167,6 +167,10 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 .rpick{padding:14px 18px}
 .rpick .rq{font:600 14px var(--sans);margin:0}
 .rpick .rq+.quick{margin:8px 0 16px}
+.rpick .rg{font:500 12px var(--sans);color:var(--ink3);margin:16px 0 0}
+.rpick .rg:first-child{margin-top:8px}
+.rpick #rRole .quick{margin:6px 0 0}
+.rpick #rRole+.rq{margin-top:18px}
 .rpick .quick:last-child{margin-bottom:4px}
 .quick button[aria-pressed="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
 .rns{padding:14px 18px}
@@ -261,7 +265,7 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 <section class="s rm" id="rjoin">
   <h2>Who are you?</h2>
   <div class="panel rpick">
-    <p class="rq">Your role</p><div class="quick" id="rRole"></div>
+    <p class="rq">What is your work mostly about?</p><div id="rRole"></div>
     <p class="rq">Years of work</p><div class="quick" id="rYrs"></div>
   </div>
   <p class="you" id="rKeep" hidden><b>You’re in.</b> Keep this page open. You’ll need it at minute 11.</p>
@@ -920,17 +924,33 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 
   /* ---------- webinar room mode: join, North Star, number, tonight, next step ---------- */
   var RT={det:'Rule-checked',prob:'Criteria-checked',hum:'Judgment'};
+  /* roles by function (what the week is made of), so the suggested tasks and the job sent to Jev fit; seniority is the years chip.
+     Built from the registration form's categories plus its most common "Other" answers. [key, chip, job sent to Jev, task-bank role, North Star endings] */
   var ROLES=[
+    ['dev','Software developer / engineer','Software developer','Software engineer',['an AI engineer shipping LLM features to production, each with tests and evals','a developer who reviews AI-written code with tests, merging twice the pull requests','a developer running my own AI product with 100 users']],
+    ['ai','AI / ML engineer','AI or machine learning engineer','Data scientist',['an AI engineer shipping LLM features to production, each with an eval suite','an AI engineer whose agents pass a written test set before every release','an applied AI engineer who has shipped two AI products with real users']],
+    ['data','Data analyst / scientist','Data analyst or data scientist','Data analyst',['a data analyst whose weekly dashboards build themselves, every number traced to its source','a data scientist shipping one model a quarter, each with a written evaluation','an analytics lead who answers business questions in hours, not days']],
+    ['qa','QA / test engineer','QA or test engineer','Software engineer',['a QA engineer whose regression testing runs on AI, every release checked','a test lead whose AI-written tests catch real bugs, with zero escaped defects','an AI quality engineer who builds evals for LLM features']],
+    ['it','IT / DevOps / cloud','IT, DevOps or cloud engineer','Software engineer',['a DevOps engineer whose routine tickets are resolved by AI, each one checked','a cloud engineer whose incident reports are written within the hour','a platform engineer running three AI automations in production']],
+    ['des','Designer','Product designer','Product designer',['a product designer who ships tested prototypes in a day, not a week','a designer whose design reviews run against a written checklist','a designer who builds working AI prototypes, three tested with users']],
     ['pm','Product manager','Product manager','Product manager',['a product manager shipping one AI feature a month, each with a written eval','a product manager whose sprint reporting runs on AI, with zero missed status updates','a product manager who builds my own prototypes, three tested with users']],
-    ['mkt','Marketing','Marketing manager','Marketing manager',['a marketing lead whose weekly campaign report runs on AI, out every Monday by 10','a marketing lead shipping three times the content, every piece passing my brand checklist','a growth lead running two experiments a week, each with a clear result']],
-    ['mgr','Manager or director','Manager or director','Project manager',['a delivery manager running two client accounts with AI doing the weekly reporting, and zero missed status reports','a manager whose team runs two AI workflows, five hours a week back for each person','a director who reviews every client deliverable against a written checklist, with zero rework']],
-    ['fdr','Founder','Founder','Startup founder',['a founder whose operations run on AI, with one hire saved','a founder answering 80% of customer questions with AI, checked every day','a founder who closes the books in two days, not ten']],
-    ['dev','Developer','Software developer','Software engineer',['an AI engineer shipping LLM features to production, each with tests and evals','a developer who reviews AI-written code with tests, merging twice the pull requests','a developer running my own AI product with 100 users']],
-    ['ca','CA','Chartered accountant','Chartered accountant partner',['a CA closing month-end with AI in two days, every total reconciled','a CA serving twice the clients, every return checked by rule','a CA with an AI-first practice, ten hours a week back']],
-    ['ops','Consultant or ops','Consultant or operations lead','Management consultant',['a consultant delivering client decks with AI in half the time, with zero factual errors','an ops lead whose weekly reporting runs on AI, every number traced to its source','a consultant who has led one AI rollout at a client, with a measured result']],
+    ['mkt','Marketing / growth','Marketing manager','Marketing manager',['a marketing lead whose weekly campaign report runs on AI, out every Monday by 10','a marketing lead shipping three times the content, every piece passing my brand checklist','a growth lead running two experiments a week, each with a clear result']],
+    ['sales','Sales / business development','Sales or business development manager','Sales development representative',['a sales lead whose follow-ups and CRM updates run on AI, none missed','a business development manager doing twice the outreach, every message on brief','a sales manager whose pipeline report is ready every Monday by 9']],
+    ['ops','Operations','Operations manager','Operations manager',['an operations manager whose weekly reporting runs on AI, every number traced to its source','an ops lead with three processes automated, each checked every week','an operations head who cut order errors to zero with rule checks']],
+    ['fin','Finance / CA','Finance professional or chartered accountant','Accountant',['a finance lead closing month-end with AI in two days, every total reconciled','a CA serving twice the clients, every return checked by rule','a finance manager whose MIS report builds itself, every number matching the books']],
+    ['con','Consultant','Management consultant','Management consultant',['a consultant delivering client decks with AI in half the time, with zero factual errors','a consultant who has led one AI rollout at a client, with a measured result','a consultant whose research briefs are ready in a day, every source cited']],
+    ['hr','HR / recruiting','HR or recruiter','Talent acquisition specialist',['a recruiter screening twice the profiles, every shortlist checked against the job brief','an HR lead whose onboarding runs on AI, every step tracked','an HR manager whose monthly people report builds itself']],
+    ['proj','Project / delivery manager','Project or delivery manager','Project manager',['a delivery manager running two client accounts with AI doing the weekly reporting, and zero missed status reports','a program manager whose status updates write themselves from the tracker','a project manager who flags risks a week earlier, every one traced to the plan']],
+    ['fdr','Founder / business owner','Founder or business owner','Startup founder',['a founder whose operations run on AI, with one hire saved','a founder answering 80% of customer questions with AI, checked every day','a business owner who closes the books in two days, not ten']],
+    ['mgr','Manager / director / CXO','Manager or director','Project manager',['a manager whose team runs two AI workflows, five hours a week back for each person','a director who reviews every deliverable against a written checklist, with zero rework','a manager whose team reports build themselves every Monday']],
+    ['tch','Teacher / trainer','Teacher or trainer','University lecturer',['a teacher whose question papers and feedback are drafted by AI and checked against my rubric','a trainer running twice the batches, every session note ready the same day','an educator who has built one AI tool my students use every week']],
+    ['cre','Creator / freelancer','Content creator or freelancer','YouTube creator',['a creator publishing three times a week, every piece passing my checklist','a freelancer serving twice the clients, every deliverable checked before it goes out','a creator whose scripts and edits are drafted by AI, with ten hours a week back']],
+    ['eng','Engineer (civil, mech, electrical)','Engineer (civil, mechanical or electrical)','Civil site engineer',['an engineer whose site and test reports write themselves, every value inside its limit','an engineer who has automated one design check with AI, with zero missed errors','an engineer moving into an AI role, with three projects to show']],
     ['stu','Student','Student',null,['an AI engineer with three shipped projects, each with tests','someone who builds one AI tool a month, each used by ten people','placed in an AI role, with a portfolio of three checked projects']],
+    ['job','Between jobs','Job seeker',null,['in an AI role, with three shipped projects to show','placed in a new job, with a portfolio of three checked AI projects','a freelancer with my first three paying AI clients']],
     ['oth','Other','Professional',null,['doing my weekly reporting with AI, five hours a week back','running one AI workflow at work, checked every week','in a new AI role, with three projects to show']]];
-  var YRS=[['0-4','Under 4'],['4-8','4 to 8'],['8+','8+']];
+  var RGROUPS=[['Tech and product',['dev','ai','data','qa','it','des','pm']],['Business',['mkt','sales','ops','fin','con','hr','proj']],['Running a business or a team',['fdr','mgr']],['Something else',['tch','cre','eng','stu','job','oth']]];
+  var YRS=[['0-2','Under 2'],['2-4','2 to 4'],['4-8','4 to 8'],['8+','8+']];
   var ME_KEY='c8.delegate.'+ROOM+'.me', me=ROOM?store.get(ME_KEY,{}):{};
   function role(){return ROLES.filter(function(r){return r[0]===me.r})[0]||null}
   var joinP=null;
@@ -940,9 +960,10 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
     $('.hero h1').textContent='How much of your week can AI do?';
     $('.hero .dek').textContent='Your number in ten minutes: the hours a week AI can do, that you can check.';
     var chips=function(el,a,v){el.innerHTML=a.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+esc(x[1])+'</button>'}).join('')};
-    chips($('#rRole'),ROLES,me.r);chips($('#rYrs'),YRS,me.y);
+    var roleChips=function(){$('#rRole').innerHTML=RGROUPS.map(function(g){return '<p class="rg">'+esc(g[0])+'</p><div class="quick">'+g[1].map(function(k){var r=ROLES.filter(function(x){return x[0]===k})[0];return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===me.r)+'">'+esc(r[1])+'</button>'}).join('')+'</div>'}).join('')};
+    roleChips();chips($('#rYrs'),YRS,me.y);
     $('#rRole').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;var was=me.r;me.r=b.dataset.v;
-      if(was!==me.r&&(!me.ns||me.nsAuto))me.ns='';roomMe();chips($('#rRole'),ROLES,me.r)};
+      if(was!==me.r&&(!me.ns||me.nsAuto))me.ns='';roomMe();roleChips()};
     $('#rYrs').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;me.y=b.dataset.v;roomMe();chips($('#rYrs'),YRS,me.y)};
     $('#nsTxt').addEventListener('input',function(e){me.ns=e.target.value;me.nsAuto=0;store.set(ME_KEY,me)});
     $('#nsEnd').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var R=role();me.ns='By '+nsMonth()+', I am '+R[4][+b.dataset.n]+'.';me.nsAuto=1;$('#nsTxt').value=me.ns;store.set(ME_KEY,me);$('#nsTxt').focus()};
