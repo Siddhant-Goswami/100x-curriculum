@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pooja: Do AI-written tests catch real bugs? | 100xEngineers</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/kit.css">
+<link rel="stylesheet" href="../you.css">
+<script src="/c8/docs.js"></script>
+<style>
+.play .ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:4px 0 14px}
+.play input[type=range]{flex:1;min-width:180px;accent-color:var(--ink);height:28px}
+.play .days{font:600 16px var(--sans);min-width:92px}
+.play label.mem{display:flex;gap:8px;align-items:center;font-size:15px;border:1.5px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer}
+.play label.mem input{width:18px;height:18px;accent-color:var(--ink)}
+.play .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.play .two div{border-radius:12px;padding:12px 14px;background:var(--bg);border:2px solid transparent;transition:all .2s}
+.play .two span{display:block;font-size:13.5px;color:var(--ink2)}
+.play .two b{font:500 clamp(28px,7vw,38px)/1.1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.play .two div.off{border-color:var(--coral);background:var(--coral-soft)}
+.play .two div.off b{color:var(--coral-ink)}
+.play .say{min-height:1.5em;font-size:14.5px;color:var(--ink2);margin:10px 0 0}
+.rules5{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.rules5 li{font-size:13.5px;border:1px solid var(--line2);border-radius:99px;padding:4px 11px;background:var(--bg)}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="w16-you" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/w16">100x<b>·</b><span>Engineers</span></a>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">For Pooja · Before Wednesday's review session</p>
+  <h1>Do AI-written tests catch real bugs?</h1>
+  <p class="dek">You wrote that your company's focus next quarter is AI implementation, and that you "want to be a part of the AI implementation team". Scroll for two minutes, then run it yourself.</p>
+</div>
+
+<p class="scroll-cue">Scroll. Your six tasks sort themselves, then one of them gets tested.</p>
+<section class="sc" id="story" aria-label="Your week, task by task, then one task tested">
+  <div class="sc-stage" id="stage" data-step="0">
+    <div class="sc-head"><b id="hTitle"></b><span id="hHrs"></span></div>
+    <div class="sc-viz" id="viz"></div>
+    <div class="sc-legend" id="legend">
+      <span style="--l:var(--hum);--ls:var(--hum-soft)">Stays human</span>
+      <span style="--l:var(--prob);--ls:var(--prob-soft)">Augment</span>
+      <span style="--l:var(--det);--ls:var(--det-soft)">Automate</span>
+      <span style="--l:var(--coral);--ls:var(--coral-soft)">New task</span>
+    </div>
+  </div>
+  <div class="sc-steps" id="steps"></div>
+</section>
+
+<div class="call"><p class="kick">Keep this</p><p>Tests written from the code agree with the code, bugs included. Tests written from rules catch them. The AI wrote both sets. The five rules are the part only you could write.</p></div>
+
+<section class="s" id="t02"><h2><span class="n">02</span>Find the three bugs yourself</h2>
+<p>This is the function from the two rounds. Move the slider until the two numbers disagree.</p>
+<div class="stage play">
+  <ul class="rules5"><li>Days 1 to 7: ₹5 a day</li><li>From day 8: ₹10 a day</li><li>Never above ₹200</li><li>Members pay half, rounded down</li></ul>
+  <div class="ctl">
+    <span class="days" id="dl">3 days late</span>
+    <input type="range" id="d" min="0" max="30" value="3" aria-label="Days late">
+    <label class="mem"><input type="checkbox" id="m">Member</label>
+  </div>
+  <div class="two"><div><span>The rules say</span><b id="vr">₹15</b></div><div id="cb"><span>The code returns</span><b id="vc">₹15</b></div></div>
+  <p class="say" id="say" aria-live="polite">Same answer. Keep moving.</p>
+  <ul class="bugs" id="hunt">
+    <li><span class="st">HIDDEN</span><span class="w hide" data-w="Day 7 is charged ₹10. The rule says ₹5.">Bug 1</span></li>
+    <li><span class="st">HIDDEN</span><span class="w hide" data-w="The member half is rounded up. The rule says down.">Bug 2</span></li>
+    <li><span class="st">HIDDEN</span><span class="w hide" data-w="A member can pay more than ₹100. Half of the cap is ₹100.">Bug 3</span></li>
+  </ul>
+  <p class="sub" id="hint" style="margin-top:10px">Stuck? Try day 7, then tick Member, then go past day 24.</p>
+</div>
+</section>
+
+<section class="s" id="t03"><h2><span class="n">03</span>Now run it yourself</h2>
+<p>20 minutes, on a laptop with Python and any free AI chat. Your chat may score differently from Claude.</p>
+<ol class="steps">
+  <li><b>Round 1.</b> Paste this into a new chat. Save the reply as <code>tests.py</code>.<br><button class="btn ghost" data-copy="pa" type="button">Copy prompt 1</button>
+    <details class="more"><summary>See it</summary><div class="hcard" id="pa">Write tests for this function. Plain Python only: functions named test_..., each using assert, no imports and no pytest. Reply with only the code.
+
+def late_fee(days_late, member):
+    if days_late &lt;= 0:
+        return 0
+    fee = min(days_late, 6) * 5 + max(days_late - 6, 0) * 10
+    if member:
+        fee = (fee + 1) // 2
+    return min(fee, 200)</div></details></li>
+  <li><b>Score it.</b> Put <a href="check.py" download>check.py</a> in the same folder and run:<div class="hcard">python check.py</div></li>
+  <li><b>Round 2.</b> New chat, this prompt. Save the reply over <code>tests.py</code> and run it again.<br><button class="btn ghost" data-copy="pb" type="button">Copy prompt 2</button>
+    <details class="more"><summary>See it</summary><div class="hcard" id="pb">Write tests for the function late_fee(days_late, member). Write them from the rules below, never from the code: the code may be wrong. For every rule, test the last value before it changes and the first value after. Plain Python only: functions named test_..., each using assert, no imports and no pytest. Reply with only the code.
+
+Rules for a library late fee, in rupees:
+1. Not late (0 days or fewer): the fee is 0.
+2. Days 1 to 7 cost 5 each.
+3. From day 8, each day costs 10. Days 1 to 7 stay at 5.
+4. The fee is never above 200.
+5. A member pays half of that fee, rounded down to a whole rupee.
+
+The code, only so you can see how it is called:
+
+def late_fee(days_late, member):
+    if days_late &lt;= 0:
+        return 0
+    fee = min(days_late, 6) * 5 + max(days_late - 6, 0) * 10
+    if member:
+        fee = (fee + 1) // 2
+    return min(fee, 200)</div></details></li>
+</ol>
+<p>On Claude? <a href="SKILL.md" download>This skill file</a> makes prompt 2 the default.</p>
+</section>
+
+<section class="s" id="t04"><h2><span class="n">04</span>This is what we teach at 100xEngineers</h2>
+<p>In the cohort this has a name: the verifier. The first lecture is <a href="/c8/module-2/lecture-01-orientation/notes">The verifier is the job</a>. Before learners build their first screen they write ten pairs of input and expected output, in <a href="/c8/module-2/lecture-03-building-ui/practice-set">Replay before you render</a>. You just did the same thing with five rules.</p>
+</section>
+
+<section class="s" id="t05"><h2><span class="n">05</span>From here to your sentence</h2>
+<ol class="track">
+  <li class="here"><b>One function</b>Rules first, tests second, planted bugs as the score.</li>
+  <li><b>One real bug</b>The rule it broke, written down first. Then the test, then the fix.</li>
+  <li><b>The AI implementation team</b>The person who writes the rules is the person that team needs.</li>
+</ol>
+</section>
+
+<section class="s" id="t06"><h2><span class="n">06</span>Bring this to Wednesday</h2>
+<ul class="bring">
+  <li>Your two scores from check.py.</li>
+  <li>One function from your own work, with its rules written in five lines or fewer.</li>
+</ul>
+<p>Reply on WhatsApp with your scores when you have them.</p>
+</section>
+
+
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Made for Pooja from the map you sent on 29 Nov</span><a href="/w16">Your map</a></div></footer>
+<script src="/c8/kit.js"></script>
+<script src="../you.js"></script>
+<script>
+You.story({"aria": "Your tasks as pins on a map of three territories, then two rounds shown as squares", "tasks": [{"s": "Check the stories in the sprint and look at the requirement and build the code design in smartcomm a smartcomm tool", "m": 1750, "k": "prob"}, {"s": "Analyze the bug and fix it", "m": 300, "k": "det"}, {"s": "Write scripts", "m": 150, "k": "det"}, {"s": "Deploy the regression projects in AC environet", "m": 120, "k": "det"}, {"s": "Analyze the fd given by the lender", "m": 900, "k": "prob"}, {"s": "Review teammates code changes in smartcomm", "m": 120, "k": "prob"}], "extra": {"s": "Write the rules", "m": 291}, "pick": 1, "head": [["Pooja's week", "6 tasks"], ["Pooja's week", "55½ h a week"], ["Pooja's week", "55½ h AI can do, you can check"], ["Analyze the bug and fix it", "5 h a week"], ["Round 1", "the AI saw only the code"], ["Round 2", "the AI got the rules first"], ["Pooja's week", "one new task"]], "cards": [["Your week", "Think of a week as a software developer", "<p>Every job is a bundle of tasks. These are the 6 you listed, from <b>check the stories in the sprint and look at…</b> to <b>review teammates code changes in smartcomm</b>.</p><p>Each one stays human, or you augment or automate it.</p>"], ["Size", "Sized by your real week", "<p>Each pin is now sized by hours a week. <b>Check the stories in the sprint and look at…</b> is the biggest at 29 h 10.</p>"], ["Sort", "Each task lands where its check puts it", "<p>A rule checks it: <b>automate</b>. Criteria you wrote check it: <b>augment</b>. Nothing checks it reliably: it <b>stays human</b>.</p><p>On your map: <b>3</b> automate, <b>3</b> augment, none stay human yet.</p>"], ["One task", "Start with the bug fix", "<p><b>Analyze the bug and fix it.</b> You said a rule can check it: the bug is gone and nothing else broke. That rule is the tests.</p><p>In mortgage documents a wrong number is expensive. Can you trust tests that AI writes?</p><p class=\"fn\">Guess before you scroll. Three bugs are planted in one small function. How many will AI-written tests catch?</p>"], ["Round 1", "The AI sees only the code", "<p>The ask: \"Write tests for this function.\" It wrote 11 tests and all 11 pass. In a pipeline that is a green build.</p><p><b>Bugs caught: 0 of 3.</b></p><p class=\"fn\">One of its tests expects day 7 to cost 40. It read the 40 off the code. The rule says 35. The test protects the bug.</p>"], ["Round 2", "The AI gets the rules first", "<p>Same AI, same function. One change: five rules in plain words, and \"write the tests from the rules, never from the code\".</p><p>8 of 13 tests fail on the buggy code. Red is the result you wanted.</p><p><b>Bugs caught: 3 of 3.</b></p>"], ["New task", "A new task appears: writing the rules", "<p>AI wrote both sets of tests. It did not write the five rules. That task is new and it is yours.</p><p class=\"fn\">Each round was run five times on Claude. The score was the same every time.</p>"]], "rounds": [{"title": "11 tests, run on the buggy code", "cells": [{"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}, {"st": "pass"}], "footTitle": "The three planted bugs", "foot": [{"t": "Day 7 is charged ₹10", "st": "missed"}, {"t": "Member half rounded up", "st": "missed"}, {"t": "Member pays above ₹100", "st": "missed"}], "score": "0 of 3 caught"}, {"title": "13 tests, run on the buggy code", "cells": [{"st": "fail"}, {"st": "pass"}, {"st": "fail"}, {"st": "fail"}, {"st": "pass"}, {"st": "fail"}, {"st": "fail"}, {"st": "pass"}, {"st": "fail"}, {"st": "pass"}, {"st": "fail"}, {"st": "fail"}, {"st": "pass"}], "footTitle": "The three planted bugs", "foot": [{"t": "Day 7 is charged ₹10", "st": "caught"}, {"t": "Member half rounded up", "st": "caught"}, {"t": "Member pays above ₹100", "st": "caught"}], "score": "3 of 3 caught"}]});
+</script>
+<script>
+(function () {
+  function fee(d, last5, capFirst, up, m) {
+    if (d <= 0) return 0;
+    var f = Math.min(d, last5) * 5 + Math.max(d - last5, 0) * 10;
+    if (capFirst) f = Math.min(f, 200);
+    if (m) f = Math.floor((f + (up ? 1 : 0)) / 2);
+    return Math.min(f, 200);
+  }
+  function correct(d, m) { return fee(d, 7, true, false, m); }
+  function shipped(d, m) { return fee(d, 6, false, true, m); }
+  var one = [
+    function (d, m) { return fee(d, 6, true, false, m); },
+    function (d, m) { return fee(d, 7, true, true, m); },
+    function (d, m) { return fee(d, 7, false, false, m); }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var slots = $('hunt').children, found = 0;
+  var DONE = 'All three found. A test written from this code would call every one of them correct.';
+  function draw() {
+    var d = +$('d').value, m = $('m').checked, r = correct(d, m), c = shipped(d, m);
+    $('dl').textContent = d + (d === 1 ? ' day late' : ' days late');
+    $('vr').textContent = '₹' + r; $('vc').textContent = '₹' + c;
+    $('cb').classList.toggle('off', r !== c);
+    if (r === c) { $('say').textContent = found === 3 ? DONE : 'Same answer. Keep moving.'; return; }
+    var fresh = 0;
+    one.forEach(function (fn, i) {
+      if (fn(d, m) !== r && !slots[i].classList.contains('found')) {
+        slots[i].classList.add('found'); slots[i].firstElementChild.textContent = 'FOUND';
+        var w = slots[i].lastElementChild; w.textContent = w.dataset.w; w.classList.remove('hide'); fresh++; found++;
+      }
+    });
+    $('say').textContent = found === 3 ? DONE : (fresh ? 'They disagree. That is a bug.' : 'They disagree. You have seen this bug. ' + (3 - found) + ' still hidden.');
+    if (found === 3) $('hint').hidden = true;
+  }
+  $('d').addEventListener('input', draw); $('m').addEventListener('change', draw); draw();
+})();
+</script>
+</body>
+</html>

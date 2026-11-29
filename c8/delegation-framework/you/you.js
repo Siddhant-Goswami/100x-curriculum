@@ -59,19 +59,19 @@ window.You = {story: function (cfg) {
     var rd = K.svg('g', {'class': 'rd'}, g);
     txt(rd, 'ttl', W / 2, y, R.title, 17 * f); y += 26 * f;
     if (R.top) {
-      var tc = 8, ts = tall ? 46 : 52, tp = tall ? 70 : 104, nf = tall ? 16 : fs, x0 = W / 2 - (tc - 1) * tp / 2;
+      var tc = R.top.length, ts = tall ? 46 : 52, tp = Math.min(tall ? 110 : 150, (W - (tall ? 40 : 130)) / tc), nf = tall ? 16 : fs, x0 = W / 2 - (tc - 1) * tp / 2;
       R.top.forEach(function (n, i) {
         var cx = x0 + i * tp, cy = y;
         var s = K.svg('g', {'class': 'src' + (R.one === i ? ' one' : '')}, rd);
         K.svg('rect', {x: cx - ts / 2, y: cy, width: ts, height: ts, rx: 8}, s);
         txt(s, 'cap', cx, cy + ts + nf + 4, n, nf);
-        if (R.one === i) txt(s, 'cap', cx, cy + ts + 2 * nf + 6, tall ? 'one' : 'one person', nf * .85);
+        if (R.one === i) txt(s, 'cap', cx, cy + ts + 2 * nf + 6, R.oneCap || (tall ? 'one' : 'one person'), nf * .85);
         srcAt[i] = [cx, cy + ts + nf + 8];
       });
       y += ts + (tall ? 190 : 150);
       txt(rd, 'ttl', W / 2, y, R.cellTitle, 15 * f); y += 20 * f;
     }
-    var n = R.cells.length, cols = Math.min(n, 7), cs = R.top ? (tall ? 58 : 52) : (tall ? 56 : 44), cp = R.top ? (tall ? 92 : 104) : cs + (tall ? 14 : 12);
+    var n = R.cells.length, cols = R.top ? n : Math.min(n, 7), cp = R.top ? Math.min(tall ? 92 : 104, (W - (tall ? 30 : 130)) / n) : (tall ? 70 : 56), cs = R.top ? Math.min(tall ? 58 : 52, cp - 12) : cp - (tall ? 14 : 12);
     var cx0 = W / 2 - (cols - 1) * cp / 2, links = K.svg('g', {}, rd);
     R.cells.forEach(function (c, i) {
       var cx = cx0 + (i % cols) * cp, cy = y + Math.floor(i / cols) * (cs + (tall ? 14 : 12));
@@ -85,7 +85,7 @@ window.You = {story: function (cfg) {
     y += Math.ceil(n / cols) * (cs + (tall ? 14 : 12)) + (R.cells[0].t ? 26 * f : 0) + 34 * f;
     if (R.foot) {
       txt(rd, 'ttl', W / 2, y, R.footTitle, 15 * f); y += 18 * f;
-      var bs = tall ? 104 : 78, bp = tall ? 186 : 210, bx0 = W / 2 - bp;
+      var bs = tall ? 104 : 78, bp = tall ? 186 : 210, bx0 = W / 2 - (R.foot.length - 1) * bp / 2;
       R.foot.forEach(function (b, i) {
         d += .32; var cx = bx0 + i * bp, e = K.svg('g', {'class': 'bug ' + b.st, style: '--d:' + d.toFixed(2) + 's'}, rd);
         K.svg('rect', {x: cx - bs / 2, y: y, width: bs, height: bs, rx: 10}, e);
@@ -188,3 +188,38 @@ window.You = {story: function (cfg) {
 
 // ?below=1 hides the story so the sections under it can be checked in one screenshot
 if (/[?&]below=1/.test(location.search)) { document.documentElement.setAttribute('data-theme', 'light'); [].forEach.call(document.querySelectorAll('#story,.scroll-cue,.hero'), function (e) { e.style.display = 'none'; }); }
+
+// Two-button rounds: each <li data-a="1|0"> has a .guess with two buttons (first = yes) and a hidden .why
+[].forEach.call(document.querySelectorAll('.pick2'), function (ol) {
+  var stage = ol.closest('.stage'), right = 0, seen = 0, all = ol.children.length;
+  [].forEach.call(ol.children, function (li) {
+    li.querySelector('.guess').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || li.dataset.done) return;
+      li.dataset.done = 1; b.classList.add('on');
+      [].forEach.call(li.querySelectorAll('button'), function (x) { x.disabled = true; });
+      var yes = li.dataset.a === '1', said = b === li.querySelector('button'), why = li.querySelector('.why');
+      li.classList.add(yes ? 't' : 'c');
+      why.innerHTML = '<b>' + (yes ? ol.dataset.yes : ol.dataset.no) + ' </b>' + why.textContent; why.hidden = false;
+      seen++; if (said === yes) right++;
+      stage.querySelector('.count .n').textContent = right + ' of ' + all;
+      stage.querySelector('.msg').textContent = seen < all ? 'Keep going.' : ol.dataset.done;
+    });
+  });
+});
+// Tap a quote: search its source for the exact words. You.quotes({key: source text})
+window.You.quotes = function (SRC) {
+  var done = 0, qs = document.querySelectorAll('.qv'), total = qs.length;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  [].forEach.call(qs, function (b) {
+    b.addEventListener('click', function () {
+      var who = b.dataset.n, q = b.querySelector('.say').textContent.slice(1, -1), note = SRC[who] || '', at = note.indexOf(q), box = b.parentNode.querySelector('.found');
+      box.hidden = false;
+      box.innerHTML = '<b>' + esc(who) + ':</b> ' + (at < 0 ? 'not found.' : esc(note.slice(0, at)) + '<mark>' + esc(q) + '</mark>' + esc(note.slice(at + q.length)));
+      if (at >= 0 && !b.classList.contains('ok')) {
+        b.classList.add('ok'); b.querySelector('.chk').textContent = 'Found'; done++;
+        document.getElementById('cn').textContent = done + ' of ' + total + (done === total ? ' found, word for word.' : ' checked');
+        document.getElementById('cs').textContent = done === total ? 'That was the whole check, and you did not reread a single source.' : 'Keep going.';
+      }
+    });
+  });
+};
