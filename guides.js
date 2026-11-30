@@ -163,7 +163,7 @@ var GUIDE_LINKS = {
   l15Brief: '/c8/module-2/lecture-15-building-a-second-brain/your-brain',  /* the practice set started in the lecture; template repo Siddhant-Goswami/my-brain, zip in assets/ */
   l15Notes: '/c8/module-2/lecture-15-building-a-second-brain/notes',  /* post-read of the 27 Nov lecture, the instructor's own copy, whiteboard inline */
   l15Bench: '/c8/module-2/lecture-15-building-a-second-brain/bench',  /* the first three steps of the Lecture 16 bench (same script and runs, data-upto="3") */
-  l15Brain: 'https://github.com/Siddhant-Goswami/100x-brain',  /* the 100x brain: raw/ sources, wiki/ pages, served at /api/brain (api/_brain.mjs packed by its tools/pack.py) */
+  l15Brain: 'https://github.com/Siddhant-Goswami/100x-brain',  /* the 100x brain: raw/ sources, wiki/ pages, served at https://100x-brain.fastmcp.app/mcp by its server.py (FastMCP Gateway, redeploys on push to main); /api/brain forwards there */
   l16Hub: '/c8/module-2/lecture-16-deriving-harness-engineering/',
   l16Bench: '/c8/module-2/lecture-16-deriving-harness-engineering/bench',  /* replays recorded real-model runs (assets/runs/, built by _plan/lecture-16/record2.mjs); calls no model */
   l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',  /* Assignment 2 */
