@@ -312,6 +312,8 @@ function sameSite(request) {
    record. Stored in Redis hash df:sub:<room>; nothing is sent anywhere else from here.
    GET ?step=subs&room=w16 with header x-export-key: SUB_EXPORT_KEY returns every record, for the sheet sync. */
 const SUB = { max: 5000, tasks: 12 };
+/* a short code a person can read out or that rides in their WhatsApp message, so a chat can be matched to its row */
+const refOf = rid => String(rid || '').slice(0, 6).toUpperCase();
 const PHONE = /^\+?[0-9 ().-]{7,24}$/;
 async function submit(rs, b, origin) {
   if (!rs) return reply(401, { error: 'Your session ended. Reload the page and press Send again.' });
@@ -344,7 +346,7 @@ async function submit(rs, b, origin) {
   catch (e) { return reply(503, { error: 'Saving failed. Try again in a minute.' }); }
   if (!rec.tasks.length && prev.tasks) rec.tasks = prev.tasks;
   console.log(JSON.stringify({ step: 'submit', room: rs.room, device: rec.device, contact: !!rec.phone, tasks: rec.tasks.length }));
-  return reply(200, { ok: true, contact: !!rec.phone });
+  return reply(200, { ok: true, contact: !!rec.phone, ref: refOf(rs.rid) });
 }
 /* format=csv is for the Google Sheet's =IMPORTDATA(), which can't send headers, so the key rides in the URL there.
    Cells are written so Sheets keeps them as text: years as words ("4 to 8"), phone numbers with a space. */
@@ -367,9 +369,9 @@ async function exportSubs(request) {
     .filter(s => s.name !== 'TEST (Claude)')
     .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
   if (!csv) return reply(200, { room, count: subs.length, subs });
-  const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Role', 'Years of work', 'Hours a week AI can do',
+  const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Ref (in their WhatsApp message)', 'Role', 'Years of work', 'Hours a week AI can do',
     'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID'];
-  const rows = subs.map(s => [ist(s.first_at), ist(s.updated_at), s.device, s.name, phoneTxt(s.phone), s.role, YEARS_TXT[s.years] || s.years,
+  const rows = subs.map(s => [ist(s.first_at), ist(s.updated_at), s.device, s.name, phoneTxt(s.phone), refOf(s.id), s.role, YEARS_TXT[s.years] || s.years,
     s.hours, s.rule_h, s.criteria_h, s.judgment_h, s.tasks.length,
     s.tasks.map(t => t.t + ' · ' + t.f.replace('few_week', 'a few times a week') + ' · ' + t.min + ' min · ' + BUCKET_TXT[t.bucket || '']).join('\n'),
     s.north_star, s.map, s.sends, s.id]);

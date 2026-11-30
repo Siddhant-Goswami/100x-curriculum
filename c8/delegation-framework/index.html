@@ -274,6 +274,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 </div>
 
 <section class="s rm" id="rjoin">
+  <p class="you" id="rBack" hidden><b>Your map is sent.</b> Add your WhatsApp number to get your seat at Wednesday’s feedback session. <a href="#rnext">Add my number</a></p>
   <h2>Who are you?</h2>
   <div class="panel rpick">
     <p class="rq">What is your work mostly about?</p><div id="rRole"></div>
@@ -988,6 +989,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('.hero .dek').textContent='Pick your role, check three tasks, get your number: the hours a week AI can do that you can check. About ten minutes.';
     $('#rCheck').textContent=PHONE&&WA?'Send CHECK on WhatsApp':'Send my map';
     if(me.cp){$('#cPhone').value=me.cp;$('#cName').value=me.cn||''}
+    /* sent before but left no number: ask again when they come back, on any device */
+    if(me.sent&&!me.cp){$('#rBack').hidden=false;$('#rContact').hidden=false;$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}
+    $('#rBack a').onclick=function(e){e.preventDefault();$('#rContact').scrollIntoView({behavior:'smooth',block:'center'});$('#cPhone').focus({preventScroll:true})};
     var chips=function(el,a,v){el.innerHTML=a.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+esc(x[1])+'</button>'}).join('')};
     var roleChips=function(){$('#rRole').innerHTML=RGROUPS.map(function(g){return '<p class="rg">'+esc(g[0])+'</p><div class="quick">'+g[1].map(function(k){var r=ROLES.filter(function(x){return x[0]===k})[0];return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===me.r)+'">'+esc(r[1])+'</button>'}).join('')+'</div>'}).join('')};
     roleChips();chips($('#rYrs'),YRS,me.y);
@@ -1040,12 +1044,13 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       .then(function(r){return r.json().then(function(d){if(!r.ok)d.error=d.error||'Sending failed. Try again.';return d})})
       .catch(function(){return{error:'Sending failed. Check your connection and try again.'}})}
   function sendCheck(){var btn=$('#rCheck');window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can),device:PHONE?'phone':'desktop'});
-    if(PHONE&&WA){var m=checkMsg()+'\nMy map: '+mapLink(),gone=false,go=function(){if(gone)return;gone=true;location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m)};
-      submitMap().then(go);setTimeout(go,1500);return}
+    if(PHONE&&WA){var gone=false,go=function(ref){if(gone)return;gone=true;
+        location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(checkMsg()+(ref?'\nRef: '+ref:'')+'\nMy map: '+mapLink())};
+      submitMap().then(function(d){if(!d.error){me.sent=1;store.set(ME_KEY,me)}go(d.ref)});setTimeout(go,1500);return}
     btn.disabled=true;btn.textContent='Sending…';$('#rMsg').textContent='';
     submitMap().then(function(d){btn.disabled=false;
       if(d.error){btn.textContent='Send my map';$('#rMsg').textContent=d.error;return}
-      btn.textContent='Send again';btn.classList.add('ghost');
+      btn.textContent='Send again';btn.classList.add('ghost');me.sent=1;store.set(ME_KEY,me);
       $('#rMsg').textContent=me.cp?'Sent. We’ll message you on '+me.cp+' on WhatsApp.':'Sent. Your map is with 100xEngineers.';
       if(!me.cp){$('#rContact').hidden=false;$('#cPhone').focus()}})}
   $('#rContact').addEventListener('submit',function(e){e.preventDefault();
@@ -1053,7 +1058,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#cSend').disabled=true;$('#cMsg').textContent='Sending…';
     submitMap({name:nm,phone:ph}).then(function(d){$('#cSend').disabled=false;
       if(d.error){$('#cMsg').textContent=d.error;return}
-      me.cp=ph;me.cn=nm;store.set(ME_KEY,me);$('#cMsg').textContent='';$('#rContact').hidden=true;
+      me.cp=ph;me.cn=nm;store.set(ME_KEY,me);$('#cMsg').textContent='';$('#rContact').hidden=true;$('#rBack').hidden=true;
       $('#rMsg').textContent='Done. We’ll send your feedback and the Wednesday invite to '+ph+' on WhatsApp.';
       window.posthog&&posthog.capture('w16_contact')})});
   var sentSig='',sendT=null;
