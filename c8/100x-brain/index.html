@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The 100x brain | 100xEngineers</title>
+<meta name="description" content="Everything Cohort 8 has been taught, as one brain you can turn, open and ask.">
+<meta name="theme-color" content="#04060A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060A;--ink:#E9F1F7;--ink2:#9FB2C4;--ink3:#6C8196;--line:rgba(140,190,230,.18);--glass:rgba(8,13,20,.72);
+  --lecture:#FF7A52;--idea:#4FD8FF;--howto:#4BE08C;--thread:#A98BFF;--chapter:#FFBE3D;--source:#7F9DBD;--core:#FFF3DC;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(0,0,0,.6) 100%)}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.hud{position:fixed;z-index:3}
+.mono{font-family:var(--mono)}
+
+/* title */
+#top{top:max(18px,env(safe-area-inset-top));left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+#top>*{pointer-events:auto}
+#top h1{margin:0;font:600 19px/1.2 var(--sans);letter-spacing:-.01em}
+#top h1 i{font-style:normal;color:var(--lecture)}
+#stats{margin:5px 0 0;font:12px/1.4 var(--mono);color:var(--ink3)}
+#stats b{font-weight:500;color:var(--ink2)}
+#nav{display:flex;gap:8px}
+#nav a{font:12px var(--mono);text-decoration:none;color:var(--ink2);padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px)}
+#nav a:hover{color:var(--ink);border-color:rgba(160,210,250,.5)}
+
+/* legend */
+#legend{left:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px}
+#legend button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:4px 8px 4px 4px;border-radius:8px;font:12px var(--mono);color:var(--ink2);cursor:pointer;text-align:left}
+#legend button:hover{background:rgba(140,190,230,.08);color:var(--ink)}
+#legend button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#legend button em{font-style:normal;color:var(--ink3);margin-left:auto;padding-left:14px}
+#legend button[aria-pressed="false"]{opacity:.35}
+#legend button[aria-pressed="false"] i{box-shadow:none}
+
+/* ask */
+#ask{left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));width:min(560px,calc(100vw - 40px));display:flex;flex-direction:column;gap:9px;align-items:center}
+#status{min-height:20px;font:12.5px/1.5 var(--mono);color:var(--ink2);text-align:center;text-shadow:0 0 12px #000,0 0 4px #000}
+#status b{font-weight:500;color:var(--ink)}
+#status .warn{color:var(--chapter)}
+#status a{color:var(--idea)}
+#steps{display:none;gap:6px;justify-content:center;font:11.5px var(--mono);color:var(--ink3)}
+#steps.on{display:flex}
+#steps span{padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--glass);transition:.3s}
+#steps span.on{color:var(--bg);background:var(--core);border-color:var(--core)}
+#steps span.done{color:var(--ink);border-color:rgba(255,243,220,.5)}
+#askform{width:100%;display:flex;gap:8px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(79,216,255,.08)}
+#askform:focus-within{border-color:rgba(79,216,255,.6);box-shadow:0 0 40px rgba(79,216,255,.2)}
+#q{flex:1;min-width:0;background:none;border:0;outline:0;font-size:15px}
+#q::placeholder{color:var(--ink3)}
+#askform button{border:0;border-radius:999px;padding:8px 16px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
+#askform button:hover{background:#fff}
+#ask.said #chips{display:none}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#chips button,.chip{font:12px var(--mono);color:var(--ink2);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;backdrop-filter:blur(10px)}
+#chips button:hover,.chip:hover{color:var(--ink);border-color:rgba(160,210,250,.5)}
+
+/* panel */
+#panel{top:84px;right:20px;width:min(340px,calc(100vw - 40px));max-height:calc(100vh - 230px);overflow:auto;padding:18px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(16px);opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .25s,transform .25s}
+#panel.on{opacity:1;transform:none;pointer-events:auto}
+#panel .kind{display:flex;align-items:center;gap:8px;font:11.5px var(--mono);color:var(--c);text-transform:uppercase;letter-spacing:.08em}
+#panel .kind i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#panel h2{margin:8px 26px 6px 0;font:600 19px/1.25 var(--sans);letter-spacing:-.01em}
+#panel p{margin:0 0 12px;color:var(--ink2);font-size:14px}
+#panel h3{margin:14px 0 7px;font:500 11.5px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+#panel .list{display:flex;flex-wrap:wrap;gap:5px}
+#panel .chip{display:inline-flex;align-items:center;gap:6px;text-align:left;line-height:1.3}
+#panel .chip i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--c)}
+#panel .open{display:inline-block;margin-top:16px;font:500 13px var(--sans);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--c);color:var(--ink)}
+#panel .open:hover{background:var(--c);color:var(--bg)}
+#close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--ink3);font-size:18px;cursor:pointer}
+#close:hover{color:var(--ink);background:rgba(140,190,230,.1)}
+
+/* labels */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#labels div{position:absolute;left:0;top:0;white-space:nowrap;font:11.5px var(--mono);color:var(--ink);text-shadow:0 0 6px #000,0 0 14px #000,0 0 2px #000;will-change:transform;display:none;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#labels div.main{font:600 13.5px var(--sans)}
+#hint{right:20px;bottom:max(22px,env(safe-area-inset-bottom));font:11.5px var(--mono);color:var(--ink3);transition:opacity .6s}
+#fail{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;z-index:5;color:var(--ink2)}
+
+@media (max-width:820px){
+  #hint{display:none}
+  #legend{left:10px;right:10px;bottom:auto;top:74px;flex-direction:row;flex-wrap:wrap;gap:0}
+  #legend button{padding:3px 7px 3px 3px;font-size:11px}
+  #legend button em{display:none}
+  #panel{top:auto;right:10px;left:10px;width:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:46vh;transform:translateY(14px);z-index:4}
+  #ask{bottom:max(14px,env(safe-area-inset-bottom))}
+  #top{left:14px;right:14px}
+  #nav a:first-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="The 100x brain as a 3D map of lights. Each light is a page. Drag to turn, scroll to zoom, click a light to open it."></canvas>
+<div id="labels"></div>
+
+<header id="top" class="hud">
+  <div>
+    <h1><i>100x</i> brain</h1>
+    <p id="stats">&nbsp;</p>
+  </div>
+  <nav id="nav">
+    <a href="https://github.com/Siddhant-Goswami/100x-brain" target="_blank" rel="noopener">The files</a>
+    <a href="/c8/100x-tutor/">Learn with it</a>
+  </nav>
+</header>
+
+<div id="legend" class="hud" role="group" aria-label="Show or hide kinds of page"></div>
+
+<aside id="panel" class="hud" aria-live="polite">
+  <button id="close" aria-label="Close">×</button>
+  <div id="pbody"></div>
+</aside>
+
+<div id="ask" class="hud">
+  <div id="steps" class="mono"><span>1 reads the index</span><span>2 opens pages</span><span>3 checks sources</span></div>
+  <div id="status"></div>
+  <div id="chips">
+    <button>What is a golden pair?</button>
+    <button>How do I deploy to Vercel?</button>
+    <button>Why does an LLM hallucinate?</button>
+    <button>Who won the World Cup?</button>
+  </div>
+  <form id="askform" autocomplete="off">
+    <input id="q" type="text" placeholder="Ask the brain about the course" aria-label="Ask the brain about the course" enterkeyhint="go">
+    <button type="submit">Ask</button>
+  </form>
+</div>
+
+<div id="hint" class="hud">drag to turn · scroll to zoom · click a light</div>
+<div id="fail">This page needs WebGL, which this browser has turned off.<br><a href="https://github.com/Siddhant-Goswami/100x-brain">Open the brain as files instead</a></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = s => document.querySelector(s);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const KIND = {
+  core:    { name: 'Index',            plural: 'the index',        size: 30 },
+  lecture: { name: 'Lecture',          plural: 'lectures',         size: 11 },
+  idea:    { name: 'Idea',             plural: 'ideas',            size: 7.5 },
+  howto:   { name: 'How to',           plural: 'how-to pages',     size: 7.5 },
+  thread:  { name: 'Across lectures',  plural: 'across lectures',  size: 10 },
+  chapter: { name: 'First principles', plural: 'first principles', size: 9 },
+  source:  { name: 'Source',           plural: 'sources',          size: 4 },
+};
+for (const k in KIND) KIND[k].color = new THREE.Color(css('--' + k));
+const AX = new THREE.Vector3(84, 68, 106);           // the brain: wide, tall, long
+const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SMALL = Math.min(innerWidth, innerHeight) < 600;
+const place = p => new THREE.Vector3(p[0] * AX.x, (p[1] < 0 ? p[1] * 0.8 : p[1]) * AX.y, p[2] * AX.z);
+
+let G;
+try { G = await (await fetch('graph.json')).json(); }
+catch (e) { $('#fail').style.display = 'grid'; throw e; }
+const nodes = G.nodes, N = nodes.length;
+const links = G.links.map(([s, d, k, w]) => ({ s, d, k, w }));
+const E = links.length;
+const adj = nodes.map(() => []);
+links.forEach((l, e) => { adj[l.s].push({ j: l.d, e, k: l.k, w: l.w }); adj[l.d].push({ j: l.s, e, k: l.k, w: l.w }); });
+nodes.forEach(n => { n.v = place(n.p); n.size = KIND[n.t].size + (n.t === 'source' || n.t === 'core' ? 0 : Math.min(n.deg, 26) * 0.3); });
+const CORE = 0;
+const nPages = nodes.filter(n => n.t !== 'source' && n.t !== 'core').length;
+const nSources = nodes.filter(n => n.t === 'source').length;
+$('#stats').innerHTML = `<b>${nPages}</b> pages · <b>${nSources}</b> sources · <b>${E - nPages}</b> links`;
+
+/* ---------- scene ---------- */
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { $('#fail').style.display = 'grid'; throw e; }
+const DPR = Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 2);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x04060A, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.enablePan = false; controls.minDistance = 40; controls.maxDistance = 760;
+controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.7;
+controls.autoRotate = !REDUCED; controls.autoRotateSpeed = 0.45;
+const homeDir = new THREE.Vector3(0.86, 0.26, 0.44).normalize();
+const homeDist = () => 310 * Math.max(1, 0.95 / camera.aspect);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.3, 0.3);
+bloom.compositeMaterial.uniforms.bloomFactors.value = [1, 0.75, 0.45, 0.16, 0.04];   // keep the glow near the lights, the sky black
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const U = { uTime: { value: 0 }, uScale: { value: 1 }, uIntro: { value: REDUCED ? 1 : 0 } };
+const SPRITE = `
+  float d = length(gl_PointCoord - .5);
+  if (d > .5) discard;
+  float a = exp(-d * d * 60.) + smoothstep(.5, 0., d) * .1;`;
+
+/* the shell: a cloud of dust in the shape of a brain */
+{
+  const M = SMALL ? 9000 : 20000, pos = [], col = [], ph = [];
+  const base = new THREE.Color('#2F7FC4'), warm = new THREE.Color('#7B5BFF');
+  const fold = (x, y, z) => Math.sin(8 * x + 3 * Math.sin(6 * y)) * Math.sin(7 * y + 3 * Math.sin(8 * z)) + 0.6 * Math.sin(9 * z + 3 * Math.sin(7 * x));
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const push = (x, y, z, b, tint) => { pos.push(x * AX.x, y * AX.y, z * AX.z); const c = base.clone().lerp(warm, tint).multiplyScalar(b); col.push(c.r, c.g, c.b); ph.push(Math.random() * 6.28); };
+  for (let i = 0; i < M; i++) {                       // two halves with folds
+    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, s = Math.sqrt(1 - u * u);
+    let x = s * Math.cos(a), y = u, z = s * Math.sin(a);
+    const f = fold(x, y, z), ridge = sm(0.0, 0.5, Math.abs(f));
+    let r = 1.13 + 0.03 * ridge;
+    r *= 1 - 0.3 * Math.exp(-(x * x) / 0.012) * sm(-0.35, 0.1, y);      // the gap between the halves
+    r *= 1 - 0.1 * sm(0.2, 1, z) - 0.05 * sm(0.3, 1, -z);               // narrower at the front
+    x *= r; y *= r; z *= r;
+    if (y < 0) y *= 0.8 - 0.18 * sm(0.1, 0.9, z);                        // flat underneath
+    push(x, y, z, 0.04 + 1.5 * ridge * ridge * (0.5 + Math.random() * 0.5), 0.35 * sm(-0.2, 0.8, y));
+  }
+  for (let i = 0; i < M * 0.13; i++) {                // the small lobe at the back
+    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, s = Math.sqrt(1 - u * u);
+    const x = s * Math.cos(a) * 0.6, y = u * 0.3 - 0.78, z = s * Math.sin(a) * 0.36 - 0.72;
+    const band = sm(0.2, 0.9, Math.abs(Math.sin(u * 22)));
+    push(x, y, z, 0.05 + 1.1 * band, 0);
+  }
+  for (let i = 0; i < M * 0.03; i++) {                // the stem
+    const t = Math.random(), a = Math.random() * 6.2832, rr = 0.11 - 0.03 * t;
+    push(Math.cos(a) * rr, -0.72 - t * 0.62, -0.36 - t * 0.1 + Math.sin(a) * rr, 0.5, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aPhase', new THREE.Float32BufferAttribute(ph, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...U, uDim: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 aColor; attribute float aPhase; uniform float uTime, uScale, uIntro, uDim; varying vec3 vC;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
+        float tw = .7 + .3 * sin(uTime * 1.3 + aPhase);
+        float wave = .75 + .5 * smoothstep(.75, 1., sin(position.z * .035 - uTime * .9 + position.y * .02));
+        vC = aColor * tw * wave * uDim * smoothstep(0., .5, uIntro);
+        gl_PointSize = max(1.6, .8 * uScale / -mv.z); }`,
+    fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vC * smoothstep(.5, .1, d), 1.); }`,
+  });
+  scene.shell = new THREE.Points(g, m); scene.shell.frustumCulled = false; scene.add(scene.shell);
+}
+/* far dust */
+{
+  const pos = [];
+  for (let i = 0; i < 900; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(700 + Math.random() * 1400); pos.push(v.x, v.y, v.z); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x2c4660, size: 1.6, sizeAttenuation: false, depthWrite: false })));
+}
+
+/* the lights: one per page */
+const nodeVis = new Float32Array(N).fill(1), nodeT = new Float32Array(N).fill(1);
+const nodeGeo = new THREE.BufferGeometry();
+{
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), ap = new Float32Array(N);
+  nodes.forEach((n, i) => {
+    n.v.toArray(pos, i * 3); KIND[n.t].color.toArray(col, i * 3); size[i] = n.size; ph[i] = Math.random() * 6.28;
+    ap[i] = n.t === 'core' ? 0.86 : n.t === 'source' ? Math.random() * 0.35 : 0.3 + 0.5 * (1 - (n.p[2] + 1) / 2) * 0.9 + Math.random() * 0.08;
+    n.appear = ap[i];
+  });
+  nodeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  nodeGeo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  nodeGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  nodeGeo.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  nodeGeo.setAttribute('aAppear', new THREE.BufferAttribute(ap, 1));
+  nodeGeo.setAttribute('aVis', new THREE.BufferAttribute(nodeVis, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 aColor; attribute float aSize, aPhase, aAppear, aVis; uniform float uTime, uScale, uIntro; varying vec3 vC; varying float vI;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
+        float born = smoothstep(aAppear, aAppear + .08, uIntro);
+        float flash = 1. + 2.5 * (1. - smoothstep(aAppear, aAppear + .16, uIntro)) * born;
+        float breathe = 1. + .1 * sin(uTime * 1.6 + aPhase);
+        vC = aColor; vI = aVis * born * flash * breathe;
+        gl_PointSize = aSize * (.6 + .4 * min(aVis, 1.) + .25 * max(aVis - 1., 0.)) * born * breathe * uScale / -mv.z; }`,
+    fragmentShader: `varying vec3 vC; varying float vI; void main(){ ${SPRITE}
+      vec3 c = mix(vC, vec3(1.), exp(-d * d * 160.) * .75);
+      gl_FragColor = vec4(c * a * vI, 1.); }`,
+  });
+  const pts = new THREE.Points(nodeGeo, m); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+}
+
+/* the threads between them */
+const edgeCur = new Float32Array(E), edgeT = new Float32Array(E), edgeBase = new Float32Array(E);
+const edgeCol = [], edgeGeo = new THREE.BufferGeometry();
+{
+  const pos = new Float32Array(E * 6);
+  links.forEach((l, e) => {
+    nodes[l.s].v.toArray(pos, e * 6); nodes[l.d].v.toArray(pos, e * 6 + 3);
+    edgeBase[e] = l.k === 'l' ? 0.2 : l.k === 'c' ? 0.075 : 0.03;
+    edgeCol.push(l.k === 'i' ? KIND.core.color.clone().lerp(KIND[nodes[l.d].t].color, 0.5) : KIND[nodes[l.s].t].color.clone().lerp(KIND[nodes[l.d].t].color, 0.5));
+  });
+  edgeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  edgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(E * 6), 3));
+  const m = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+  const seg = new THREE.LineSegments(edgeGeo, m); seg.frustumCulled = false; seg.renderOrder = 1; scene.add(seg);
+}
+
+/* sparks that travel along the threads */
+const P = 520, sp = { a: [], b: [], t: new Float32Array(P), v: new Float32Array(P), on: new Uint8Array(P), amb: new Uint8Array(P) };
+const spGeo = new THREE.BufferGeometry();
+{
+  for (let i = 0; i < P; i++) { sp.a.push(new THREE.Vector3()); sp.b.push(new THREE.Vector3()); }
+  spGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P * 3), 3));
+  spGeo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(P * 3), 3));
+  spGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(P), 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vC;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; vC = aColor; gl_PointSize = aSize * uScale / -mv.z; }`,
+    fragmentShader: `varying vec3 vC; void main(){ ${SPRITE} gl_FragColor = vec4(mix(vC, vec3(1.), .45) * a, 1.); }`,
+  });
+  const pts = new THREE.Points(spGeo, m); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts);
+}
+const WHITE = new THREE.Color(1, 1, 1);
+function spark(a, b, color, size, speed, ambient, t0 = 0) {
+  for (let i = 0; i < P; i++) if (!sp.on[i]) {
+    sp.on[i] = 1; sp.amb[i] = ambient ? 1 : 0; sp.a[i].copy(a); sp.b[i].copy(b); sp.t[i] = t0; sp.v[i] = speed;
+    color.toArray(spGeo.attributes.aColor.array, i * 3); spGeo.attributes.aSize.array[i] = size;
+    spGeo.attributes.aColor.needsUpdate = true; spGeo.attributes.aSize.needsUpdate = true; return;
+  }
+}
+function burst(a, b, color, n = 7, size = 9, dur = 0.9) {       // a short stream from a to b
+  for (let k = 0; k < n; k++) spark(a, b, color, size * (1 - k * 0.07), 1 / dur, false, -k * 0.07);
+}
+
+/* ---------- what is lit ---------- */
+const hidden = new Set();
+let focus = null;            // { hot:Set, warm:Set, edges:Set } or null
+let liveEdges = null;
+function relight() {
+  for (let i = 0; i < N; i++) {
+    const n = nodes[i];
+    let t = n.t === 'source' ? 0.75 : 1;
+    if (focus) t = focus.hot.has(i) ? 2.1 : focus.warm.has(i) ? 1.25 : 0.07;
+    if (hidden.has(n.t)) t = 0;
+    nodeT[i] = t;
+  }
+  liveEdges = [];
+  for (let e = 0; e < E; e++) {
+    const l = links[e];
+    let t = edgeBase[e];
+    if (focus) t = focus.edges.has(e) ? (l.k === 'i' ? 0.4 : 0.85) : 0.008;
+    if (hidden.has(nodes[l.s].t) || hidden.has(nodes[l.d].t)) t = 0;
+    edgeT[e] = t;
+    if (t > 0 && (focus ? focus.edges.has(e) : l.k !== 'i' || Math.random() < 0.25)) liveEdges.push(e);
+  }
+}
+relight();
+
+/* ---------- labels ---------- */
+const labelBox = $('#labels'), labelPool = [];
+for (let i = 0; i < 18; i++) { const d = document.createElement('div'); labelBox.appendChild(d); labelPool.push(d); }
+let labelled = [];           // [{i, main}]
+let hover = -1;
+const tmp = new THREE.Vector3();
+function drawLabels() {
+  const list = hover >= 0 && !labelled.some(l => l.i === hover) ? [...labelled, { i: hover, main: true }] : labelled;
+  const w = innerWidth, h = innerHeight, placed = [];
+  list.sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0));
+  labelPool.forEach((el, k) => {
+    const l = list[k];
+    if (!l) { el.style.display = 'none'; return; }
+    const n = nodes[l.i];
+    tmp.copy(n.v).project(camera);
+    if (tmp.z > 1) { el.style.display = 'none'; return; }
+    if (el._i !== l.i) { el.textContent = n.title; el._i = l.i; }
+    el.className = l.main || l.i === hover ? 'main' : '';
+    const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
+    if (placed.some(q => Math.abs(q[1] - y) < 17 && Math.abs(q[0] - x) < 190)) { el.style.display = 'none'; return; }   // no label on top of another
+    placed.push([x, y]);
+    el.style.display = 'block';
+    el.style.transform = `translate(${Math.min(x + 12, w - 200)}px,${y - 9}px)`;
+  });
+}
+
+/* ---------- camera moves ---------- */
+let fly = null, lastTouch = performance.now();
+function flyTo(target, dist, dir, ms = 1100) {
+  const d = dir || tmp.copy(camera.position).sub(controls.target).normalize().clone();
+  fly = { t0: performance.now(), ms: REDUCED ? 1 : ms, fromT: controls.target.clone(), toT: target.clone(),
+          fromP: camera.position.clone(), toP: target.clone().addScaledVector(d, dist) };
+}
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+/* ---------- pick, hover, select ---------- */
+const canvas = renderer.domElement;
+function pick(x, y) {
+  let best = -1, bd = 1e9;
+  const w = innerWidth, h = innerHeight;
+  for (let i = 0; i < N; i++) {
+    if (nodeT[i] < 0.05 && !(focus && nodeT[i] > 0)) continue;
+    if (hidden.has(nodes[i].t)) continue;
+    tmp.copy(nodes[i].v).project(camera);
+    if (tmp.z > 1) continue;
+    const dx = (tmp.x * 0.5 + 0.5) * w - x, dy = (-tmp.y * 0.5 + 0.5) * h - y;
+    const dist = Math.hypot(dx, dy);
+    const reach = Math.max(SMALL ? 22 : 13, nodes[i].size * U.uScale.value / DPR / camera.position.distanceTo(nodes[i].v) * 0.22);
+    const score = dist / reach - (nodeT[i] > 1 ? 0.3 : 0) - (nodes[i].t === 'source' ? 0 : 0.15);
+    if (dist < reach && score < bd) { bd = score; best = i; }
+  }
+  return best;
+}
+let down = null, selected = -1;
+canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; touched(); });
+canvas.addEventListener('pointermove', e => {
+  if (down || e.pointerType === 'touch') return;
+  hover = pick(e.clientX, e.clientY);
+  canvas.style.cursor = hover >= 0 ? 'pointer' : 'grab';
+});
+canvas.addEventListener('pointerleave', () => { hover = -1; });
+canvas.addEventListener('pointerup', e => {
+  const d = down; down = null;
+  if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
+  const i = pick(e.clientX, e.clientY);
+  if (i >= 0) select(i); else clearAll();
+});
+canvas.addEventListener('wheel', touched, { passive: true });
+function touched() { lastTouch = performance.now(); controls.autoRotate = false; $('#hint').style.opacity = 0; fly = null; }
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const chip = j => `<button class="chip" data-i="${j}" style="--c:#${KIND[nodes[j].t].color.getHexString()}"><i></i>${esc(nodes[j].title)}</button>`;
+function select(i, moveCam = true) {
+  askRun++; selected = i; hover = -1;
+  const n = nodes[i], nb = adj[i];
+  const pages = nb.filter(a => nodes[a.j].t !== 'source' && a.k !== 'i').sort((a, b) => nodes[b.j].deg - nodes[a.j].deg);
+  const srcs = nb.filter(a => nodes[a.j].t === 'source').sort((a, b) => b.w - a.w);
+  const show = i === CORE ? nb : nb.filter(a => a.k !== 'i');
+  focus = { hot: new Set([i]), warm: new Set(show.map(a => a.j)), edges: new Set(show.map(a => a.e)) };
+  relight();
+  labelled = [{ i, main: true }, ...(i === CORE ? [] : [...pages, ...srcs].slice(0, SMALL ? 4 : 9).map(a => ({ i: a.j })))];
+  show.slice(0, 40).forEach(a => burst(n.v, nodes[a.j].v, KIND[nodes[a.j].t].color, 3, 7, 0.8));
+  const k = KIND[n.t];
+  let h = `<div class="kind"><i></i>${k.name}</div><h2>${esc(n.title)}</h2>`;
+  if (n.sum) h += `<p>${esc(n.sum)}</p>`;
+  if (i === CORE) h += `<p>${nPages} pages hang off it. Click any light to open one.</p>`;
+  if (pages.length) h += `<h3>Linked pages · ${pages.length}</h3><div class="list">${pages.slice(0, 14).map(a => chip(a.j)).join('')}</div>`;
+  if (srcs.length) h += `<h3>${n.t === 'source' ? 'Written into' : 'Sources it names'} · ${srcs.length}</h3><div class="list">${srcs.slice(0, 8).map(a => chip(a.j)).join('')}</div>`;
+  if (n.t === 'source' && nb.length) { const w = nb.filter(a => nodes[a.j].t !== 'source'); h += `<h3>Pages written from it · ${w.length}</h3><div class="list">${w.sort((a, b) => b.w - a.w).slice(0, 12).map(a => chip(a.j)).join('')}</div>`; }
+  h += `<a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">${n.t === 'source' ? 'Open the course page' : 'Read the page'} ↗</a>`;
+  const p = $('#panel'); p.style.setProperty('--c', '#' + k.color.getHexString()); $('#pbody').innerHTML = h; p.classList.add('on'); p.scrollTop = 0;
+  setStatus(''); steps(-1);
+  if (moveCam) { touched(); flyTo(i === CORE ? new THREE.Vector3() : n.v.clone().multiplyScalar(0.75), i === CORE ? homeDist() * 0.8 : 180); }
+  window.posthog?.capture?.('brain_node', { kind: n.t, page: n.id });
+}
+function clearAll() {
+  askRun++; selected = -1; focus = null; labelled = []; relight();
+  $('#panel').classList.remove('on'); setStatus(''); steps(-1);
+}
+$('#pbody').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
+$('#close').addEventListener('click', () => { clearAll(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { clearAll(); $('#q').blur(); } });
+
+/* ---------- legend ---------- */
+{
+  const box = $('#legend');
+  for (const t of ['lecture', 'idea', 'howto', 'thread', 'chapter', 'source']) {
+    const b = document.createElement('button');
+    b.style.setProperty('--c', css('--' + t)); b.setAttribute('aria-pressed', 'true');
+    b.innerHTML = `<i></i>${KIND[t].plural}<em>${nodes.filter(n => n.t === t).length}</em>`;
+    b.onclick = () => { hidden.has(t) ? hidden.delete(t) : hidden.add(t); b.setAttribute('aria-pressed', String(!hidden.has(t))); relight(); };
+    box.appendChild(b);
+  }
+}
+
+/* ---------- ask ---------- */
+const STOP = new Set('a an the is are was were be do does did i you we it to of in on for and or with what when where who why how which my your me can about from this that at as by there their they'.split(' '));
+const stem = w => w.length > 4 ? w.replace(/(ing|ies|es|s)$/, '') : w.replace(/s$/, '');
+const words = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w)).map(stem);
+nodes.forEach(n => { n.tw = new Set(words(n.title + ' ' + n.id.split('/').pop().replace('.md', ''))); n.sw = new Set(words(n.sum || '')); });
+function match(q) {
+  const ws = [...new Set(words(q))];
+  if (!ws.length) return [];
+  const out = [];
+  nodes.forEach((n, i) => {
+    if (n.t === 'source' || n.t === 'core') return;
+    let s = 0, hit = 0;
+    for (const w of ws) { const a = n.tw.has(w) ? 3 : 0, b = n.sw.has(w) ? 1 : 0; if (a + b) hit++; s += a + b; }
+    if (!hit) return;
+    s *= hit / ws.length;
+    if (n.t === 'idea' || n.t === 'howto') s *= 1.15;
+    if (s >= 1.5) out.push({ i, s });
+  });
+  return out.sort((a, b) => b.s - a.s).slice(0, 3);
+}
+const setStatus = h => { $('#status').innerHTML = h; $('#ask').classList.toggle('said', !!h); };
+function steps(k) {
+  const box = $('#steps'); box.classList.toggle('on', k >= 0);
+  [...box.children].forEach((s, j) => { s.className = j === k ? 'on' : j < k ? 'done' : ''; });
+}
+const wait = ms => new Promise(r => setTimeout(r, REDUCED ? 60 : ms));
+let askRun = 0;
+async function ask(q) {
+  q = q.trim(); if (!q) return;
+  clearAll(); const run = ++askRun; const alive = () => run === askRun;
+  touched(); $('#q').value = q; $('#q').blur();
+  const found = match(q);
+  window.posthog?.capture?.('brain_ask', { found: found.length });
+  const core = nodes[CORE].v;
+  flyTo(new THREE.Vector3(), homeDist() * 0.92, null, 900);
+  // 1: the question goes to the index
+  steps(0); setStatus('');
+  focus = { hot: new Set([CORE]), warm: new Set(), edges: new Set() }; relight(); labelled = [{ i: CORE, main: true }];
+  const from = camera.position.clone().multiplyScalar(0.55);
+  for (let k = 0; k < 5; k++) burst(from.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(26)), core, WHITE, 6, 10, 0.9);
+  await wait(1000); if (!alive()) return;
+  focus.edges = new Set(adj[CORE].map(a => a.e)); relight();
+  await wait(650); if (!alive()) return;
+  if (!found.length) {
+    focus = { hot: new Set(), warm: new Set([CORE]), edges: new Set() }; relight(); steps(-1);
+    for (let k = 0; k < 26; k++) burst(core, new THREE.Vector3().randomDirection().multiplyScalar(60), KIND.chapter.color, 3, 7, 1.1);
+    setStatus(`<span class="warn">Not known.</span> No page holds this, so it does not guess. The question goes into <b>gaps.md</b>.`);
+    return;
+  }
+  // 2: it opens a few pages
+  steps(1);
+  const pagesHit = found.map(f => f.i);
+  focus = { hot: new Set([CORE, ...pagesHit]), warm: new Set(), edges: new Set(adj[CORE].filter(a => pagesHit.includes(a.j)).map(a => a.e)) };
+  relight(); labelled = pagesHit.map(i => ({ i, main: true }));
+  pagesHit.forEach(i => burst(core, nodes[i].v, KIND[nodes[i].t].color, 9, 11, 0.85));
+  await wait(1300); if (!alive()) return;
+  // 3: each page names its sources
+  steps(2);
+  const srcs = new Set();
+  pagesHit.forEach(i => adj[i].filter(a => nodes[a.j].t === 'source').sort((a, b) => b.w - a.w).slice(0, 3).forEach(a => {
+    srcs.add(a.j); focus.edges.add(a.e); burst(nodes[i].v, nodes[a.j].v, KIND.source.color, 8, 9, 0.9);
+  }));
+  srcs.forEach(j => focus.warm.add(j)); relight();
+  labelled = [...pagesHit.map(i => ({ i, main: true })), ...[...srcs].slice(0, 8).map(i => ({ i }))];
+  await wait(1200); if (!alive()) return;
+  steps(3);
+  setStatus(`Answers from ${pagesHit.map(chip).join(' ')}<br>A word match picks the pages here. <a href="/c8/100x-tutor/">Ask it for real</a>`);
+}
+$('#status').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
+$('#askform').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
+$('#chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+$('#q').addEventListener('input', () => {           // lights follow the words as they are typed
+  askRun++; const f = match($('#q').value); selected = -1; $('#panel').classList.remove('on'); steps(-1); setStatus('');
+  if (!f.length) { focus = null; labelled = []; } else { focus = { hot: new Set(f.map(x => x.i)), warm: new Set(), edges: new Set() }; labelled = f.map(x => ({ i: x.i, main: true })); }
+  relight();
+});
+
+/* ---------- frame ---------- */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h); composer.setPixelRatio?.(DPR);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  U.uScale.value = h * DPR * 0.5 / Math.tan(camera.fov * Math.PI / 360);
+}
+addEventListener('resize', resize); resize();
+camera.position.copy(homeDir).multiplyScalar(homeDist() * (REDUCED ? 1 : 1.9));
+if (!REDUCED) flyTo(new THREE.Vector3(), homeDist(), homeDir, 3400);
+
+const clock = new THREE.Clock(); let introT = 0;
+const ecol = edgeGeo.attributes.color.array, spos = spGeo.attributes.position.array, ssize = spGeo.attributes.aSize.array;
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
+  U.uTime.value += dt;
+  if (U.uIntro.value < 1) { introT += dt; U.uIntro.value = Math.min(1, introT / 3.6); }
+  const intro = U.uIntro.value, edgeIn = Math.min(1, Math.max(0, (intro - 0.45) / 0.5));
+
+  for (let i = 0; i < N; i++) nodeVis[i] += (nodeT[i] - nodeVis[i]) * 0.1;
+  nodeGeo.attributes.aVis.needsUpdate = true;
+  for (let e = 0; e < E; e++) {
+    edgeCur[e] += (edgeT[e] - edgeCur[e]) * 0.1;
+    const c = edgeCol[e], k = edgeCur[e] * edgeIn, o = e * 6;
+    ecol[o] = ecol[o + 3] = c.r * k; ecol[o + 1] = ecol[o + 4] = c.g * k; ecol[o + 2] = ecol[o + 5] = c.b * k;
+  }
+  edgeGeo.attributes.color.needsUpdate = true;
+  scene.shell.material.uniforms.uDim.value += ((focus ? 0.45 : 1) - scene.shell.material.uniforms.uDim.value) * 0.06;
+
+  // sparks
+  let amb = 0;
+  for (let i = 0; i < P; i++) {
+    if (!sp.on[i]) { spos[i * 3 + 1] = 1e6; continue; }
+    sp.t[i] += sp.v[i] * dt;
+    if (sp.t[i] >= 1) { sp.on[i] = 0; spos[i * 3 + 1] = 1e6; continue; }
+    if (sp.amb[i]) amb++;
+    if (sp.t[i] < 0) { spos[i * 3 + 1] = 1e6; continue; }
+    tmp.lerpVectors(sp.a[i], sp.b[i], sp.t[i]).toArray(spos, i * 3);
+  }
+  const want = intro < 0.9 ? 0 : REDUCED ? 0 : focus ? Math.min(60, liveEdges.length * 2) : (SMALL ? 80 : 150);
+  for (let k = amb; k < want && k < amb + 4; k++) {
+    const l = links[liveEdges[(Math.random() * liveEdges.length) | 0]]; if (!l) break;
+    const fwd = Math.random() < 0.5, a = nodes[fwd ? l.s : l.d], b = nodes[fwd ? l.d : l.s];
+    spark(a.v, b.v, KIND[b.t === 'core' ? a.t : b.t].color, focus ? 6 : 4.2, 0.35 + Math.random() * 0.5, true);
+  }
+  spGeo.attributes.position.needsUpdate = true;
+
+  if (fly) {
+    const t = Math.min(1, (now - fly.t0) / fly.ms), k = ease(t);
+    controls.target.lerpVectors(fly.fromT, fly.toT, k); camera.position.lerpVectors(fly.fromP, fly.toP, k);
+    if (t >= 1) fly = null;
+  }
+  if (!REDUCED && !controls.autoRotate && !fly && now - lastTouch > 9000 && selected < 0 && document.activeElement !== $('#q')) controls.autoRotate = true;
+  controls.update();
+  composer.render();
+  drawLabels();
+}
+frame();
+window.__brain = { nodes, select, ask, clearAll, camera, controls };
+</script>
+<script src="/analytics.js" defer></script>
+</body>
+</html>
