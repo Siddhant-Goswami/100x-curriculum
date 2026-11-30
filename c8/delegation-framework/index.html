@@ -339,19 +339,17 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 </section>
 
 <section class="s rm" id="rtonight" data-need-week>
-  <h2 id="tnH">Try it today: run your quick win</h2>
-  <div id="tnOwn" data-nolabel>
-    <p id="tnP"></p>
-    <ol>
-      <li><b>Write three pass/fail rules</b> before you run anything.</li>
-      <li><b>Run it on made-up data</b>, never a client’s.</li>
-      <li><b>Check the result</b> against each rule yourself.</li>
-    </ol>
-  </div>
-  <p id="tnNone" hidden>None of your tasks is rule-checked yet, so start with a made-up invoice. Paste the invoice and the prompt into any free AI chat, then check the row against the three rules yourself.</p>
-  <details class="words rex" id="tnEx"><summary>A practice example: one invoice</summary>
-    <div class="panel rcopy" id="rCopy" data-nolabel></div>
-  </details>
+  <h2>Try it today: signal from noise</h2>
+  <p>Everyone has a pile to sift: links, posts, newsletters. Teach any free AI chat to pick what is worth your time, and check it against what you really did.</p>
+  <ol>
+    <li><b>Collect your pile.</b> 20 to 30 links or posts you saved or were sent in the last two weeks, numbered, one per line.</li>
+    <li><b>Mark your answer key first.</b> Before AI sees anything, write down the numbers you actually opened, used or shared.</li>
+    <li><b>Write three rules</b> for how you judge a link, such as “a post with a working example is worth my time”.</li>
+    <li><b>Run it.</b> Paste the prompt below into any free AI chat, with your rules and your pile.</li>
+    <li><b>Count.</b> How many from your answer key did it find? How many did it pick that you never used? Change one rule and run again. Keep the change only if the count gets better.</li>
+  </ol>
+  <div class="panel rcopy" id="rCopy" data-nolabel></div>
+  <p><a href="/signal">See it done on my own pile</a>: 32 posts, the rules, and the count.</p>
 </section>
 
 <section class="s rm" id="rns" data-need-week>
@@ -1021,12 +1019,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     while(tasks.length<5)tasks.push(blank());
     $('#rPre').hidden=!tasks.some(function(t){return t.pre&&t.pre===t.t});
   }
-  var TONIGHT=[
-    ['A made-up invoice','INVOICE\nInvoice no: INV-2026-0417\nDate: 12 November 2026\nFrom: Lotus Print Works, Pune\nBill to: Meadow Foods Pvt Ltd\n\nItem                     Qty   Rate    Amount\nBrochures, A4, colour     500   18.00   9,000.00\nVisiting cards, boxes      20  250.00   5,000.00\nStandee, 6 ft               2  1,750.00 3,500.00\n\nSubtotal                               17,500.00\nGST 18%                                 3,150.00\nTotal                                  20,650.00'],
-    ['The prompt','Turn this invoice into one row with four columns: invoice number, date, client, total. Reply with a CSV header line and the row, nothing else.'],
-    ['Rule 1','The total in the row matches the total on the invoice.'],
-    ['Rule 2','The invoice number appears exactly once.'],
-    ['Rule 3','The date is a real date.']];
+  var TONIGHT=[['The prompt','Below are links I saved, numbered, and my rules for what is worth my time.\nUsing only my rules, list the numbers of the links worth my time, with one short reason each. Leave out any link that fits no rule.\n\nMy rules:\n1. \n2. \n3. \n\nMy links:\n1. \n2. \n3. ']];
   function copy(txt,btn,label){var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent=label},2200)};
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){done('Copied')},function(){
       var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();done(ok?'Copied':'Copy failed')})}
@@ -1063,10 +1056,8 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       me.cp=ph;me.cn=nm;store.set(ME_KEY,me);$('#cMsg').textContent='';$('#rContact').hidden=true;
       $('#rMsg').textContent='Done. We’ll send your feedback and the Wednesday invite to '+ph+' on WhatsApp.';
       window.posthog&&posthog.capture('w16_contact')})});
-  var sentSig='',sendT=null,quick=null;
+  var sentSig='',sendT=null;
   function nsFit(){var t=$('#nsTxt');t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'}
-  function ownPrompt(t){var f=OFTEN.filter(function(o){return o[0]===t.f})[0];
-    return 'My task: '+t.t.trim()+'. I do it '+(f?f[1].toLowerCase():'weekly')+'.\n\nWork through this with me, one step at a time:\n1. Before doing the task, write three pass/fail rules a finished version must pass. Each rule needs one right answer, like "the total in the row matches the total on the invoice". Ask me if you need to know more.\n2. Make up realistic sample input for this task. No real data.\n3. Do the task on that sample.\n4. Check the result against each rule, one by one, and say pass or fail.'}
   function roomNum(){
     if(!week.length)return;
     var n=numbers(),tot=n.det+n.prob+n.hum||1;
@@ -1074,17 +1065,11 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#nBar').innerHTML=['det','prob','hum'].map(function(k){return '<span style="width:'+(100*n[k]/tot).toFixed(1)+'%;background:var(--'+k+')"></span>'}).join('');
     $('#nLeg').innerHTML=['det','prob','hum'].map(function(k){return '<span><i style="background:var(--'+k+')"></i>'+RT[k]+' '+hr1(n[k])+' h</span>'}).join('');
     var ns=(me.ns||'').trim();nsFit();
-    var big=function(k){return week.filter(function(t){return t.b===k}).sort(function(a,b){return b.m-a.m})[0]};
-    var tonight=big('det'),gap=big('prob');
     var top=['det','prob','hum'].sort(function(a,b){return n[b]-n[a]})[0];
-    $('#nSay').textContent={det:'Mostly rule-checked: you have a quick win this week.',prob:'Mostly criteria-checked: your experience is the asset. This is the hard half, and where people like you win.',hum:'Mostly judgment: your job is safest today. Use AI to draft, and watch which tasks turn checkable.'}[top];
-    quick=tonight||null;
-    $('#tnH').textContent=quick?'Tonight: run your quick win':'Tonight: run the invoice example';
-    $('#tnOwn').hidden=!quick;$('#tnNone').hidden=!!quick;if(!quick)$('#tnEx').open=true;
-    if(quick)$('#tnP').innerHTML='Your quick win: <b>'+esc(quick.t)+'</b>. A rule can check it, so it is the first task to hand over. Do it in three steps:';
+    $('#nSay').textContent={det:'Mostly rule-checked: AI can take these first, with a rule to check each one.',prob:'Mostly criteria-checked: your experience is the asset. This is the hard half, and where people like you win.',hum:'Mostly judgment: your job is safest today. Use AI to draft, and watch which tasks turn checkable.'}[top];
     var opts=function(v){return ['det','prob','hum'].map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+RT[k]+'</option>'}).join('')};
     $('#nList').innerHTML=week.slice().sort(function(a,b){return b.m-a.m}).map(function(t){var i=tasks.indexOf(t);
-      return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+(t===tonight?'<span class="tag">Your quick win</span>':'')+(t===gap?'<span class="tag">Your gap</span>':'')+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+
+      return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+
         '<select data-nb="'+i+'" aria-label="How '+esc(t.s)+' is checked">'+opts(t.b)+'</select></div>'}).join('');
     /* numbers only, never task text: the room's total comes from these events */
     var sig=[me.r,me.y,n.det,n.prob,n.hum].join('|');
