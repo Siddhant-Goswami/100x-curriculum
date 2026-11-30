@@ -306,11 +306,62 @@ function sameSite(request) {
   try { return new URL(o).host === request.headers.get('host'); } catch (e) { return false; }
 }
 
+/* ---------- webinar submissions: the room page's "Send my map" step ----------
+   POST ?step=submit {hours, rule_h, criteria_h, judgment_h, role, years, ns, tasks:[{t,f,e,b}], map, device, name?, phone?}
+   Needs the room pass. One record per device (the pass's random id), so adding a name and number later updates the same
+   record. Stored in Redis hash df:sub:<room>; nothing is sent anywhere else from here.
+   GET ?step=subs&room=w16 with header x-export-key: SUB_EXPORT_KEY returns every record, for the sheet sync. */
+const SUB = { max: 5000, tasks: 12 };
+const PHONE = /^\+?[0-9 ().-]{7,24}$/;
+async function submit(rs, b, origin) {
+  if (!rs) return reply(401, { error: 'Your session ended. Reload the page and press Send again.' });
+  if (!R_URL || !R_TOKEN) return reply(503, { error: 'Saving is not set up. Try again later.' });
+  const num = (x, max) => { const n = +x; return isFinite(n) ? Math.max(0, Math.min(max, Math.round(n * 10) / 10)) : 0; };
+  const phone = clean(b.phone, 24), digits = phone.replace(/\D/g, '');
+  if (phone && (!PHONE.test(phone) || digits.length < 8 || digits.length > 15)) return reply(400, { error: 'That doesn’t look like a WhatsApp number. Include the country code, like +91 98765 43210.' });
+  const key = 'df:sub:' + rs.room;
+  let prev = null;
+  try {
+    const old = await redis(['HGET', key, rs.rid]);
+    if (old) prev = JSON.parse(old);
+    else if (+(await redis(['HLEN', key])) >= SUB.max) return reply(503, { error: 'We can’t take more submissions right now.' });
+  } catch (e) { return reply(503, { error: 'Saving failed. Try again in a minute.' }); }
+  prev = prev || {};
+  const map = clean(b.map, 6000), now = new Date().toISOString();
+  const rec = {
+    id: rs.rid, room: rs.room, first_at: prev.first_at || now, updated_at: now,
+    device: b.device === 'phone' ? 'phone' : 'desktop',
+    name: clean(b.name, 80) || prev.name || '', phone: phone || prev.phone || '',
+    hours: num(b.hours, 168), rule_h: num(b.rule_h, 168), criteria_h: num(b.criteria_h, 168), judgment_h: num(b.judgment_h, 168),
+    role: clean(b.role, 60) || prev.role || '', years: clean(b.years, 12) || prev.years || '', north_star: clean(b.ns, 220) || prev.north_star || '',
+    tasks: (Array.isArray(b.tasks) ? b.tasks : []).slice(0, SUB.tasks).map(t => ({
+      t: clean(t && t.t, LIMIT.task), f: OFTEN.includes(t && t.f) ? t.f : 'weekly', min: num(t && t.e, 600),
+      bucket: ['det', 'prob', 'hum'].includes(t && t.b) ? t.b : '' })).filter(t => t.t),
+    map: map.startsWith(origin + '/') ? map : prev.map || '',
+    sends: (prev.sends || 0) + 1
+  };
+  try { await redis(['HSET', key, rs.rid, JSON.stringify(rec)]); }
+  catch (e) { return reply(503, { error: 'Saving failed. Try again in a minute.' }); }
+  if (!rec.tasks.length && prev.tasks) rec.tasks = prev.tasks;
+  console.log(JSON.stringify({ step: 'submit', room: rs.room, device: rec.device, contact: !!rec.phone, tasks: rec.tasks.length }));
+  return reply(200, { ok: true, contact: !!rec.phone });
+}
+async function exportSubs(request) {
+  const want = process.env.SUB_EXPORT_KEY, room = clean(new URL(request.url).searchParams.get('room'), 20);
+  if (!want || request.headers.get('x-export-key') !== want) return reply(401, { error: 'No.' });
+  if (!ROOMS[room] || !R_URL || !R_TOKEN) return reply(404, { error: 'No such room.' });
+  const all = await redis(['HVALS', 'df:sub:' + room]);
+  const subs = (all || []).map(s => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean)
+    .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
+  return reply(200, { room, count: subs.length, subs });
+}
+
 export async function handle(request) {
   if (!sameSite(request)) return reply(403, { error: 'Not from this site.' });
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
   const step = new URL(request.url).searchParams.get('step');
   if (request.method === 'GET' && step === 'me') { const me = await session(request); return reply(200, { signed_in: !!me, email: me ? me.email : null, client_id: GOOGLE_ID || null }); }
+  if (request.method === 'GET' && step === 'subs') return exportSubs(request);
   if (request.method !== 'POST') return reply(405, { error: 'POST only.' });
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'anon';
   if (step === 'room') return joinRoom(request, String(new URL(request.url).searchParams.get('room') || ''), ip);
@@ -322,6 +373,7 @@ export async function handle(request) {
   let body;
   try { body = await request.json(); } catch (e) { return reply(400, { error: 'Send JSON.' }); }
 
+  if (step === 'submit') return submit(rs, body || {}, new URL(request.url).origin);
   if (step === 'logout') return reply(200, { ok: true }, { 'set-cookie': cookie('', 0) });
   if (step === 'login') {
     if (!GOOGLE_ID || !SECRET) return reply(503, { error: 'Sign-in is not set up yet.' });

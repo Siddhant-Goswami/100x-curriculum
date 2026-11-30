@@ -195,6 +195,12 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 .nrow .tag{display:inline-block;font:600 11px var(--mono);letter-spacing:.04em;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:1px;background:var(--coral-soft);color:var(--coral-ink)}
 .nrow.det{box-shadow:inset 3px 0 0 var(--det);padding-left:12px}.nrow.prob{box-shadow:inset 3px 0 0 var(--prob);padding-left:12px}.nrow.hum{box-shadow:inset 3px 0 0 var(--hum);padding-left:12px}
 .rcopy{padding:14px 18px}
+.rcontact{padding:14px 18px;margin-top:12px}
+.rcontact p{margin:0 0 10px}
+.rcontact label{display:block;font:600 14px var(--sans);margin:0 0 12px}
+.rcontact input{display:block;width:100%;max-width:340px;margin-top:6px;border:1.5px solid var(--fl);background:var(--card);border-radius:9px;padding:10px 12px;font:16px var(--sans);color:var(--ink);box-sizing:border-box}
+.rcontact input:focus{outline:0;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 22%,transparent)}
+.rcontact .btnrow{margin:4px 0 0}
 .rcopy .cp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .rcopy .cp:last-child{border-bottom:0}
 .rcopy .cp p{margin:0;font-size:15px}
@@ -273,16 +279,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     <p class="rq">What is your work mostly about?</p><div id="rRole"></div>
     <p class="rq">Years of work</p><div class="quick" id="rYrs"></div>
   </div>
-  <p class="you" id="rKeep" hidden><b>You’re in.</b> Keep this page open. You’ll need it at minute 11.</p>
-</section>
-
-<section class="s rm" id="rns" data-need-job>
-  <h2>Your North Star</h2>
-  <p>Where you want to be in six months, in one sentence someone else could check. Tap an ending, then make it yours.</p>
-  <div class="panel rns">
-    <textarea id="nsTxt" maxlength="220" aria-label="Your North Star"></textarea>
-    <div class="quick" id="nsEnd"></div>
-  </div>
+  <p class="you" id="rKeep" hidden><b>Next:</b> your tasks, just below.</p>
 </section>
 
 <section class="s nr" id="idea">
@@ -301,7 +298,8 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   <h2 class="rm" data-need-job>Your tasks</h2>
   <p class="rm" data-need-job>Write each one as <b>turn something into something</b>: “turn sprint data into the weekly status report”, not “reporting”. Then how often and how many minutes. Three is enough, eight is better. Write in English.</p>
   <p class="rm rfoot" id="rFounder" data-need-job hidden>Founder? Map your team’s week, not only your own.</p>
-  <p class="rm rfoot" id="rNoJob" data-need-job hidden>No job right now? List the tasks your North Star needs.</p>
+  <p class="rm rfoot" id="rNoJob" data-need-job hidden>No job right now? List the tasks the job you want would need.</p>
+  <p class="rm you" id="rPre" hidden>We filled in three common tasks for your role. Change them to match your week, or add your own.</p>
   <p class="nr">List tasks from your actual job. Each one should pass two tests. <b>It repeats</b>: you do it every day, or every other day. <b>It matters</b>: automating it would really pay off. Ordering groceries repeats, but it unlocks nothing. Daily competitor research, a weekly report, a queue of support tickets: those are worth a look.</p>
   <div class="ask nr" id="ask">
     <div id="askForm">
@@ -335,14 +333,13 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     <div class="rbar" id="nBar" aria-hidden="true"></div>
     <p class="nleg" id="nLeg"></p>
   </div>
-  <p class="you" id="nNs" data-nolabel hidden></p>
   <h3>Your tasks, by how they are checked</h3>
   <p class="rfoot">Rule-checked: a rule decides. Criteria-checked: an expert decides, with a list she can write down. Judgment: nobody can write the check. Change any colour; you know your job better than Jev.</p>
   <div class="panel" id="nList" data-nolabel></div>
 </section>
 
 <section class="s rm" id="rtonight" data-need-week>
-  <h2 id="tnH">Tonight: run your quick win</h2>
+  <h2 id="tnH">Try it today: run your quick win</h2>
   <div id="tnOwn" data-nolabel>
     <p id="tnP"></p>
     <ol>
@@ -357,11 +354,26 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   </details>
 </section>
 
+<section class="s rm" id="rns" data-need-week>
+  <h2>Your North Star <span class="muted">(optional)</span></h2>
+  <p>Where you want to be in six months, in one sentence someone else could check. Tap an ending, then make it yours.</p>
+  <div class="panel rns">
+    <textarea id="nsTxt" maxlength="220" aria-label="Your North Star"></textarea>
+    <div class="quick" id="nsEnd"></div>
+  </div>
+</section>
+
 <section class="s rm rnext" id="rnext" data-need-week>
-  <h2>Your next step</h2>
-  <p>Your hours, role and map are already in the message. Just press send.</p>
-  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send CHECK on WhatsApp</button></div>
+  <h2>Get feedback on your map</h2>
+  <p>On Wednesday we run a feedback session only for people who did this exercise. Send your map to get a seat and feedback on it.</p>
+  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send my map</button></div>
   <p class="rfoot" id="rMsg" aria-live="polite"></p>
+  <form class="panel rcontact" id="rContact" hidden>
+    <p><b>Where should we send your feedback and the invite?</b></p>
+    <label>WhatsApp number<input id="cPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="+91 98765 43210" required></label>
+    <label>Your name <span class="muted">(optional)</span><input id="cName" type="text" maxlength="80" autocomplete="name"></label>
+    <div class="btnrow"><button type="submit" class="btn" id="cSend">Send</button><span class="muted" id="cMsg" aria-live="polite"></span></div>
+  </form>
 </section>
 
 <section class="s nr" id="verify">
@@ -975,7 +987,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   function nsMonth(){var d=new Date(),m=d.getMonth()+6+(d.getDate()>=15?1:0);d=new Date(d.getFullYear(),m,1);return d.toLocaleString('en-GB',{month:'long'})+' '+d.getFullYear()}
   function roomStart(){
     $('.hero h1').textContent='How much of your week can AI do?';
-    $('.hero .dek').textContent='Your number in ten minutes: the hours a week AI can do, that you can check.';
+    $('.hero .dek').textContent='Pick your role, check three tasks, get your number: the hours a week AI can do that you can check. About ten minutes.';
+    $('#rCheck').textContent=PHONE&&WA?'Send CHECK on WhatsApp':'Send my map';
+    if(me.cp){$('#cPhone').value=me.cp;$('#cName').value=me.cn||''}
     var chips=function(el,a,v){el.innerHTML=a.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+esc(x[1])+'</button>'}).join('')};
     var roleChips=function(){$('#rRole').innerHTML=RGROUPS.map(function(g){return '<p class="rg">'+esc(g[0])+'</p><div class="quick">'+g[1].map(function(k){var r=ROLES.filter(function(x){return x[0]===k})[0];return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===me.r)+'">'+esc(r[1])+'</button>'}).join('')+'</div>'}).join('')};
     roleChips();chips($('#rYrs'),YRS,me.y);
@@ -998,7 +1012,14 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     if(me.y)roomReady();
     $('#nsEnd').innerHTML=R[4].map(function(x,i){return '<button type="button" data-n="'+i+'">'+esc(x)+'</button>'}).join('');
     $('#nsTxt').value=me.ns||'';$('#nsTxt').placeholder='By '+nsMonth()+', I am '+R[4][0]+'.';nsFit();
-    if(!job||job.t!==R[2]){var bi=-1;BANK.forEach(function(b,i){if(R[3]&&b[0]===R[3])bi=i});setJob({t:R[2],r:bi>=0?bi:null},true)}
+    if(!job||job.t!==R[2]){var bi=-1;BANK.forEach(function(b,i){if(R[3]&&b[0]===R[3])bi=i});prefill(bi);setJob({t:R[2],r:bi>=0?bi:null},true)}
+  }
+  /* a new visitor gets three common tasks for the role, so one tap on Sort gives a first number; untouched ones swap when the role changes */
+  function prefill(bi){
+    tasks=tasks.filter(function(t){return !(t.pre&&t.pre===t.t&&!t.b)});
+    if(!tasks.some(function(t){return t.t.trim()})&&bi>=0&&BANK[bi])tasks=BANK[bi][2].slice(0,3).map(function(x){return{t:x[0],f:x[1],e:x[2],pre:x[0]}});
+    while(tasks.length<5)tasks.push(blank());
+    $('#rPre').hidden=!tasks.some(function(t){return t.pre&&t.pre===t.t});
   }
   var TONIGHT=[
     ['A made-up invoice','INVOICE\nInvoice no: INV-2026-0417\nDate: 12 November 2026\nFrom: Lotus Print Works, Pune\nBill to: Meadow Foods Pvt Ltd\n\nItem                     Qty   Rate    Amount\nBrochures, A4, colour     500   18.00   9,000.00\nVisiting cards, boxes      20  250.00   5,000.00\nStandee, 6 ft               2  1,750.00 3,500.00\n\nSubtotal                               17,500.00\nGST 18%                                 3,150.00\nTotal                                  20,650.00'],
@@ -1015,9 +1036,33 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   function checkMsg(){var n=numbers(),R=role(),Y=YRS.filter(function(y){return y[0]===me.y})[0];
     return 'CHECK, '+Math.round(n.can)+' hrs'+(R?', '+R[1]:'')+(Y?', '+Y[1]+' years':'')}
   function mapLink(){var d=pack();d.n=(me.ns||'').trim();d.r=me.r||'';d.y=me.y||'';return location.href.split('#')[0]+'#w='+b64(JSON.stringify(d))}
-  function sendCheck(){var m=checkMsg()+'\nMy map: '+mapLink();window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can)});
-    if(WA){location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);return}
-    copy(m,$('#rCheck'),'Send CHECK on WhatsApp');$('#rMsg').textContent='Copied. Paste it in the WhatsApp chat.'}
+  /* Send: every device saves the map to 100xEngineers (api/verify ?step=submit). Phones then open WhatsApp as before;
+     computers ask for a WhatsApp number on the page instead, since WhatsApp Web is often not set up there. */
+  var PHONE=/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+  function subBody(extra){var n=numbers(),R=role();
+    return Object.assign({hours:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1),role:R?R[1]:'',years:me.y||'',ns:(me.ns||'').trim(),
+      tasks:tasks.filter(function(t){return t.t.trim()}).map(function(t){return{t:t.t,f:t.f,e:t.e,b:t.b||''}}),map:mapLink(),device:PHONE?'phone':'desktop'},extra||{})}
+  function submitMap(extra){
+    return roomReady().then(function(){return fetch(API+'?step=submit',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(subBody(extra))})})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)d.error=d.error||'Sending failed. Try again.';return d})})
+      .catch(function(){return{error:'Sending failed. Check your connection and try again.'}})}
+  function sendCheck(){var btn=$('#rCheck');window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can),device:PHONE?'phone':'desktop'});
+    if(PHONE&&WA){var m=checkMsg()+'\nMy map: '+mapLink(),gone=false,go=function(){if(gone)return;gone=true;location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m)};
+      submitMap().then(go);setTimeout(go,1500);return}
+    btn.disabled=true;btn.textContent='Sending…';$('#rMsg').textContent='';
+    submitMap().then(function(d){btn.disabled=false;
+      if(d.error){btn.textContent='Send my map';$('#rMsg').textContent=d.error;return}
+      btn.textContent='Send again';btn.classList.add('ghost');
+      $('#rMsg').textContent=me.cp?'Sent. We’ll message you on '+me.cp+' on WhatsApp.':'Sent. Your map is with 100xEngineers.';
+      if(!me.cp){$('#rContact').hidden=false;$('#cPhone').focus()}})}
+  $('#rContact').addEventListener('submit',function(e){e.preventDefault();
+    var ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim();if(!ph){$('#cMsg').textContent='Add your WhatsApp number.';return}
+    $('#cSend').disabled=true;$('#cMsg').textContent='Sending…';
+    submitMap({name:nm,phone:ph}).then(function(d){$('#cSend').disabled=false;
+      if(d.error){$('#cMsg').textContent=d.error;return}
+      me.cp=ph;me.cn=nm;store.set(ME_KEY,me);$('#cMsg').textContent='';$('#rContact').hidden=true;
+      $('#rMsg').textContent='Done. We’ll send your feedback and the Wednesday invite to '+ph+' on WhatsApp.';
+      window.posthog&&posthog.capture('w16_contact')})});
   var sentSig='',sendT=null,quick=null;
   function nsFit(){var t=$('#nsTxt');t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'}
   function ownPrompt(t){var f=OFTEN.filter(function(o){return o[0]===t.f})[0];
@@ -1028,7 +1073,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#nH').textContent=hr1(n.can)+' h';
     $('#nBar').innerHTML=['det','prob','hum'].map(function(k){return '<span style="width:'+(100*n[k]/tot).toFixed(1)+'%;background:var(--'+k+')"></span>'}).join('');
     $('#nLeg').innerHTML=['det','prob','hum'].map(function(k){return '<span><i style="background:var(--'+k+')"></i>'+RT[k]+' '+hr1(n[k])+' h</span>'}).join('');
-    var ns=(me.ns||'').trim();$('#nNs').hidden=!ns;$('#nNs').innerHTML='<b>Your North Star.</b> '+esc(ns);
+    var ns=(me.ns||'').trim();nsFit();
     var big=function(k){return week.filter(function(t){return t.b===k}).sort(function(a,b){return b.m-a.m})[0]};
     var tonight=big('det'),gap=big('prob');
     var top=['det','prob','hum'].sort(function(a,b){return n[b]-n[a]})[0];
