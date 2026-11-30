@@ -346,14 +346,35 @@ async function submit(rs, b, origin) {
   console.log(JSON.stringify({ step: 'submit', room: rs.room, device: rec.device, contact: !!rec.phone, tasks: rec.tasks.length }));
   return reply(200, { ok: true, contact: !!rec.phone });
 }
+/* format=csv is for the Google Sheet's =IMPORTDATA(), which can't send headers, so the key rides in the URL there.
+   Cells are written so Sheets keeps them as text: years as words ("4 to 8"), phone numbers with a space. */
+const YEARS_TXT = { '0-2': 'Under 2', '2-4': '2 to 4', '4-8': '4 to 8', '8+': '8+' };
+const BUCKET_TXT = { det: 'rule-checked', prob: 'criteria-checked', hum: 'judgment', '': 'not sorted' };
+const ist = iso => iso ? new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : '';
+function phoneTxt(p) {
+  if (!p || /\s/.test(p)) return p || '';
+  const d = p.replace(/\D/g, ''); if (d.length < 10) return p;
+  const cc = d.slice(0, d.length - 10), n = d.slice(-10);
+  return (cc ? '+' + cc + ' ' : '') + n.slice(0, 5) + ' ' + n.slice(5);
+}
+const csvCell = v => { const s = String(v == null ? '' : v).replace(/^([=+\-@])/, ' $1'); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 async function exportSubs(request) {
-  const want = process.env.SUB_EXPORT_KEY, room = clean(new URL(request.url).searchParams.get('room'), 20);
-  if (!want || request.headers.get('x-export-key') !== want) return reply(401, { error: 'No.' });
+  const q = new URL(request.url).searchParams, want = process.env.SUB_EXPORT_KEY, room = clean(q.get('room'), 20), csv = q.get('format') === 'csv';
+  if (!want || (request.headers.get('x-export-key') || (csv ? q.get('key') : '')) !== want) return reply(401, { error: 'No.' });
   if (!ROOMS[room] || !R_URL || !R_TOKEN) return reply(404, { error: 'No such room.' });
   const all = await redis(['HVALS', 'df:sub:' + room]);
   const subs = (all || []).map(s => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean)
+    .filter(s => s.name !== 'TEST (Claude)')
     .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
-  return reply(200, { room, count: subs.length, subs });
+  if (!csv) return reply(200, { room, count: subs.length, subs });
+  const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Role', 'Years of work', 'Hours a week AI can do',
+    'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID'];
+  const rows = subs.map(s => [ist(s.first_at), ist(s.updated_at), s.device, s.name, phoneTxt(s.phone), s.role, YEARS_TXT[s.years] || s.years,
+    s.hours, s.rule_h, s.criteria_h, s.judgment_h, s.tasks.length,
+    s.tasks.map(t => t.t + ' · ' + t.f.replace('few_week', 'a few times a week') + ' · ' + t.min + ' min · ' + BUCKET_TXT[t.bucket || '']).join('\n'),
+    s.north_star, s.map, s.sends, s.id]);
+  const body = [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+  return new Response(body, { status: 200, headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 export async function handle(request) {
