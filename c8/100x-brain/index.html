@@ -46,28 +46,19 @@ button,input{font:inherit;color:inherit}
 
 /* ask */
 #ask{left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));width:min(560px,calc(100vw - 40px));display:flex;flex-direction:column;gap:9px;align-items:center}
-#status{min-height:20px;font:12.5px/1.5 var(--mono);color:var(--ink2);text-align:center;text-shadow:0 0 12px #000,0 0 4px #000}
-#status b{font-weight:500;color:var(--ink)}
-#status .warn{color:var(--chapter)}
-#status a{color:var(--idea)}
-#steps{display:none;gap:6px;justify-content:center;font:11.5px var(--mono);color:var(--ink3)}
-#steps.on{display:flex}
-#steps span{padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--glass);transition:.3s}
-#steps span.on{color:var(--bg);background:var(--core);border-color:var(--core)}
-#steps span.done{color:var(--ink);border-color:rgba(255,243,220,.5)}
 #askform{width:100%;display:flex;gap:8px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(79,216,255,.08)}
 #askform:focus-within{border-color:rgba(79,216,255,.6);box-shadow:0 0 40px rgba(79,216,255,.2)}
 #q{flex:1;min-width:0;background:none;border:0;outline:0;font-size:15px}
 #q::placeholder{color:var(--ink3)}
 #askform button{border:0;border-radius:999px;padding:8px 16px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
 #askform button:hover{background:#fff}
-#ask.said #chips{display:none}
+@media (max-width:820px){#ask.said{display:none}}
 #chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #chips button,.chip{font:12px var(--mono);color:var(--ink2);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;backdrop-filter:blur(10px)}
 #chips button:hover,.chip:hover{color:var(--ink);border-color:rgba(160,210,250,.5)}
 
 /* panel */
-#panel{top:84px;right:20px;width:min(340px,calc(100vw - 40px));max-height:calc(100vh - 230px);overflow:auto;padding:18px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(16px);opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .25s,transform .25s}
+#panel{top:84px;right:20px;width:min(340px,calc(100vw - 40px));max-height:calc(100vh - 200px);overflow:auto;padding:18px 18px 16px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(16px);opacity:0;transform:translateX(14px);pointer-events:none;transition:opacity .25s,transform .25s}
 #panel.on{opacity:1;transform:none;pointer-events:auto}
 #panel .kind{display:flex;align-items:center;gap:8px;font:11.5px var(--mono);color:var(--c);text-transform:uppercase;letter-spacing:.08em}
 #panel .kind i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
@@ -79,6 +70,34 @@ button,input{font:inherit;color:inherit}
 #panel .chip i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--c)}
 #panel .open{display:inline-block;margin-top:16px;font:500 13px var(--sans);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid var(--c);color:var(--ink)}
 #panel .open:hover{background:var(--c);color:var(--bg)}
+#panel .flow{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:7px;font-size:14px;color:var(--ink3)}
+#panel .flow li{display:flex;align-items:center;gap:10px;transition:color .3s}
+#panel .flow li i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font:500 11px var(--mono);font-style:normal}
+#panel .flow li.on{color:var(--ink)}
+#panel .flow li.on i{background:var(--core);border-color:var(--core);color:var(--bg);box-shadow:0 0 14px var(--core);animation:beat 1s ease-in-out infinite}
+#panel .flow li.done{color:var(--ink2)}
+#panel .flow li.done i{border-color:var(--howto);color:var(--howto)}
+@keyframes beat{50%{transform:scale(1.18)}}
+#panel .cards{display:grid;gap:8px}
+#panel .card{display:grid;gap:3px;text-align:left;width:100%;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;background:rgba(140,190,230,.05);cursor:pointer;animation:rise .35s both}
+#panel .card:nth-child(2){animation-delay:.12s}
+#panel .card:nth-child(3){animation-delay:.24s}
+#panel .card:hover{background:rgba(140,190,230,.12);border-color:var(--c)}
+#panel .card .kind{font-size:10.5px}
+#panel .card b{font:600 15px/1.3 var(--sans)}
+#panel .card .sum{font-size:13px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .card .go{font:11.5px var(--mono);color:var(--c);margin-top:2px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+#panel .unknown{margin:12px 0;padding:11px 13px;border:1px solid var(--chapter);border-radius:10px;font-size:14px;color:var(--ink2)}
+#panel .unknown b{color:var(--chapter)}
+#panel p.next{margin:14px 0 0;font-size:13px;color:var(--ink3)}
+#panel p.next.top{margin:14px 0 9px;font-size:14px;color:var(--ink2)}
+#panel p.next.top b{color:var(--ink)}
+#panel p.next b{color:var(--ink2);font-weight:600}
+#panel p.next a{color:var(--idea)}
+#panel .back{display:block;margin:0 0 12px;padding:0;border:0;background:none;font:12px var(--mono);color:var(--idea);cursor:pointer}
+#panel .back:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){#panel .card,#panel .flow li.on i{animation:none}}
 #close{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--ink3);font-size:18px;cursor:pointer}
 #close:hover{color:var(--ink);background:rgba(140,190,230,.1)}
 
@@ -128,8 +147,6 @@ button,input{font:inherit;color:inherit}
 </aside>
 
 <div id="ask" class="hud">
-  <div id="steps" class="mono"><span>1 reads the index</span><span>2 opens pages</span><span>3 checks sources</span></div>
-  <div id="status"></div>
   <div id="chips">
     <button>What is a golden pair?</button>
     <button>How do I deploy to Vercel?</button>
@@ -438,8 +455,8 @@ function touched() { lastTouch = performance.now(); controls.autoRotate = false;
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = j => `<button class="chip" data-i="${j}" style="--c:#${KIND[nodes[j].t].color.getHexString()}"><i></i>${esc(nodes[j].title)}</button>`;
-function select(i, moveCam = true) {
-  askRun++; selected = i; hover = -1;
+function select(i, moveCam = true, keepAsk = false) {
+  askRun++; if (!keepAsk) lastAsk = null; selected = i; hover = -1;
   const n = nodes[i], nb = adj[i];
   const pages = nb.filter(a => nodes[a.j].t !== 'source' && a.k !== 'i').sort((a, b) => nodes[b.j].deg - nodes[a.j].deg);
   const srcs = nb.filter(a => nodes[a.j].t === 'source').sort((a, b) => b.w - a.w);
@@ -449,7 +466,7 @@ function select(i, moveCam = true) {
   labelled = [{ i, main: true }, ...(i === CORE ? [] : [...pages, ...srcs].slice(0, SMALL ? 4 : 9).map(a => ({ i: a.j })))];
   show.slice(0, 40).forEach(a => burst(n.v, nodes[a.j].v, KIND[nodes[a.j].t].color, 3, 7, 0.8));
   const k = KIND[n.t];
-  let h = `<div class="kind"><i></i>${k.name}</div><h2>${esc(n.title)}</h2>`;
+  let h = (lastAsk ? `<button class="back">← Back to the answer</button>` : '') + `<div class="kind"><i></i>${k.name}</div><h2>${esc(n.title)}</h2>`;
   if (n.sum) h += `<p>${esc(n.sum)}</p>`;
   if (i === CORE) h += `<p>${nPages} pages hang off it. Click any light to open one.</p>`;
   if (pages.length) h += `<h3>Linked pages · ${pages.length}</h3><div class="list">${pages.slice(0, 14).map(a => chip(a.j)).join('')}</div>`;
@@ -457,15 +474,15 @@ function select(i, moveCam = true) {
   if (n.t === 'source' && nb.length) { const w = nb.filter(a => nodes[a.j].t !== 'source'); h += `<h3>Pages written from it · ${w.length}</h3><div class="list">${w.sort((a, b) => b.w - a.w).slice(0, 12).map(a => chip(a.j)).join('')}</div>`; }
   h += `<a class="open" href="${esc(n.url)}" target="_blank" rel="noopener">${n.t === 'source' ? 'Open the course page' : 'Read the page'} ↗</a>`;
   const p = $('#panel'); p.style.setProperty('--c', '#' + k.color.getHexString()); $('#pbody').innerHTML = h; p.classList.add('on'); p.scrollTop = 0;
-  setStatus(''); steps(-1);
+  $('#ask').classList.remove('said');
   if (moveCam) { touched(); flyTo(i === CORE ? new THREE.Vector3() : n.v.clone().multiplyScalar(0.75), i === CORE ? homeDist() * 0.8 : 180); }
   window.posthog?.capture?.('brain_node', { kind: n.t, page: n.id });
 }
 function clearAll() {
   askRun++; selected = -1; focus = null; labelled = []; relight();
-  $('#panel').classList.remove('on'); setStatus(''); steps(-1);
+  $('#panel').classList.remove('on'); $('#ask').classList.remove('said');
 }
-$('#pbody').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
+$('#pbody').addEventListener('click', e => { if (e.target.closest('.back')) return showAnswer(); const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true, true); });
 $('#close').addEventListener('click', () => { clearAll(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { clearAll(); $('#q').blur(); } });
 
@@ -501,59 +518,74 @@ function match(q) {
   });
   return out.sort((a, b) => b.s - a.s).slice(0, 3);
 }
-const setStatus = h => { $('#status').innerHTML = h; $('#ask').classList.toggle('said', !!h); };
-function steps(k) {
-  const box = $('#steps'); box.classList.toggle('on', k >= 0);
-  [...box.children].forEach((s, j) => { s.className = j === k ? 'on' : j < k ? 'done' : ''; });
-}
 const wait = ms => new Promise(r => setTimeout(r, REDUCED ? 60 : ms));
-let askRun = 0;
+let askRun = 0, lastAsk = null;
+const card = (i, srcN) => { const n = nodes[i], k = KIND[n.t];
+  return `<button class="card" data-i="${i}" style="--c:#${k.color.getHexString()}"><span class="kind"><i></i>${k.name}</span><b>${esc(n.title)}</b><span class="sum">${esc(n.sum || '')}</span><span class="go">${srcN ? `Names ${srcN} source${srcN > 1 ? 's' : ''} · ` : ''}Open →</span></button>`; };
+// the answer card: the question, the three steps as they happen, then the pages
+function answerCard(q, step, found, srcN, unknown) {
+  const li = (k, text) => `<li class="${step === k ? 'on' : step > k ? 'done' : ''}"><i>${step > k ? '✓' : k + 1}</i>${text}</li>`;
+  let h = `<div class="kind"><i></i>You asked</div><h2>${esc(q)}</h2><ol class="flow">`
+    + li(0, `Reads the index, one line per page`)
+    + li(1, unknown ? 'Finds no page that holds this' : `Opens ${found.length || 'a few'} page${found.length === 1 ? '' : 's'}, not all ${nPages}`)
+    + (unknown ? '' : li(2, 'Checks the source each page names')) + `</ol>`;
+  if (unknown && step > 1) h += `<div class="unknown"><b>Not known.</b> It does not guess. The question goes into gaps.md, and the next write fixes it.</div><p class="next">Try a question about the course, like one of the examples below.</p>`;
+  if (!unknown && step >= 1) h += (step > 2 ? `<p class="next top"><b>It answers from these ${found.length === 1 ? 'page' : found.length + ' pages'}.</b> Click one to open it.</p>` : `<h3>Opening</h3>`) + `<div class="cards">${found.map(i => card(i, step >= 2 ? srcN[i] : 0)).join('')}</div>`;
+  if (!unknown && step > 2) h += `<p class="next">A word match picks the pages here. <a href="/c8/100x-tutor/">Ask it for real</a></p>`;
+  const p = $('#panel'); p.style.setProperty('--c', css('--core')); $('#pbody').innerHTML = h; p.classList.add('on'); $('#ask').classList.add('said');
+}
+function showAnswer() {                     // back from a page to the finished answer
+  const a = lastAsk; if (!a) return;
+  askRun++; selected = -1; hover = -1;
+  focus = { hot: new Set([CORE, ...a.found]), warm: new Set(a.srcs), edges: new Set(a.edges) }; relight();
+  labelled = a.found.map(i => ({ i, main: true }));
+  answerCard(a.q, 3, a.found, a.srcN, false);
+  flyTo(new THREE.Vector3(), homeDist() * 0.92, null, 900);
+}
 async function ask(q) {
   q = q.trim(); if (!q) return;
-  clearAll(); const run = ++askRun; const alive = () => run === askRun;
+  clearAll(); lastAsk = null; const run = ++askRun; const alive = () => run === askRun;
   touched(); $('#q').value = q; $('#q').blur();
-  const found = match(q);
+  const found = match(q).map(f => f.i), unknown = !found.length;
   window.posthog?.capture?.('brain_ask', { found: found.length });
   const core = nodes[CORE].v;
   flyTo(new THREE.Vector3(), homeDist() * 0.92, null, 900);
   // 1: the question goes to the index
-  steps(0); setStatus('');
+  answerCard(q, 0, found, {}, unknown);
   focus = { hot: new Set([CORE]), warm: new Set(), edges: new Set() }; relight(); labelled = [{ i: CORE, main: true }];
   const from = camera.position.clone().multiplyScalar(0.55);
   for (let k = 0; k < 5; k++) burst(from.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(26)), core, WHITE, 6, 10, 0.9);
   await wait(1000); if (!alive()) return;
   focus.edges = new Set(adj[CORE].map(a => a.e)); relight();
   await wait(650); if (!alive()) return;
-  if (!found.length) {
-    focus = { hot: new Set(), warm: new Set([CORE]), edges: new Set() }; relight(); steps(-1);
+  if (unknown) {
+    answerCard(q, 1, found, {}, true);
+    focus = { hot: new Set(), warm: new Set([CORE]), edges: new Set() }; relight();
     for (let k = 0; k < 26; k++) burst(core, new THREE.Vector3().randomDirection().multiplyScalar(60), KIND.chapter.color, 3, 7, 1.1);
-    setStatus(`<span class="warn">Not known.</span> No page holds this, so it does not guess. The question goes into <b>gaps.md</b>.`);
+    await wait(900); if (!alive()) return;
+    answerCard(q, 2, found, {}, true);
     return;
   }
   // 2: it opens a few pages
-  steps(1);
-  const pagesHit = found.map(f => f.i);
-  focus = { hot: new Set([CORE, ...pagesHit]), warm: new Set(), edges: new Set(adj[CORE].filter(a => pagesHit.includes(a.j)).map(a => a.e)) };
-  relight(); labelled = pagesHit.map(i => ({ i, main: true }));
-  pagesHit.forEach(i => burst(core, nodes[i].v, KIND[nodes[i].t].color, 9, 11, 0.85));
+  answerCard(q, 1, found, {}, false);
+  focus = { hot: new Set([CORE, ...found]), warm: new Set(), edges: new Set(adj[CORE].filter(a => found.includes(a.j)).map(a => a.e)) };
+  relight(); labelled = found.map(i => ({ i, main: true }));
+  found.forEach(i => burst(core, nodes[i].v, KIND[nodes[i].t].color, 9, 11, 0.85));
   await wait(1300); if (!alive()) return;
   // 3: each page names its sources
-  steps(2);
-  const srcs = new Set();
-  pagesHit.forEach(i => adj[i].filter(a => nodes[a.j].t === 'source').sort((a, b) => b.w - a.w).slice(0, 3).forEach(a => {
-    srcs.add(a.j); focus.edges.add(a.e); burst(nodes[i].v, nodes[a.j].v, KIND.source.color, 8, 9, 0.9);
-  }));
+  const srcs = new Set(), srcN = {};
+  found.forEach(i => { const all = adj[i].filter(a => nodes[a.j].t === 'source'); srcN[i] = all.length;
+    all.sort((a, b) => b.w - a.w).slice(0, 3).forEach(a => { srcs.add(a.j); focus.edges.add(a.e); burst(nodes[i].v, nodes[a.j].v, KIND.source.color, 8, 9, 0.9); }); });
   srcs.forEach(j => focus.warm.add(j)); relight();
-  labelled = [...pagesHit.map(i => ({ i, main: true })), ...[...srcs].slice(0, 8).map(i => ({ i }))];
+  answerCard(q, 2, found, srcN, false);
   await wait(1200); if (!alive()) return;
-  steps(3);
-  setStatus(`Answers from ${pagesHit.map(chip).join(' ')}<br>A word match picks the pages here. <a href="/c8/100x-tutor/">Ask it for real</a>`);
+  lastAsk = { q, found, srcN, srcs: [...srcs], edges: [...focus.edges] };
+  answerCard(q, 3, found, srcN, false);
 }
-$('#status').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
 $('#askform').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
 $('#chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
 $('#q').addEventListener('input', () => {           // lights follow the words as they are typed
-  askRun++; const f = match($('#q').value); selected = -1; $('#panel').classList.remove('on'); steps(-1); setStatus('');
+  askRun++; const f = match($('#q').value); selected = -1; lastAsk = null; $('#panel').classList.remove('on'); $('#ask').classList.remove('said');
   if (!f.length) { focus = null; labelled = []; } else { focus = { hot: new Set(f.map(x => x.i)), warm: new Set(), edges: new Set() }; labelled = f.map(x => ({ i: x.i, main: true })); }
   relight();
 });
