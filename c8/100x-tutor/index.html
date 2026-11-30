@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>100x Tutor | 100xEngineers</title>
-<meta name="description" content="Turn a chatbot into a tutor that asks you the questions. Paste it in after a lecture and see what you really understood.">
+<meta name="description" content="One prompt that turns a chatbot into a 100x tutor: it reads the 100x brain, learns your background, and teaches by asking.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -40,55 +40,64 @@ body.read .cap{font-size:14px;color:var(--ink3)}
   <main>
 <details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
 <div class="hero">
-  <p class="kick">Study tool · Any lecture · Both tracks</p>
+  <p class="kick">Study tool · Whole course · Both tracks</p>
   <h1>100x Tutor</h1>
-  <p class="dek">Turn a chatbot into a tutor that asks you the questions, so you can see what you really understood.</p>
+  <p class="dek">One prompt. It reads everything 100x teaches from the 100x brain, finds out where you stand, and teaches you by asking.</p>
   <div class="meta"><span>About 25 to 40 short replies per lecture, over as many sittings as you like.</span></div>
 </div>
 
 <div class="call"><p class="kick">Start here</p>
-  <p>Copy the tutor, paste it into a new chat, and fill in the last line:</p>
-  <code class="opener">Teach me [topic]. I'm [your background]. Use only these notes: [paste your notes].</code>
+  <p>Copy the tutor, paste it into a new chat in Claude, and send. Nothing to fill in.</p>
   <button class="btn" id="copy-tutor" type="button">Copy the tutor</button>
+  <p class="cap">Turn on web search first (the + or tools menu in Claude), so it can open the 100x brain.</p>
 </div>
 
 <section class="s" id="s01"><h2><span class="n">01</span>Why it's here</h2>
 <p>Following a lecture and being able to do it yourself are two different things. The gap usually shows up when you sit down to build.</p>
 <p>A normal chat hands you the answer, so the AI does the thinking. The tutor asks instead. It finds out what you already know, asks one question at a time, and pushes on the part that is shaky.</p>
-<p>Use it after a lecture, while the notes are fresh, or before an office hour to find out what to ask.</p>
+<p>It teaches from the <a href="https://100x-brain.fastmcp.app/" target="_blank" rel="noopener">100x brain</a>, the course written as pages you can check. With no topic, it walks you through the 100x journey: what to build, how to build it, what a rule can check (deterministic) and where a person stays in the loop.</p>
+<p>Use it any time: to start, after a lecture, or before an office hour to find out what to ask.</p>
 </section>
 
 <section class="s" id="s02"><h2><span class="n">02</span>How to use it</h2>
 <ol>
-  <li><b>Copy and paste.</b> Open a new chat in Claude, paste the tutor, replace the brackets in the last line, and send.</li>
+  <li><b>Copy and paste.</b> Open a new chat in Claude, paste the tutor, and send.</li>
+  <li><b>Tell it about you, once.</b> If Claude remembers you from past chats, it checks what it knows. If not, it asks what you do and whether you've built anything before.</li>
+  <li><b>Want one topic?</b> Add a line before you send, like <code>Teach me RAG.</code></li>
   <li><b>Answer in your own words.</b> Guesses help, and "I don't know" is a useful answer. Both show the tutor where to start.</li>
   <li><b>Save before you stop.</b> Type <code>save state</code> and keep the block it gives you.</li>
-  <li><b>Pick it up later.</b> In a new chat, paste the tutor again, then type <code>resume from:</code> followed by your saved block and your notes.</li>
+  <li><b>Pick it up later.</b> In a new chat, paste the tutor again, then type <code>resume from:</code> followed by your saved block.</li>
 </ol>
 <details>
   <summary>Use Claude Code? Install it once</summary>
   <pre class="cmd">mkdir -p ~/.claude/skills/100x-tutor &amp;&amp; curl -o ~/.claude/skills/100x-tutor/SKILL.md https://100x-curriculum.vercel.app/c8/100x-tutor/SKILL.md</pre>
   <p>Then say "teach me tool calling" in any session. Or <a href="/c8/100x-tutor/SKILL.md" download>download the file</a>.</p>
 </details>
+<details>
+  <summary>Already connected the 100x brain as an MCP server? It uses that</summary>
+  <p>Nothing to change. The tutor uses the connector if it finds one, and the web address if not. The address for a connector is <code>https://100x-brain.fastmcp.app/mcp</code>.</p>
+</details>
 </section>
 
 <section class="s" id="s03"><h2><span class="n">03</span>What it looks like</h2>
-<p>An HR professional who doesn't code, working through the Lecture 9 notes.</p>
+<p>An HR professional who doesn't code, starting fresh.</p>
 <div class="chat">
-  <div class="you"><span class="who">You</span><p>Teach me the main ideas from this lecture. I'm from HR and I don't code. Here are the notes: [Lecture 9 notes]</p></div>
-  <div><span class="who">Tutor</span><p>The lecture comes down to 4 ideas: rules vs. prediction, checking an answer, whether a machine can learn it, and your own job. First, a few quick questions to see where you're starting from.</p><p>Your payroll system calculates salaries. Your colleague asks ChatGPT, "Is this candidate a good culture fit?" Which of the two would you expect to give the same answer every time you ask? Why?</p></div>
+  <div class="you"><span class="who">You</span><p>[pastes the tutor]</p></div>
+  <div><span class="who">Tutor</span><p>Before we start: what do you do, and have you built anything with code or AI tools before?</p></div>
+  <div class="you"><span class="who">You</span><p>I'm in HR. I use ChatGPT for emails but I've never built anything.</p></div>
+  <div><span class="who">Tutor</span><p>The 100x brain comes down to 4 parts: what to build, how to build it, rules vs. judgment, and where a person stays in. First, one quick question for each.</p><p>Your payroll system calculates salaries. Your colleague asks ChatGPT, "Is this candidate a good culture fit?" Which of the two would you expect to give the same answer every time you ask? Why?</p></div>
   <div class="you"><span class="who">You</span><p>The payroll system I think, because it's just doing math. ChatGPT would probably give different answers because it's kind of looking up opinions from somewhere?</p></div>
   <div><span class="who">Tutor</span><p>You have the first half: payroll follows fixed rules, so the same input gives the same output. I'll come back to the "looking up opinions" part later, because I think the mechanism is a bit different from that.</p></div>
   <p class="skip">A little later</p>
   <div><span class="who">Tutor</span><p>Suppose you wanted a machine to get good at judging hiring decisions. You could start with 10 years of hiring records, with nothing about how each hire turned out. Or a clear definition of a good hire, but no past records. Which would help more, and why?</p></div>
   <div class="you"><span class="who">You</span><p>Option 1 at first, because 10 years sounds like a lot. But there's nothing saying how each hire turned out, so it couldn't tell which ones were good? And with no records I'm not sure what it would practice on, so maybe neither is enough alone?</p></div>
-  <div><span class="who">Tutor</span><p>You reasoned your way to the right answer. Records without outcomes can't teach right from wrong, and a definition without examples gives nothing to practice on. The lecture's term for this is "verifier first, data second."</p>
-<pre class="map">1 Rules vs. prediction     [██░░░░░░░░]  1/5  &lt;- start here
-2 Checking an answer       [████░░░░░░]  2/5
-3 Can a machine learn it?  [████░░░░░░]  2/5
-4 Your own job             [░░░░░░░░░░]  0/5</pre></div>
+  <div><span class="who">Tutor</span><p>You reasoned your way to the right answer. Records without outcomes can't teach right from wrong, and a definition without examples gives nothing to practice on. Lecture 9 calls this "verifier first, data second."</p>
+<pre class="map">1 What to build             [████░░░░░░]  2/5
+2 How to build it           [██░░░░░░░░]  1/5  &lt;- start here
+3 Rules vs. judgment        [████░░░░░░]  2/5
+4 Where a person stays in   [██░░░░░░░░]  1/5</pre></div>
 </div>
-<p class="cap">Trimmed from a test session.</p>
+<p class="cap">Trimmed and shortened.</p>
 </section>
 
 <section class="s" id="s04"><h2><span class="n">04</span>What you can type</h2>
@@ -105,7 +114,7 @@ body.read .cap{font-size:14px;color:var(--ink3)}
 <ul>
   <li><b>Levels are practice feedback, not a grade.</b> The target is 3 out of 5, which means you can do it with some help. Ask for full mastery if you want to go further.</li>
   <li><b>Your practice set stays yours.</b> The tutor will review your draft and show examples on other tasks. It won't write what you hand in.</li>
-  <li><b>It can be wrong.</b> When it disagrees with the notes, go with the notes and bring the question to the office hour. Use the best model you have, because the cheapest one we tried taught a wrong idea in testing.</li>
+  <li><b>It can be wrong.</b> When it disagrees with the course pages, go with the pages and bring the question to the office hour. Use the best model you have, because the cheapest one we tried taught a wrong idea in testing.</li>
   <li><b>Tested on Claude.</b> You can paste it into ChatGPT or Gemini, but we haven't tested it there.</li>
 </ul>
 <p class="cap">Adapted from Jane Street's open-source <a href="https://github.com/janestreet/agent_skills" target="_blank" rel="noopener">socratic-tutor</a>, used under the <a href="/c8/100x-tutor/LICENSE.md">MIT license</a>.</p>
@@ -121,7 +130,7 @@ body.read .cap{font-size:14px;color:var(--ink3)}
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · 100x Tutor</span><a href="/">Curriculum map</a></div></footer>
 <script>
 (function(){
-  var OPENER='\n\nTeach me [topic]. I\'m [your background]. Use only these notes: [paste your notes].';
+  var OPENER='\n\nStart now: open the 100x brain, check what you know about me, and begin.';
   var btn=document.getElementById('copy-tutor'), text=null;
   fetch('/c8/100x-tutor/SKILL.md').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
     text=t.replace(/^---[\s\S]*?---\s*/,'').trim()+OPENER;
