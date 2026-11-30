@@ -156,8 +156,29 @@ function answer(msg) {
   return err(id, -32601, 'Method not found: ' + method);
 }
 
+/* GET: the same brain as plain text, for a chat that opens a pasted link (ChatGPT, Gemini, Claude web) instead of
+   connecting to it. /api/brain = the index, ?page=path(&section=) = one page, ?q=words = search. Links point back here. */
+function readable(request) {
+  const u = new URL(request.url), base = u.origin + u.pathname;
+  const link = path => base + '?page=' + encodeURIComponent(path);
+  const absolute = t => t.replace(/\]\((?:\.\.\/|\.\/)*((?:wiki|raw)\/[^)\s#]+)(#[^)\s]*)?\)/g, (m, p, h) => '](' + link(p) + (h ? '&section=' + encodeURIComponent(h.slice(1)) : '') + ')');
+  const text = (status, body) => new Response(body, { status, headers: Object.assign({}, HEAD, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' }) });
+  const page = u.searchParams.get('page'), q = u.searchParams.get('q');
+  if (page) { const out = openPage(page.slice(0, 300), (u.searchParams.get('section') || '').slice(0, 200)); return text(out.ok ? 200 : 404, absolute(out.text)); }
+  if (q) {
+    const hits = search(q.slice(0, 300));
+    if (!hits.length) { console.log('brain-gap', JSON.stringify({ date: new Date().toISOString().slice(0, 10), words: q.slice(0, 300) })); return text(200, 'Nothing in the brain shares those words. Try fewer or different words, or read the index at ' + base); }
+    return text(200, hits.map(h => '- ' + h.page + ', ' + h.section + '\n  Open: ' + link(h.path) + (h.open ? '&section=' + encodeURIComponent(h.open) : '') + '\n  ' + h.words_near_the_match).join('\n\n'));
+  }
+  return text(200, 'The 100x brain: what 100xEngineers Cohort 8 has been taught, as pages a person approved.\n' +
+    'How to use it: read this index, open the pages you need (each link below opens one), and answer only from pages you opened, naming the page. ' +
+    'For dates and titles the schedule page wins. If the pages do not hold the answer, say "not known".\n' +
+    'Search by words: ' + base + '?q=your+words\n\n' + absolute(render(INDEX, INDEX.sections)) + '\n\n(Packed ' + BRAIN.built + ', ' + (BRAIN.pages.length - 1) + ' pages.)');
+}
+
 export async function handle(request) {
   if (request.method === 'OPTIONS') return json(204, null);
+  if (request.method === 'GET' || request.method === 'HEAD') return readable(request);
   if (request.method !== 'POST') return new Response(JSON.stringify(err(null, -32000, 'This is the 100x brain\'s address. It answers POST only: give this address to a chat app as a connector.')), { status: 405, headers: Object.assign({ allow: 'POST, OPTIONS' }, HEAD) });
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'anon';
   if (tooFast(ip)) return json(429, err(null, -32000, 'Too many requests. Wait a minute.'));
