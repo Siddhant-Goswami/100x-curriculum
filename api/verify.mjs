@@ -308,7 +308,7 @@ function sameSite(request) {
 
 /* ---------- webinar submissions: the room page's "Send my map" step ----------
    POST ?step=submit {hours, rule_h, criteria_h, judgment_h, role, years, ns, tasks:[{t,f,e,b}], map, device, name?, phone?, uuid?, draft?}
-   uuid: the person's id from a campaign link (?uiid=, ?uuid= or ?uid=). Ids starting with test- are hidden from the export. Their record is kept under that id, one per person across devices.
+   uuid: the person's id from a campaign link (?uiid=). Ids starting with test- are hidden from the export. Their record is kept under that id, one per person across devices.
    draft: work saved as they go (campaign links only); the record says 'In progress' until they press Send.
    Needs the room pass. One record per device (the pass's random id), so adding a name and number later updates the same
    record. Stored in Redis hash df:sub:<room>; nothing is sent anywhere else from here.
@@ -375,7 +375,7 @@ async function exportSubs(request) {
     .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
   if (!csv) return reply(200, { room, count: subs.length, subs });
   const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Ref (in their WhatsApp message)', 'Role', 'Years of work', 'Hours a week AI can do',
-    'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID', 'UUID (from their link)', 'Status'];
+    'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID', 'UIID (from their link)', 'Status'];
   const rows = subs.map(s => [ist(s.first_at), ist(s.updated_at), s.device, s.name, phoneTxt(s.phone), refOf(s.id), s.role, YEARS_TXT[s.years] || s.years,
     s.hours, s.rule_h, s.criteria_h, s.judgment_h, s.tasks.length,
     s.tasks.map(t => t.t + ' · ' + t.f.replace('few_week', 'a few times a week') + ' · ' + t.min + ' min · ' + BUCKET_TXT[t.bucket || '']).join('\n'),

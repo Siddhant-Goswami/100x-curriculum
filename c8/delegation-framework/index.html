@@ -984,9 +984,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   var RGROUPS=[['Tech and product',['dev','ai','data','qa','it','des','pm']],['Business',['mkt','sales','ops','fin','con','hr','proj']],['Running a business or a team',['fdr','mgr']],['Something else',['tch','cre','eng','stu','job','oth']]];
   var YRS=[['0-2','Under 2'],['2-4','2 to 4'],['4-8','4 to 8'],['8+','8+']];
   var ME_KEY='c8.delegate.'+ROOM+'.me', me=ROOM?store.get(ME_KEY,{}):{};
-  /* a campaign link carries the person's id (?uiid=..., also uuid or uid; it can be their phone number, so it never goes to analytics): we already know who they are, so nothing asks for a number and
+  /* a campaign link carries the person's id (?uiid=...; it can be their phone number, so it never goes to analytics): we already know who they are, so nothing asks for a number and
      nothing opens WhatsApp. Their work is saved against the id as they go, and Send is one click. */
-  var UID=(function(){var m=/[?&]u[ui]?id=([A-Za-z0-9_-]{8,64})(&|$)/i.exec(location.search);if(m&&ROOM){me.u=m[1];store.set(ME_KEY,me)}return ROOM&&me.u||''})();
+  var UID=(function(){var m=/[?&]uiid=([A-Za-z0-9_-]{8,64})(&|$)/.exec(location.search);if(m&&ROOM){me.u=m[1];store.set(ME_KEY,me)}return ROOM&&me.u||''})();
   function role(){return ROLES.filter(function(r){return r[0]===me.r})[0]||null}
   var joinP=null;
   function roomReady(){return joinP||(joinP=fetch(API+'?step=room&room='+ROOM,{method:'POST'}).then(function(r){return r.ok}).catch(function(){joinP=null;return false}))}
