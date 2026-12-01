@@ -30,7 +30,7 @@ The idea: saved is not used. I teach an LLM my judgment from what I saved and wh
 5. now.md: what I am working on this week, and how much time I have.
 6. told.md: what it must always follow. My chat app's memory of me is a good start.
 7. I give the three files to an LLM (pasted into a chat first; or a project, a Claude skill, or a folder in Claude Code, Codex or Hermes) and ask it for something real. What I would have done differently goes in gaps.md: what it did, what I would have done, why.
-8. I bring the four files to the office hour on Tue 8 Dec. Nothing is submitted this week. The hand-in is Sun 20 Dec, after Parts 2 and 3.
+8. I bring the four files to the office hour on Tue 8 Dec. Nothing is submitted this week. I share the whole assignment on the LMS by Sun 20 Dec, after Parts 2 and 3.
 
 The page has a prompt to copy at every step. Point me to it before writing your own.
 
