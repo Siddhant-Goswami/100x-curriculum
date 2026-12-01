@@ -201,6 +201,10 @@ body.room .nr,body.room .rail,body.room .mtoc,body.room header .cur,body.room he
 .rcontact input{display:block;width:100%;max-width:340px;margin-top:6px;border:1.5px solid var(--fl);background:var(--card);border-radius:9px;padding:10px 12px;font:16px var(--sans);color:var(--ink);box-sizing:border-box}
 .rcontact input:focus{outline:0;border-color:var(--coral);box-shadow:0 0 0 3px color-mix(in srgb,var(--coral) 22%,transparent)}
 .rcontact .btnrow{margin:4px 0 0}
+.rcontact{margin:12px 0 14px}
+.rcontact.one .btnrow{display:none}
+.rcontact.one label:last-of-type{margin-bottom:2px}
+@media (max-width:640px){body.room .rpick button,body.room #sort,body.room #rCheck,body.room #cSend{min-height:44px}}
 .rcopy .cp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
 .rcopy .cp:last-child{border-bottom:0}
 .rcopy .cp p{margin:0;font-size:15px}
@@ -365,14 +369,14 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
 <section class="s rm rnext" id="rnext" data-need-week>
   <h2>Get feedback on your map</h2>
   <p>On Wednesday we run a feedback session only for people who did this exercise. Send your map to get a seat and feedback on it.</p>
-  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send my map</button></div>
-  <p class="rfoot" id="rMsg" aria-live="polite"></p>
-  <form class="panel rcontact" id="rContact" hidden>
+  <form class="panel rcontact" id="rContact" hidden novalidate>
     <p><b>Where should we send your feedback and the invite?</b></p>
-    <label>WhatsApp number<input id="cPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="+91 98765 43210" required></label>
+    <label>WhatsApp number<input id="cPhone" type="tel" maxlength="24" autocomplete="tel" placeholder="+91 98765 43210"></label>
     <label>Your name <span class="muted">(optional)</span><input id="cName" type="text" maxlength="80" autocomplete="name"></label>
     <div class="btnrow"><button type="submit" class="btn" id="cSend">Send</button><span class="muted" id="cMsg" aria-live="polite"></span></div>
   </form>
+  <div class="btnrow"><button type="button" class="btn" id="rCheck">Send my map</button></div>
+  <p class="rfoot" id="rMsg" aria-live="polite"></p>
 </section>
 
 <section class="s nr" id="verify">
@@ -990,7 +994,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#rCheck').textContent=PHONE&&WA?'Send CHECK on WhatsApp':'Send my map';
     if(me.cp){$('#cPhone').value=me.cp;$('#cName').value=me.cn||''}
     /* sent before but left no number: ask again when they come back, on any device */
-    if(me.sent&&!me.cp){$('#rBack').hidden=false;$('#rContact').hidden=false;$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}
+    if(me.sent&&!me.cp){$('#rBack').hidden=false;$('#rContact').hidden=false;if(ONE)$('#rCheck').textContent='Send my number';else{$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
+    /* on a computer the number is asked before sending: one box, one button, nothing to miss afterwards */
+    if(ONE){$('#rContact').classList.add('one');if(!me.cp)$('#rContact').hidden=false;else if(me.sent){$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
     $('#rBack a').onclick=function(e){e.preventDefault();$('#rContact').scrollIntoView({behavior:'smooth',block:'center'});$('#cPhone').focus({preventScroll:true})};
     var chips=function(el,a,v){el.innerHTML=a.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+esc(x[1])+'</button>'}).join('')};
     var roleChips=function(){$('#rRole').innerHTML=RGROUPS.map(function(g){return '<p class="rg">'+esc(g[0])+'</p><div class="quick">'+g[1].map(function(k){var r=ROLES.filter(function(x){return x[0]===k})[0];return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===me.r)+'">'+esc(r[1])+'</button>'}).join('')+'</div>'}).join('')};
@@ -1036,6 +1042,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   /* Send: every device saves the map to 100xEngineers (api/verify ?step=submit). Phones then open WhatsApp as before;
      computers ask for a WhatsApp number on the page instead, since WhatsApp Web is often not set up there. */
   var PHONE=/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+  var ONE=!(PHONE&&WA); /* a computer: the number and the map go in one send */
   function subBody(extra){var n=numbers(),R=role();
     return Object.assign({hours:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1),role:R?R[1]:'',years:me.y||'',ns:(me.ns||'').trim(),
       tasks:tasks.filter(function(t){return t.t.trim()}).map(function(t){return{t:t.t,f:t.f,e:t.e,b:t.b||''}}),map:mapLink(),device:PHONE?'phone':'desktop'},extra||{})}
@@ -1043,17 +1050,21 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     return roomReady().then(function(){return fetch(API+'?step=submit',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(subBody(extra))})})
       .then(function(r){return r.json().then(function(d){if(!r.ok)d.error=d.error||'Sending failed. Try again.';return d})})
       .catch(function(){return{error:'Sending failed. Check your connection and try again.'}})}
-  function sendCheck(){var btn=$('#rCheck');window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can),device:PHONE?'phone':'desktop'});
+  function sendCheck(){var btn=$('#rCheck'),ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim(),ask=ONE&&!me.cp;
+    if(ask&&!ph){$('#rMsg').textContent='Add your WhatsApp number, so we can send your feedback and the invite.';$('#cPhone').focus();return}
+    window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can),device:PHONE?'phone':'desktop'});
     if(PHONE&&WA){var gone=false,go=function(ref){if(gone)return;gone=true;
         location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(checkMsg()+(ref?'\nRef: '+ref:'')+'\nMy map: '+mapLink())};
       submitMap().then(function(d){if(!d.error){me.sent=1;store.set(ME_KEY,me)}go(d.ref)});setTimeout(go,1500);return}
     btn.disabled=true;btn.textContent='Sending…';$('#rMsg').textContent='';
-    submitMap().then(function(d){btn.disabled=false;
-      if(d.error){btn.textContent='Send my map';$('#rMsg').textContent=d.error;return}
-      btn.textContent='Send again';btn.classList.add('ghost');me.sent=1;store.set(ME_KEY,me);
-      $('#rMsg').textContent=me.cp?'Sent. We’ll message you on '+me.cp+' on WhatsApp.':'Sent. Your map is with 100xEngineers.';
-      if(!me.cp){$('#rContact').hidden=false;$('#cPhone').focus()}})}
-  $('#rContact').addEventListener('submit',function(e){e.preventDefault();
+    var was=btn.textContent;
+    submitMap(ask?{name:nm,phone:ph}:null).then(function(d){btn.disabled=false;
+      if(d.error){btn.textContent=was;$('#rMsg').textContent=d.error;if(ask)$('#cPhone').focus();return}
+      btn.textContent='Send again';btn.classList.add('ghost');me.sent=1;
+      if(ask){me.cp=ph;me.cn=nm;$('#rContact').hidden=true;$('#rBack').hidden=true;window.posthog&&posthog.capture('w16_contact')}
+      store.set(ME_KEY,me);
+      $('#rMsg').textContent=me.cp?'Sent. We’ll send your feedback and the Wednesday invite to '+me.cp+' on WhatsApp.':'Sent. Your map is with 100xEngineers.'})}
+  $('#rContact').addEventListener('submit',function(e){e.preventDefault();if(ONE){sendCheck();return}
     var ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim();if(!ph){$('#cMsg').textContent='Add your WhatsApp number.';return}
     $('#cSend').disabled=true;$('#cMsg').textContent='Sending…';
     submitMap({name:nm,phone:ph}).then(function(d){$('#cSend').disabled=false;
