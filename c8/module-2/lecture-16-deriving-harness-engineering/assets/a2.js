@@ -134,7 +134,7 @@ if (typeof document !== 'undefined') (function () {
     var t = PROMPTS[k]();
     if (k === 'why') t = t.replace(/me\.md:\n[\s\S]*$/, 'me.md:\n[your me.md, added when you copy]\n');
     if (k === 'use') t = t.replace(/===== me\.md[\s\S]*?\n(?=My ask:)/, '[your three files, added when you copy]\n\n');
-    if (k === 'round' && !A2.items(S.list).length) t = 'Your list from step 02 goes here. Write it, then this fills in.';
+    if (k === 'round' && !A2.items(S.list).length) t = 'Your list from step 2 goes here. Write it, then this fills in.';
     return t;
   }
 
@@ -166,13 +166,13 @@ if (typeof document !== 'undefined') (function () {
       r.missed.forEach(function (i) { tag[i] = ['x', '0', 'you used, it missed']; });
       h += '<p class="note">Read as: it picked <b>' + (p.length ? p.map(function (i) { return i + 1; }).join(', ') : 'none') + '</b>.' +
         (A2.messy(S.reply) ? ' <span class="warn">The reply had words in it. If that is not what it picked, send it the line above and paste again.</span>' : '') + '</p>';
-      if (!r.max) h += '<p class="warn">You ticked nothing as used, so there is nothing to score against. Tick what you used in step 02.</p>';
+      if (!r.max) h += '<p class="warn">You ticked nothing as used, so there is nothing to score against. Tick what you used in step 2.</p>';
       else h += '<p class="big"><b>' + A2.pct(r.score, r.max) + '%</b> ' + r.score + ' of ' + r.max + ' · it picked ' + p.length + ' of ' + titles.length + ', ' + r.matched.length + ' right</p>';
       if (r.max && titles.length > 3 && p.length >= 0.8 * titles.length) h += '<p class="warn">It picked almost everything. That scores well and tells you nothing: the −1s are the proof. Note it in your why.</p>';
       h += '<ul class="res">' + titles.map(function (t, i) {
         var g = tag[i]; return g ? '<li class="' + g[0] + '"><span class="pt">' + g[1] + '</span><span>' + esc(t) + '<small>' + g[2] + '</small></span></li>' : '';
       }).join('') + '</ul>';
-      if (r.max) h += '<p><button class="btn" type="button" id="addRound">Save round ' + round() + ' into me.md</button></p><p class="note">This writes the round into me.md below and clears steps 02 and 03 for ten new things.</p>';
+      if (r.max) h += '<p><button class="btn" type="button" id="addRound">Save round ' + round() + ' into me.md</button></p><p class="note">This writes the round into me.md below and clears steps 2 and 3 for ten new things.</p>';
       out.innerHTML = h; out.hidden = false;
       if (r.max) $('#addRound').addEventListener('click', function () {
         var text = A2.note(round(), titles, r);
@@ -193,7 +193,7 @@ if (typeof document !== 'undefined') (function () {
       bars += '<li class="' + (x ? 'on' : '') + '"><span class="col"><i style="height:' + (x ? Math.max(4, pc) : 0) + '%"></i></span><b>' + (x ? pc + '%' : '·') + '</b><small>Round ' + (i + 1) + (x ? '<br>' + x.score + ' of ' + x.max : '') + '</small></li>';
     }
     $('#rounds').innerHTML = '<ol class="bars" aria-label="Score by round">' + bars + '</ol>' +
-      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 02, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Tue 8 Dec.') +
+      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Tue 8 Dec.') +
         (S.undo && !S.list.trim() && !S.reply.trim() ? ' <button class="lnk" type="button" id="undo">Undo the last round</button>' : '') + '</p>' : '<p class="note">Your rounds show up here. Each bar is your score as a share of the most that round could score, so rounds with different lists can be compared.</p>');
     if ($('#undo')) $('#undo').addEventListener('click', function () {
       var u = S.undo; S.rounds.pop();
@@ -209,21 +209,24 @@ if (typeof document !== 'undefined') (function () {
     var done = { ns: nsReady(), r1: R.length > 0, r2: R.length > 1, r3: R.length > 2,
       now: S.now.replace(/^-?\s*(This week I am working on|The one thing I must finish|Time I have each day|This week I have time for):?/gim, '').replace(/\[minutes a day\]/, '').trim().length > 8,
       told: S.told.trim().length > 3, gaps: S.gaps.trim().length > 3 };
-    var n = 0, total = 0;
-    $$('#track [data-k]').forEach(function (a) { total++; var d = !!done[a.dataset.k]; if (d) n++; a.classList.toggle('done', d); });
-    $('#trackMsg').textContent = n === total ? 'All seven done. You are ready for Tue 8 Dec.' : n + ' of ' + total + ' done. It ticks itself as you go.';
+    var n = 0, total = 0, next = null;
+    var NAME = { ns: ['your North Star', 's01'], r1: ['round 1', 's02'], r2: ['round 2', 's02'], r3: ['round 3', 's02'], now: ['now.md', 's05'], told: ['told.md', 's06'], gaps: ['use it and write a gap', 's07'] };
+    $$('#track [data-k]').forEach(function (a) { total++; var ok = !!done[a.dataset.k]; if (ok) n++; else if (!next) next = NAME[a.dataset.k]; a.classList.toggle('done', ok); });
+    $('#trackMsg').innerHTML = '<b>' + n + ' of ' + total + '</b> done. ' + (next ? 'Next: <a href="#' + next[1] + '">' + next[0] + '</a>.' : 'You are ready for Tue 8 Dec.');
+    var stepDone = { s01: done.ns, s02: done.r3, s03: done.r3, s04: done.r3, s05: done.now, s06: done.told, s07: done.gaps, s08: n === total };
+    Object.keys(stepDone).forEach(function (id) { $('#' + id).classList.toggle('done', !!stepDone[id]); });
   }
 
   $('#copyPrompt').addEventListener('click', function () {
     var titles = A2.items(S.list), msg = $('#promptMsg');
-    if (!nsReady()) { msg.textContent = 'Your North Star is still blank. Write it in step 01 first.'; return; }
-    if (!titles.length) { msg.textContent = 'List what you saved in step 02 first.'; return; }
+    if (!nsReady()) { msg.textContent = 'Your North Star is still blank. Write it in step 1 first.'; return; }
+    if (!titles.length) { msg.textContent = 'List what you saved in step 2 first.'; return; }
     msg.textContent = '';
     copy(PROMPTS.round(), this); ev('a2_prompt_copied', { round: round(), things: titles.length });
   });
   $$('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
-      if (b.dataset.copy === 'use' && !nsReady()) { $('#useMsg').textContent = 'Your North Star is still blank. Write it in step 01 first.'; return; }
+      if (b.dataset.copy === 'use' && !nsReady()) { $('#useMsg').textContent = 'Your North Star is still blank. Write it in step 1 first.'; return; }
       if (b.dataset.copy === 'use') $('#useMsg').textContent = ''; copy(PROMPTS[b.dataset.copy](), b); ev('a2_help_prompt_copied', { prompt: b.dataset.copy }); });
   });
   $$('[data-dl]').forEach(function (b) {
