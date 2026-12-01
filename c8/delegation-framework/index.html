@@ -984,10 +984,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   var RGROUPS=[['Tech and product',['dev','ai','data','qa','it','des','pm']],['Business',['mkt','sales','ops','fin','con','hr','proj']],['Running a business or a team',['fdr','mgr']],['Something else',['tch','cre','eng','stu','job','oth']]];
   var YRS=[['0-2','Under 2'],['2-4','2 to 4'],['4-8','4 to 8'],['8+','8+']];
   var ME_KEY='c8.delegate.'+ROOM+'.me', me=ROOM?store.get(ME_KEY,{}):{};
-  /* a campaign link carries the person's id (?uuid=...): we already know who they are, so nothing asks for a number and
+  /* a campaign link carries the person's id (?uiid=..., also uuid or uid; it can be their phone number, so it never goes to analytics): we already know who they are, so nothing asks for a number and
      nothing opens WhatsApp. Their work is saved against the id as they go, and Send is one click. */
-  var UID=(function(){var m=/[?&]uu?id=([A-Za-z0-9_-]{8,64})(&|$)/.exec(location.search);if(m&&ROOM){me.u=m[1];store.set(ME_KEY,me)}return ROOM&&me.u||''})();
-  if(UID)try{window.posthog&&posthog.register({w16_uuid:UID})}catch(e){}
+  var UID=(function(){var m=/[?&]u[ui]?id=([A-Za-z0-9_-]{8,64})(&|$)/i.exec(location.search);if(m&&ROOM){me.u=m[1];store.set(ME_KEY,me)}return ROOM&&me.u||''})();
   function role(){return ROLES.filter(function(r){return r[0]===me.r})[0]||null}
   var joinP=null;
   function roomReady(){return joinP||(joinP=fetch(API+'?step=room&room='+ROOM,{method:'POST'}).then(function(r){return r.ok}).catch(function(){joinP=null;return false}))}
@@ -1051,7 +1050,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     return Object.assign({uuid:UID||undefined,hours:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1),role:R?R[1]:'',years:me.y||'',ns:(me.ns||'').trim(),
       tasks:tasks.filter(function(t){return t.t.trim()}).map(function(t){return{t:t.t,f:t.f,e:t.e,b:t.b||''}}),map:mapLink(),device:PHONE?'phone':'desktop'},extra||{})}
   function submitMap(extra){
-    return roomReady().then(function(){return fetch(API+'?step=submit',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(subBody(extra))})})
+    return roomReady().then(function(){return fetch(API+'?step=submit'+(extra&&extra.draft?'&draft=1':''),{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(subBody(extra))})})
       .then(function(r){return r.json().then(function(d){if(!r.ok)d.error=d.error||'Sending failed. Try again.';return d})})
       .catch(function(){return{error:'Sending failed. Check your connection and try again.'}})}
   function sendCheck(){var btn=$('#rCheck'),ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim(),ask=ONE&&!me.cp&&!UID;
@@ -1078,8 +1077,9 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       window.posthog&&posthog.capture('w16_contact')})});
   var sentSig='',sendT=null,draftSig='',draftT=null;
   /* campaign links only: keep the latest work against the person's id, sent or not */
-  function draft(){if(!UID||!week.length)return;var b=subBody({draft:1}),sig=JSON.stringify([b.role,b.years,b.ns,b.tasks]);if(sig===draftSig)return;
-    clearTimeout(draftT);draftT=setTimeout(function(){draftSig=sig;submitMap({draft:1})},3000)}
+  function draft(){if(!UID||!me.r)return;clearTimeout(draftT);draftT=setTimeout(function(){
+      var b=subBody(),sig=JSON.stringify([b.role,b.years,b.ns,b.tasks]);if(sig===draftSig)return;draftSig=sig;submitMap({draft:1})},4000)}
+  if(UID)['input','change','click'].forEach(function(ev){document.addEventListener(ev,draft,true)});
   function nsFit(){var t=$('#nsTxt');t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'}
   function roomNum(){
     if(!week.length)return;

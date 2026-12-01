@@ -308,7 +308,7 @@ function sameSite(request) {
 
 /* ---------- webinar submissions: the room page's "Send my map" step ----------
    POST ?step=submit {hours, rule_h, criteria_h, judgment_h, role, years, ns, tasks:[{t,f,e,b}], map, device, name?, phone?, uuid?, draft?}
-   uuid: the person's id from a campaign link (?uuid=). Their record is kept under that id, one per person across devices.
+   uuid: the person's id from a campaign link (?uiid=, ?uuid= or ?uid=). Ids starting with test- are hidden from the export. Their record is kept under that id, one per person across devices.
    draft: work saved as they go (campaign links only); the record says 'In progress' until they press Send.
    Needs the room pass. One record per device (the pass's random id), so adding a name and number later updates the same
    record. Stored in Redis hash df:sub:<room>; nothing is sent anywhere else from here.
@@ -324,6 +324,7 @@ async function submit(rs, b, origin) {
   const phone = clean(b.phone, 24), digits = phone.replace(/\D/g, '');
   if (phone && (!PHONE.test(phone) || digits.length < 8 || digits.length > 15)) return reply(400, { error: 'That doesn’t look like a WhatsApp number. Include the country code, like +91 98765 43210.' });
   const uuid = /^[A-Za-z0-9_-]{8,64}$/.test(b.uuid || '') ? String(b.uuid) : '', draft = !!(b.draft && uuid);
+  if (b.draft && !uuid) return reply(400, { error: 'Nothing to save.' });
   const key = 'df:sub:' + rs.room, field = uuid ? 'u:' + uuid : rs.rid;
   let prev = null;
   try {
@@ -370,7 +371,7 @@ async function exportSubs(request) {
   if (!ROOMS[room] || !R_URL || !R_TOKEN) return reply(404, { error: 'No such room.' });
   const all = await redis(['HVALS', 'df:sub:' + room]);
   const subs = (all || []).map(s => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean)
-    .filter(s => s.name !== 'TEST (Claude)')
+    .filter(s => s.name !== 'TEST (Claude)' && !/^test-/i.test(s.uuid || ''))
     .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
   if (!csv) return reply(200, { room, count: subs.length, subs });
   const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Ref (in their WhatsApp message)', 'Role', 'Years of work', 'Hours a week AI can do',
@@ -394,7 +395,10 @@ export async function handle(request) {
   if (step === 'room') return joinRoom(request, String(new URL(request.url).searchParams.get('room') || ''), ip);
   const rs = await roomSession(request);
   /* room phones share mobile IPs, so the IP guard is looser for them and each device has its own */
-  const wait = rs ? (windowHit('r:' + ip, ROOM_LIM.ipReqs, RATE.windowMs) || windowHit('d:' + rs.rid, ROOM_LIM.devReqs, RATE.windowMs)) : rateHit(ip);
+  /* work saved as they go (campaign links) has its own, looser count, so it can never use up the sorts or block Send */
+  const isDraft = step === 'submit' && new URL(request.url).searchParams.get('draft') === '1';
+  if (isDraft && rs && windowHit('dd:' + rs.rid, 80, RATE.windowMs)) return reply(429, { error: 'Saved less often for a while.' });
+  const wait = isDraft && rs ? 0 : rs ? (windowHit('r:' + ip, ROOM_LIM.ipReqs, RATE.windowMs) || windowHit('d:' + rs.rid, ROOM_LIM.devReqs, RATE.windowMs)) : rateHit(ip);
   if (wait) return reply(429, { error: 'Too many sorts. Try again in ' + Math.ceil(wait / 60) + ' min.', retry_after: wait });
 
   let body;
