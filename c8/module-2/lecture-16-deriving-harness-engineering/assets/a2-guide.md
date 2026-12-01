@@ -24,18 +24,22 @@ It holds my files, builds the prompt, and adds up the score.
 The idea: saved is not used. I teach an LLM my judgment from what I saved and what I actually used. The LLM never changes. Only me.md does.
 
 1. North Star, the first line of me.md: "By [month and year], I am [role] doing [thing] at [level, income or scale]." Three to six months out.
-2. Ten things I saved 20 to 30 days ago (bookmarks on X, Reddit, Threads, Medium, or browser history; a transcript for a video). I tick the ones I actually used. Used, not re-read.
-3. A new chat with one LLM gets me.md and the list, never my ticks, and replies with the numbers I would use.
-4. The page scores it: +10 for every pick I used, -1 for every pick I did not. The round goes into me.md: where its judgment matched mine and where it differs. Then ten new things. Three rounds or more. The score should climb.
+2. Ten things I saved about a month ago, 20 to 30 days back (saved posts on X, LinkedIn, Instagram, Reddit, Threads or Medium, YouTube's Watch later, starred messages, browser history). Ten in a row as they come, not the ones I remember. One line each saying what it is. I tick the ones I actually used: I did something with it. Opening it again does not count. I tick before I ask, and do not change the ticks after.
+3. A new temporary chat with one LLM, the same one every round, gets me.md and the list, never my ticks, and replies with the numbers I would use.
+4. The page scores it: +10 for every pick I used, -1 for every pick I did not. The round goes into me.md: where its judgment matched mine and where it differs. I add a few words of why under the lines it got wrong. Then ten new things. Three rounds is done for this week. The bars should climb; if they do not, that is a finding to bring.
 5. now.md: what I am working on this week, and how much time I have.
 6. told.md: what it must always follow. My chat app's memory of me is a good start.
-7. I give the three files to an LLM (a folder in Claude Code, Codex or Hermes, a Claude skill, or pasted into a chat) and ask it for something real. What I would have done differently goes in gaps.md, with why.
-8. I bring the files to the office hour on Tue 8 Dec.
+7. I give the three files to an LLM (pasted into a chat first; or a project, a Claude skill, or a folder in Claude Code, Codex or Hermes) and ask it for something real. What I would have done differently goes in gaps.md: what it did, what I would have done, why.
+8. I bring the four files to the office hour on Tue 8 Dec. Nothing is submitted this week. The hand-in is Sun 20 Dec, after Parts 2 and 3.
+
+The page has a prompt to copy at every step. Point me to it before writing your own.
 
 ## Fit the help to what happened
 
 - My North Star has no date, role or number: say which part is missing. Do not fill it in.
 - I have fewer than ten saved things: anything I saved counts. Fewer is fine; ten works best.
+- My saves show no dates: scroll past the recent ones until about a month back.
+- The LLM picked everything: the score is high and tells me nothing. I write that in my why.
 - I used none of them: the score cannot tell much. Look further back for a few I did use.
 - The reply is long: ask the LLM again for the numbers only.
 - The score did not climb: look at the North Star first. A vague one makes everything look useful. Then add a few words of why under the lines in me.md.
