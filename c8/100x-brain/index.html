@@ -547,7 +547,9 @@ async function ask(q) {
   clearAll(); lastAsk = null; const run = ++askRun; const alive = () => run === askRun;
   touched(); $('#q').value = q; $('#q').blur();
   const found = match(q).map(f => f.i), unknown = !found.length;
-  window.posthog?.capture?.('brain_ask', { found: found.length });
+  window.posthog?.capture?.('brain_ask', { q: q.slice(0, 300), found: found.length });
+  // the question also goes to the brain's own address, so it is logged there like any other question asked of it
+  if (!/^(localhost|127\.)/.test(location.hostname)) fetch('https://100x-brain.fastmcp.app/?q=' + encodeURIComponent(q.slice(0, 300)) + '&from=brain-map', { keepalive: true }).catch(() => {});
   const core = nodes[CORE].v;
   flyTo(new THREE.Vector3(), homeDist() * 0.92, null, 900);
   // 1: the question goes to the index
