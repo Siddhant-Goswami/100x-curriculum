@@ -307,7 +307,9 @@ function sameSite(request) {
 }
 
 /* ---------- webinar submissions: the room page's "Send my map" step ----------
-   POST ?step=submit {hours, rule_h, criteria_h, judgment_h, role, years, ns, tasks:[{t,f,e,b}], map, device, name?, phone?}
+   POST ?step=submit {hours, rule_h, criteria_h, judgment_h, role, years, ns, tasks:[{t,f,e,b}], map, device, name?, phone?, uuid?, draft?}
+   uuid: the person's id from a campaign link (?uuid=). Their record is kept under that id, one per person across devices.
+   draft: work saved as they go (campaign links only); the record says 'In progress' until they press Send.
    Needs the room pass. One record per device (the pass's random id), so adding a name and number later updates the same
    record. Stored in Redis hash df:sub:<room>; nothing is sent anywhere else from here.
    GET ?step=subs&room=w16 with header x-export-key: SUB_EXPORT_KEY returns every record, for the sheet sync. */
@@ -321,10 +323,11 @@ async function submit(rs, b, origin) {
   const num = (x, max) => { const n = +x; return isFinite(n) ? Math.max(0, Math.min(max, Math.round(n * 10) / 10)) : 0; };
   const phone = clean(b.phone, 24), digits = phone.replace(/\D/g, '');
   if (phone && (!PHONE.test(phone) || digits.length < 8 || digits.length > 15)) return reply(400, { error: 'That doesn’t look like a WhatsApp number. Include the country code, like +91 98765 43210.' });
-  const key = 'df:sub:' + rs.room;
+  const uuid = /^[A-Za-z0-9_-]{8,64}$/.test(b.uuid || '') ? String(b.uuid) : '', draft = !!(b.draft && uuid);
+  const key = 'df:sub:' + rs.room, field = uuid ? 'u:' + uuid : rs.rid;
   let prev = null;
   try {
-    const old = await redis(['HGET', key, rs.rid]);
+    const old = await redis(['HGET', key, field]);
     if (old) prev = JSON.parse(old);
     else if (+(await redis(['HLEN', key])) >= SUB.max) return reply(503, { error: 'We can’t take more submissions right now.' });
   } catch (e) { return reply(503, { error: 'Saving failed. Try again in a minute.' }); }
@@ -340,12 +343,13 @@ async function submit(rs, b, origin) {
       t: clean(t && t.t, LIMIT.task), f: OFTEN.includes(t && t.f) ? t.f : 'weekly', min: num(t && t.e, 600),
       bucket: ['det', 'prob', 'hum'].includes(t && t.b) ? t.b : '' })).filter(t => t.t),
     map: map.startsWith(origin + '/') ? map : prev.map || '',
-    sends: (prev.sends || 0) + 1
+    sends: (prev.sends || 0) + (draft ? 0 : 1)
   };
-  try { await redis(['HSET', key, rs.rid, JSON.stringify(rec)]); }
+  if (uuid) { rec.uuid = uuid; rec.sent = !draft || prev.sent === true; }
+  try { await redis(['HSET', key, field, JSON.stringify(rec)]); }
   catch (e) { return reply(503, { error: 'Saving failed. Try again in a minute.' }); }
   if (!rec.tasks.length && prev.tasks) rec.tasks = prev.tasks;
-  console.log(JSON.stringify({ step: 'submit', room: rs.room, device: rec.device, contact: !!rec.phone, tasks: rec.tasks.length }));
+  console.log(JSON.stringify({ step: 'submit', room: rs.room, device: rec.device, contact: !!rec.phone, tasks: rec.tasks.length, uuid: !!uuid, draft }));
   return reply(200, { ok: true, contact: !!rec.phone, ref: refOf(rs.rid) });
 }
 /* format=csv is for the Google Sheet's =IMPORTDATA(), which can't send headers, so the key rides in the URL there.
@@ -370,11 +374,11 @@ async function exportSubs(request) {
     .sort((a, b) => a.first_at < b.first_at ? -1 : 1);
   if (!csv) return reply(200, { room, count: subs.length, subs });
   const head = ['Submitted (IST)', 'Last update (IST)', 'Device', 'Name', 'WhatsApp number', 'Ref (in their WhatsApp message)', 'Role', 'Years of work', 'Hours a week AI can do',
-    'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID'];
+    'Rule-checked hours', 'Criteria-checked hours', 'Judgment hours', 'Tasks', 'Task list (task · how often · minutes each time · how it is checked)', 'North Star', 'Map link', 'Times sent', 'ID', 'UUID (from their link)', 'Status'];
   const rows = subs.map(s => [ist(s.first_at), ist(s.updated_at), s.device, s.name, phoneTxt(s.phone), refOf(s.id), s.role, YEARS_TXT[s.years] || s.years,
     s.hours, s.rule_h, s.criteria_h, s.judgment_h, s.tasks.length,
     s.tasks.map(t => t.t + ' · ' + t.f.replace('few_week', 'a few times a week') + ' · ' + t.min + ' min · ' + BUCKET_TXT[t.bucket || '']).join('\n'),
-    s.north_star, s.map, s.sends, s.id]);
+    s.north_star, s.map, s.sends, s.id, s.uuid || '', s.sent === false ? 'In progress' : 'Sent']);
   const body = [head].concat(rows).map(r => r.map(csvCell).join(',')).join('\n') + '\n';
   return new Response(body, { status: 200, headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store' } });
 }

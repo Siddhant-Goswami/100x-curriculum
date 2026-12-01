@@ -984,6 +984,10 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   var RGROUPS=[['Tech and product',['dev','ai','data','qa','it','des','pm']],['Business',['mkt','sales','ops','fin','con','hr','proj']],['Running a business or a team',['fdr','mgr']],['Something else',['tch','cre','eng','stu','job','oth']]];
   var YRS=[['0-2','Under 2'],['2-4','2 to 4'],['4-8','4 to 8'],['8+','8+']];
   var ME_KEY='c8.delegate.'+ROOM+'.me', me=ROOM?store.get(ME_KEY,{}):{};
+  /* a campaign link carries the person's id (?uuid=...): we already know who they are, so nothing asks for a number and
+     nothing opens WhatsApp. Their work is saved against the id as they go, and Send is one click. */
+  var UID=(function(){var m=/[?&]uu?id=([A-Za-z0-9_-]{8,64})(&|$)/.exec(location.search);if(m&&ROOM){me.u=m[1];store.set(ME_KEY,me)}return ROOM&&me.u||''})();
+  if(UID)try{window.posthog&&posthog.register({w16_uuid:UID})}catch(e){}
   function role(){return ROLES.filter(function(r){return r[0]===me.r})[0]||null}
   var joinP=null;
   function roomReady(){return joinP||(joinP=fetch(API+'?step=room&room='+ROOM,{method:'POST'}).then(function(r){return r.ok}).catch(function(){joinP=null;return false}))}
@@ -991,12 +995,12 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   function roomStart(){
     $('.hero h1').textContent='How much of your week can AI do?';
     $('.hero .dek').textContent='Pick your role, check three tasks, get your number: the hours a week AI can do that you can check. About ten minutes.';
-    $('#rCheck').textContent=PHONE&&WA?'Send CHECK on WhatsApp':'Send my map';
+    $('#rCheck').textContent=PHONE&&WA&&!UID?'Send CHECK on WhatsApp':'Send my map';
     if(me.cp){$('#cPhone').value=me.cp;$('#cName').value=me.cn||''}
     /* sent before but left no number: ask again when they come back, on any device */
-    if(me.sent&&!me.cp){$('#rBack').hidden=false;$('#rContact').hidden=false;if(ONE)$('#rCheck').textContent='Send my number';else{$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
+    if(me.sent&&!me.cp&&!UID){$('#rBack').hidden=false;$('#rContact').hidden=false;if(ONE)$('#rCheck').textContent='Send my number';else{$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
     /* on a computer the number is asked before sending: one box, one button, nothing to miss afterwards */
-    if(ONE){$('#rContact').classList.add('one');if(!me.cp)$('#rContact').hidden=false;else if(me.sent){$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
+    if(ONE){$('#rContact').classList.add('one');if(!me.cp&&!UID)$('#rContact').hidden=false;else if(me.sent){$('#rCheck').textContent='Send again';$('#rCheck').classList.add('ghost')}}
     $('#rBack a').onclick=function(e){e.preventDefault();$('#rContact').scrollIntoView({behavior:'smooth',block:'center'});$('#cPhone').focus({preventScroll:true})};
     var chips=function(el,a,v){el.innerHTML=a.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===v)+'">'+esc(x[1])+'</button>'}).join('')};
     var roleChips=function(){$('#rRole').innerHTML=RGROUPS.map(function(g){return '<p class="rg">'+esc(g[0])+'</p><div class="quick">'+g[1].map(function(k){var r=ROLES.filter(function(x){return x[0]===k})[0];return '<button type="button" data-v="'+k+'" aria-pressed="'+(k===me.r)+'">'+esc(r[1])+'</button>'}).join('')+'</div>'}).join('')};
@@ -1004,8 +1008,8 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
     $('#rRole').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;var was=me.r;me.r=b.dataset.v;
       if(was!==me.r&&(!me.ns||me.nsAuto))me.ns='';roomMe();roleChips()};
     $('#rYrs').onclick=function(e){var b=e.target.closest('[data-v]');if(!b)return;me.y=b.dataset.v;roomMe();chips($('#rYrs'),YRS,me.y)};
-    $('#nsTxt').addEventListener('input',function(e){me.ns=e.target.value;me.nsAuto=0;store.set(ME_KEY,me);nsFit()});
-    $('#nsEnd').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var R=role();me.ns='By '+nsMonth()+', I am '+R[4][+b.dataset.n]+'.';me.nsAuto=1;$('#nsTxt').value=me.ns;store.set(ME_KEY,me);nsFit();$('#nsTxt').focus()};
+    $('#nsTxt').addEventListener('input',function(e){me.ns=e.target.value;me.nsAuto=0;store.set(ME_KEY,me);nsFit();draft()});
+    $('#nsEnd').onclick=function(e){var b=e.target.closest('[data-n]');if(!b)return;var R=role();me.ns='By '+nsMonth()+', I am '+R[4][+b.dataset.n]+'.';me.nsAuto=1;$('#nsTxt').value=me.ns;store.set(ME_KEY,me);nsFit();draft();$('#nsTxt').focus()};
     $('#rCopy').innerHTML=TONIGHT.map(function(c,i){return '<div class="cp"><div><p><b>'+esc(c[0])+'</b></p>'+(c[1].indexOf('\n')>=0?'<pre>'+esc(c[1])+'</pre>':'<p>'+esc(c[1])+'</p>')+'</div><button type="button" class="btn ghost" data-cp="'+i+'">Copy</button></div>'}).join('');
     $('#rCopy').onclick=function(e){var b=e.target.closest('[data-cp]');if(!b)return;copy(TONIGHT[+b.dataset.cp][1],b,'Copy')};
     $('#rCheck').onclick=sendCheck;
@@ -1042,18 +1046,18 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   /* Send: every device saves the map to 100xEngineers (api/verify ?step=submit). Phones then open WhatsApp as before;
      computers ask for a WhatsApp number on the page instead, since WhatsApp Web is often not set up there. */
   var PHONE=/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
-  var ONE=!(PHONE&&WA); /* a computer: the number and the map go in one send */
+  var ONE=!(PHONE&&WA)||!!UID; /* a computer: the number and the map go in one send */
   function subBody(extra){var n=numbers(),R=role();
-    return Object.assign({hours:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1),role:R?R[1]:'',years:me.y||'',ns:(me.ns||'').trim(),
+    return Object.assign({uuid:UID||undefined,hours:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1),role:R?R[1]:'',years:me.y||'',ns:(me.ns||'').trim(),
       tasks:tasks.filter(function(t){return t.t.trim()}).map(function(t){return{t:t.t,f:t.f,e:t.e,b:t.b||''}}),map:mapLink(),device:PHONE?'phone':'desktop'},extra||{})}
   function submitMap(extra){
     return roomReady().then(function(){return fetch(API+'?step=submit',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify(subBody(extra))})})
       .then(function(r){return r.json().then(function(d){if(!r.ok)d.error=d.error||'Sending failed. Try again.';return d})})
       .catch(function(){return{error:'Sending failed. Check your connection and try again.'}})}
-  function sendCheck(){var btn=$('#rCheck'),ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim(),ask=ONE&&!me.cp;
+  function sendCheck(){var btn=$('#rCheck'),ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim(),ask=ONE&&!me.cp&&!UID;
     if(ask&&!ph){$('#rMsg').textContent='Add your WhatsApp number, so we can send your feedback and the invite.';$('#cPhone').focus();return}
     window.posthog&&posthog.capture('w16_check',{hours:Math.round(numbers().can),device:PHONE?'phone':'desktop'});
-    if(PHONE&&WA){var gone=false,go=function(ref){if(gone)return;gone=true;
+    if(PHONE&&WA&&!UID){var gone=false,go=function(ref){if(gone)return;gone=true;
         location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(checkMsg()+(ref?'\nRef: '+ref:'')+'\nMy map: '+mapLink())};
       submitMap().then(function(d){if(!d.error){me.sent=1;store.set(ME_KEY,me)}go(d.ref)});setTimeout(go,1500);return}
     btn.disabled=true;btn.textContent='Sending…';$('#rMsg').textContent='';
@@ -1063,7 +1067,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       btn.textContent='Send again';btn.classList.add('ghost');me.sent=1;
       if(ask){me.cp=ph;me.cn=nm;$('#rContact').hidden=true;$('#rBack').hidden=true;window.posthog&&posthog.capture('w16_contact')}
       store.set(ME_KEY,me);
-      $('#rMsg').textContent=me.cp?'Sent. We’ll send your feedback and the Wednesday invite to '+me.cp+' on WhatsApp.':'Sent. Your map is with 100xEngineers.'})}
+      $('#rMsg').textContent=me.cp?'Sent. We’ll send your feedback and the Wednesday invite to '+me.cp+' on WhatsApp.':UID?'Sent. We’ll send you your feedback and the Wednesday invite.':'Sent. Your map is with 100xEngineers.'})}
   $('#rContact').addEventListener('submit',function(e){e.preventDefault();if(ONE){sendCheck();return}
     var ph=$('#cPhone').value.trim(),nm=$('#cName').value.trim();if(!ph){$('#cMsg').textContent='Add your WhatsApp number.';return}
     $('#cSend').disabled=true;$('#cMsg').textContent='Sending…';
@@ -1072,7 +1076,10 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       me.cp=ph;me.cn=nm;store.set(ME_KEY,me);$('#cMsg').textContent='';$('#rContact').hidden=true;$('#rBack').hidden=true;
       $('#rMsg').textContent='Done. We’ll send your feedback and the Wednesday invite to '+ph+' on WhatsApp.';
       window.posthog&&posthog.capture('w16_contact')})});
-  var sentSig='',sendT=null;
+  var sentSig='',sendT=null,draftSig='',draftT=null;
+  /* campaign links only: keep the latest work against the person's id, sent or not */
+  function draft(){if(!UID||!week.length)return;var b=subBody({draft:1}),sig=JSON.stringify([b.role,b.years,b.ns,b.tasks]);if(sig===draftSig)return;
+    clearTimeout(draftT);draftT=setTimeout(function(){draftSig=sig;submitMap({draft:1})},3000)}
   function nsFit(){var t=$('#nsTxt');t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'}
   function roomNum(){
     if(!week.length)return;
@@ -1088,6 +1095,7 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
       return '<div class="nrow '+t.b+'"><div><b>'+esc(t.t)+'</b><small>'+fmt(t.m)+' a week'+(t.reason?' · '+esc(t.reason):'')+'</small></div>'+
         '<select data-nb="'+i+'" aria-label="How '+esc(t.s)+' is checked">'+opts(t.b)+'</select></div>'}).join('');
     /* numbers only, never task text: the room's total comes from these events */
+    draft();
     var sig=[me.r,me.y,n.det,n.prob,n.hum].join('|');
     if(sig!==sentSig){clearTimeout(sendT);sendT=setTimeout(function(){sentSig=sig;window.posthog&&posthog.capture('w16_number',{room:ROOM,role:me.r||'',years:me.y||'',north_star:ns?1:0,tasks:week.length,can_h:+n.can.toFixed(1),rule_h:+n.det.toFixed(1),criteria_h:+n.prob.toFixed(1),judgment_h:+n.hum.toFixed(1)})},2500)}
   }
