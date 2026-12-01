@@ -4,46 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Assignment 2: signal from noise | 100xEngineers</title>
-<meta name="description" content="Cohort 8 Module 2, Assignment 2, after Lecture 16. Build your second brain around one job, telling signal from noise for your North Star, then put a harness on it: context, a check, feedback and one action.">
+<meta name="description" content="Cohort 8 Module 2, Assignment 2, after Lecture 16. Build a second brain that knows what is worth your time. Part 1: three files, and an LLM that learns your judgment from what you saved and actually used.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/c8/docs.css">
 <script src="/c8/docs.js"></script>
 <style>
-body.read .hcard{border:1.5px dashed var(--line2);border-radius:14px;padding:18px 20px;margin:18px 0;font:13.5px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
-body.read svg.g{display:block;width:100%;max-width:680px;height:auto;margin:16px 0}
-body.read svg.g text{font:500 13px var(--sans);fill:var(--ink)}
-body.read svg.g .s{font-weight:400;font-size:11.5px;fill:var(--ink2)}
-body.read svg.g .ln{stroke:var(--ink3);stroke-width:1.5;fill:none}
-body.read .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;padding:0;list-style:none;font-size:14.5px}
-body.read .legend li{display:flex;align-items:center;gap:8px}
-body.read .legend i{width:14px;height:14px;border-radius:4px;display:block;flex:none}
-body.read .legend .d{background:var(--det)} body.read .legend .p{background:var(--prob)} body.read .legend .h{background:var(--hum)}
-body.read .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
-body.read .part{font:500 12.5px var(--mono);color:var(--ink3);letter-spacing:.03em;border-top:1px solid var(--line);padding-top:22px;margin:44px 0 -18px}
-body.read .part b{color:var(--ink);font-weight:600}
-body.read .when{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px;padding:0;list-style:none}
-body.read .when li{background:var(--bg2);border-radius:10px;padding:13px 14px;margin:0;font-size:14.5px;line-height:1.45}
-body.read .when b{display:block;font-weight:600}
-body.read .when span{color:var(--ink2)}
-@media (max-width:600px){body.read .when{grid-template-columns:1fr}}
-body.read .brainbox{position:relative;border-radius:14px;overflow:hidden;background:#12161f;aspect-ratio:16/10;margin:16px 0 8px;max-width:none}
+body.read .hcard{border:1.5px dashed var(--line2);border-radius:14px;padding:16px 18px;margin:14px 0;font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+body.read .files3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px;padding:0;list-style:none}
+body.read .files3 li{background:var(--bg2);border-radius:10px;padding:13px 14px;margin:0;font-size:14.5px;line-height:1.45}
+body.read .files3 b{display:block;font:600 14px var(--mono)}
+body.read .files3 span{color:var(--ink2)}
+@media (max-width:600px){body.read .files3{grid-template-columns:1fr}}
+body.read .brainbox{position:relative;border-radius:14px;overflow:hidden;background:#12161f;aspect-ratio:16/10;margin:16px 0 8px}
 body.read .brainbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media (max-width:600px){body.read .brainbox{aspect-ratio:3/4}}
-body.read .cap{font-size:14px;color:var(--ink3)}
-body.read details.fold{margin:14px 0}
-body.read details.fold summary{cursor:pointer;color:var(--ink2);padding:6px 0}
-body.read .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
-body.read ol.pick{padding-left:1.2em}
-body.read ol.pick li{margin-bottom:.7em}
+body.read .cap,body.read .note{font-size:14px;color:var(--ink3)}
+body.read .warn{color:var(--coral-ink)}
+body.read .warn:empty{display:none}
+body.read .part{font:500 12.5px var(--mono);color:var(--ink3);letter-spacing:.03em;border-top:1px solid var(--line);padding-top:22px;margin:44px 0 -18px}
+body.read .part b{color:var(--ink);font-weight:600}
+body.read .field{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 13px;font:13.5px/1.6 var(--mono);color:var(--ink);resize:vertical;margin:6px 0}
+body.read input.field{font:15px var(--sans);min-height:46px}
+body.read ul.saved{list-style:none;padding:0;margin:8px 0}
+body.read ul.saved li{margin:0;border-bottom:1px solid var(--line)}
+body.read ul.saved label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:15px;line-height:1.45}
+body.read ul.saved input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--hum)}
+body.read ul.saved b{font-weight:500;color:var(--ink3);margin-right:4px}
+body.read .big{font-size:15px;color:var(--ink2);margin:14px 0 4px}
+body.read .big b{font:600 34px/1 var(--sans);color:var(--ink);margin-right:6px}
+body.read ul.res{list-style:none;padding:0;margin:8px 0 14px}
+body.read ul.res li{display:flex;gap:12px;align-items:flex-start;margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+body.read ul.res small{display:block;font-size:13px;color:var(--ink3)}
+body.read ul.res .pt{flex:none;width:42px;font:600 14px var(--mono)}
+body.read ul.res .m .pt{color:var(--hum-ink)} body.read ul.res .w .pt{color:var(--coral-ink)} body.read ul.res .x .pt{color:var(--ink3)}
+body.read .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+body.read .btn.sm{padding:6px 12px;font-size:13px}
+body.read .next{display:grid;gap:10px;margin:16px 0;padding:0;list-style:none}
+body.read .next li{border:1px dashed var(--line2);border-radius:10px;padding:13px 15px;margin:0;color:var(--ink2);font-size:15px}
+body.read .next b{color:var(--ink);font-weight:600}
+body.read #fallback{min-height:120px}
 </style>
 <script src="/analytics.js" defer></script>
 </head>
 <body data-page="l16-card" class="read">
 <header class="top"><div class="in">
   <a class="brand" href="/#A2">100x<b>·</b><span>C8 Module 2</span></a>
-  <nav aria-label="Assignment 2 pages"><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/desk">Your desk</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Notes</a></nav>
+  <nav aria-label="Assignment 2 pages"><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a><a href="/c8/100x-brain/">The 100x brain</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Notes</a></nav>
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
 <div class="wrap">
@@ -53,123 +61,95 @@ body.read ol.pick li{margin-bottom:.7em}
   <p class="kick">Assignment 2 · After Lecture 16 · Both tracks</p>
   <h1>Signal from noise</h1>
   <p class="dek">Build a second brain that knows what is worth your time. Then put a harness on it.</p>
-  <div class="meta"><span>A browser and any chat with an LLM. Submit on the LMS by Sun 13 Dec. Handing it in unlocks Module 3.</span></div>
+  <div class="meta"><span>Three parts, one a week. This week: Part 1. You work on this page; what you type stays in this browser. Handing it in by Sun 13 Dec unlocks Module 3.</span></div>
 </div>
 
-<ul class="when">
-  <li><b>Part 1 · The filter</b><span>About an hour, once.</span></li>
-  <li><b>Part 2 · The brain</b><span>Ten minutes a day, five days.</span></li>
-  <li><b>Part 3 · The harness</b><span>About an hour, by Sun 13 Dec.</span></li>
-</ul>
-
 <section class="s" id="why"><h2>Where this goes</h2>
-<p>This is the 100x brain: 136 pages an LLM wrote from the course, each approved by a person. Click a light, or ask it something.</p>
+<p>This is the 100x brain: every idea from this cohort, connected. Click a light, or ask it something.</p>
 <div class="brainbox"><iframe src="/c8/100x-brain/" title="The 100x brain, a map of every page it holds" loading="lazy"></iframe></div>
-<p class="cap"><a href="/c8/100x-brain/">Open the 100x brain full screen</a></p>
-<p>It knows the course. It knows nothing about you. Yours starts with three small files and one job: tell signal from noise, for your North Star.</p>
-<div class="btnrow"><a class="btn" href="/c8/module-2/lecture-16-deriving-harness-engineering/desk">Open your desk</a><button class="btn ghost" id="guideBtn" type="button">Copy the guide</button></div>
-<ul>
-  <li><b>Your desk</b> holds your files, builds every paste and counts for you. You do the whole assignment there.</li>
-  <li><b>The guide</b> is one prompt for any chat, for when you are stuck. It takes you one step at a time, and it will not label for you.</li>
+<p class="cap"><a href="/c8/100x-brain/">Open it full screen</a></p>
+<p>I keep building the 100x brain. You build yours. At the end we connect the two, so yours can pick what matters to you from the course and from everything else you read.</p>
+<p>Every Module 3 lecture uses your second brain. Come with it ready.</p>
+</section>
+
+<p class="part"><b>Part 1</b> · Teach it your judgment · this week</p>
+
+<section class="s" id="s00"><h2>Saved is not used</h2>
+<p>Last month I saved 109 posts on X. I opened 22. I used 15.</p>
+<p>How many of yours did you use? Most of us save on a feeling and never go back. A brain that knows your judgment can tell which ones were worth it. You start it with three files:</p>
+<ul class="files3">
+  <li><b>me.md</b><span>Your North Star, and how you judge what you save.</span></li>
+  <li><b>now.md</b><span>What you are working on this week, and how much time you have.</span></li>
+  <li><b>told.md</b><span>What it must always follow.</span></li>
 </ul>
 </section>
 
-<p class="part"><b>Part 1</b> · The filter</p>
-
-<section class="s" id="s01"><h2><span class="n">01</span>Write your North Star in me.md</h2>
-<p>In the desk, under Files. me.md is the first of the <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes#s03">three files</a> of your second brain.</p>
-<div class="hcard">By [month and year], I am [role] doing [thing] at [level, income or scale].</div>
-<p>A vague one makes everything look like signal.</p>
+<section class="s" id="s01"><h2><span class="n">01</span>Write your North Star</h2>
+<p>The first line of me.md. Three to six months out: the end of the cohort is a good target.</p>
+<input class="field" id="ns" type="text" placeholder="By [month and year], I am [role] doing [thing] at [level, income or scale]." aria-label="Your North Star">
 </section>
 
-<section class="s" id="s02"><h2><span class="n">02</span>Label twenty things you saved</h2>
-<p>From about a month ago: links, reels, videos, newsletters, forwards. Write each title, then your label:</p>
-<ul>
-  <li><b>signal</b>: you used it, and it moved you closer to your North Star.</li>
-  <li><b>noise</b>: you never used it.</li>
-  <li><b>not sure</b>: you cannot say yet. Left out of the counts.</li>
+<section class="s" id="s02"><h2><span class="n">02</span>List ten things you saved 20 to 30 days ago</h2>
+<p>Not this week's: you cannot tell yet whether you will use them. Bookmarks on X, Reddit, Threads or Medium, or your browser history. Text is easiest. For a video, get the transcript first: Gemini does this for YouTube.</p>
+<textarea class="field" id="list" rows="7" spellcheck="false" placeholder="One title per line"></textarea>
+<p>Tick the ones you actually used. Not re-read: used.</p>
+<ul class="saved" id="saved"></ul>
+<p class="note" id="listMsg"></p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>Ask an LLM which ones you would use</h2>
+<p>Pick one LLM and stay with it: Claude, ChatGPT, Gemini, any. Copy this into a new chat. It holds your me.md and the list, never your ticks.</p>
+<div class="btnrow"><button class="btn" type="button" id="copyPrompt">Copy the round <span id="roundNo">1</span> prompt</button><span class="warn" id="promptMsg"></span></div>
+<p>Paste its reply here:</p>
+<textarea class="field" id="reply" rows="2" spellcheck="false" placeholder="1, 4, 7"></textarea>
+<p class="note">A desktop app that can see your screen, like ChatGPT or Claude, can read your bookmarks itself. Optional.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Score it, then go again</h2>
+<p>Every pick you used: <b>+10</b>. Every pick you did not use: <b>−1</b>. Numbers teach it better than long feedback.</p>
+<div id="scoreOut" hidden></div>
+<p>Each round goes into me.md, under how you judge what you save: where its judgment matched yours, and where it differs. Add a few words of why under any line.</p>
+<textarea class="field" id="judge" rows="7" spellcheck="false" placeholder="Your rounds land here."></textarea>
+<div id="rounds"></div>
+<p>Then ten new things, round <span id="roundNo2">1</span>. Three rounds or more. With nothing changed but me.md, the score should climb: the LLM is learning your judgment.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>Write now.md</h2>
+<p>What you are working on this week, and how much time you have. With five minutes a day, it should find you a five-minute read. On the course, the <a href="/#L16">map</a> tells you this week's topic.</p>
+<textarea class="field" id="now" rows="4" spellcheck="false"></textarea>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Write told.md</h2>
+<p>What it must always follow. Your chat app already keeps a memory of you: in ChatGPT, Settings, then Personalization, then Memory; in Claude, its memory settings. Copy what is true and still wanted.</p>
+<textarea class="field" id="told" rows="4" spellcheck="false" placeholder="Never use em dashes.&#10;Always ask me before anything I cannot undo."></textarea>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Use it, and write the gaps</h2>
+<p>Download the three files and give them to an LLM. Put them in one folder and open it in Claude Code, Codex or Hermes, or turn them into a skill with Claude's skill creator, or paste them at the top of a new chat. Then ask it for something real.</p>
+<div class="btnrow"><button class="btn ghost sm" type="button" data-dl="me">me.md</button><button class="btn ghost sm" type="button" data-dl="now">now.md</button><button class="btn ghost sm" type="button" data-dl="told">told.md</button><button class="btn ghost sm" type="button" data-dl="gaps">gaps.md</button></div>
+<details class="fold"><summary>See your me.md</summary><div class="hcard" id="mePreview"></div></details>
+<p>Not what you would have done? Write what, and why, in gaps.md. That is what it learns from next.</p>
+<textarea class="field" id="gaps" rows="4" spellcheck="false" placeholder="What it did · what I would have done · why"></textarea>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>Bring it to the office hour</h2>
+<p>On Tue 8 Dec we test our brains against each other. I bring mine, you bring yours.</p>
+<div class="btnrow"><button class="btn" type="button" id="copyAll">Copy my four files</button></div>
+<p>Keep it minimal. Teach it how you judge, before any new tool or plugin.</p>
+</section>
+
+<p class="part"><b>Next</b> · after the review</p>
+<section class="s" id="s09"><h2>Parts 2 and 3</h2>
+<ul class="next">
+  <li><b>Part 2 · Put a harness on it.</b> Check what it says against your files, feed back what it gets wrong, and test it on things you saved that day.</li>
+  <li><b>Part 3 · Connect it.</b> To the 100x brain, and to what it can do for you: a weekly digest, an email, a draft post.</li>
 </ul>
-<p>Aim for four or more of each, and do not stretch a label. Only you can label these: that is the <a href="/c8/module-2/lecture-01-orientation/notes#s05">Verifier's Law</a>.</p>
+<p class="note">Stuck? <button class="btn ghost sm" id="guideBtn" type="button">Copy the guide</button> and paste it into any chat. It takes you one step at a time, and it will not tick for you.</p>
+<p class="note"><button class="btn ghost sm" type="button" id="reset">Clear this page</button></p>
 </section>
 
-<section class="s" id="s03"><h2><span class="n">03</span>Three rounds, one rule at a time</h2>
-<ul>
-  <li><b>Ask.</b> Copy the round prompt into a new chat with memory off. The LLM sees your me.md and your titles, never your labels.</li>
-  <li><b>Count.</b> Paste the reply back. The desk counts signal found, and noise called signal.</li>
-  <li><b>Say why.</b> For every row where you disagree, in your own words. This goes to gaps.md.</li>
-  <li><b>One rule.</b> Copy the rule ask into a new chat. Keep its rule only if you agree, and add it to me.md.</li>
-</ul>
-<p>Then run it again: same LLM, same list. The desk tells you whether to keep the rule. A change of one is no change.</p>
-</section>
-
-<p class="part"><b>Part 2</b> · The brain</p>
-
-<section class="s" id="s04"><h2><span class="n">04</span>Add what the rules cannot know</h2>
-<ul>
-  <li><b>now.md</b>: what you are working on this week, and how much time you have. A good link in the wrong week is noise.</li>
-  <li><b>told.md</b>: things you have told it. Add one fact, such as "I have already built a RAG app".</li>
-</ul>
-</section>
-
-<section class="s" id="s05"><h2><span class="n">05</span>One new thing a day, for five days</h2>
-<p>New things are the real test: no rule was written on them. In the desk, under Today:</p>
-<ul>
-  <li><b>Ask.</b> Paste one thing you saved today and send the paste in a new chat. The reply is a verdict, the line from your files it relied on, and one next step.</li>
-  <li><b>The check.</b> The desk looks for that line in your files. Not there? The verdict is held.</li>
-  <li><b>Your call.</b> Open the thing for two minutes. Would you use it this week? Disagree? Say why.</li>
-  <li><b>The next step.</b> Say yes only if you will do it. It goes to now.md.</li>
-</ul>
-<p>The check proves the line is real. Whether it fits is your call.</p>
-</section>
-
-<p class="part"><b>Part 3</b> · The harness</p>
-
-<section class="s" id="s06"><h2><span class="n">06</span>Read the week</h2>
-<p>How many of the five did it agree with you on? Lower than Part 1 is normal, and it is the number to trust. The desk builds one more rule ask from the week's gaps.</p>
-</section>
-
-<section class="s" id="s07"><h2><span class="n">07</span>Connect one thing</h2>
-<p>Pick one. The first needs nothing new.</p>
-<ol class="pick">
-  <li><b>The 100x brain.</b> In the desk, each next step has a link that asks the 100x brain which lecture helps. Use it once. "Not known"? Write that question on your card: we fix those.</li>
-  <li><b>A project in your chat app.</b> Put rules.md and your three files in it. If the app has scheduled tasks, add one: "Every morning, ask me for one thing I saved yesterday, then judge it by rules.md."</li>
-  <li><b>A tool that opens folders.</b> Download your files from the desk and open the folder in Antigravity, Claude Code, Cursor or Codex. In its MCP settings, add the 100x brain, as in <a href="/c8/module-2/lecture-11-tool-calling-and-mcp/notes">Lecture 11</a>: <code>https://100x-brain.fastmcp.app/mcp</code></li>
-  <li><b>Your own code.</b> Code track: send the paste with your tool_call.py and write the quote check as code.</li>
-</ol>
-<p>Keep pasting each reply into the desk: it runs the check and keeps the count.</p>
-</section>
-
-<section class="s" id="s08"><h2><span class="n">08</span>Fill your harness card and submit</h2>
-<p>The LLM never changed. Everything you built sits around it.</p>
-<ul class="legend">
-  <li><i class="d"></i>Deterministic: files and rules</li>
-  <li><i class="p"></i>Probabilistic: the LLM</li>
-  <li><i class="h"></i>Human: you</li>
-</ul>
-<svg class="g" viewBox="0 0 640 232" role="img" aria-label="Deterministic: the thing you saved, now.md, told.md, me.md and the check. Probabilistic: the LLM. Human: you. The files and the thing go to the LLM. A check looks for the line it quoted in your files. You make the call. Your reason goes to gaps.md, one rule you approve goes to me.md, and a next step you say yes to goes to now.md.">
-  <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="var(--ink3)" stroke-width="1.4"/></marker></defs>
-  <g>
-    <rect x="2" y="6" width="136" height="44" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="70" y="25" text-anchor="middle">The thing you saved</text><text class="s" x="70" y="41" text-anchor="middle">new every day</text>
-    <rect x="2" y="60" width="136" height="44" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="70" y="79" text-anchor="middle">now.md, told.md</text><text class="s" x="70" y="95" text-anchor="middle">this week, what you said</text>
-    <rect x="2" y="114" width="136" height="44" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="70" y="133" text-anchor="middle">me.md</text><text class="s" x="70" y="149" text-anchor="middle">North Star + rules</text>
-    <rect x="182" y="60" width="112" height="44" rx="10" fill="var(--prob-soft)" stroke="var(--prob)"/><text x="238" y="79" text-anchor="middle">LLM</text><text class="s" x="238" y="95" text-anchor="middle">verdict, quote, step</text>
-    <rect x="338" y="60" width="124" height="44" rx="10" fill="var(--det-soft)" stroke="var(--det)"/><text x="400" y="79" text-anchor="middle">Check</text><text class="s" x="400" y="95" text-anchor="middle">is the quote in my files?</text>
-    <rect x="506" y="60" width="132" height="44" rx="10" fill="var(--hum-soft)" stroke="var(--hum)"/><text x="572" y="79" text-anchor="middle">Human (you)</text><text class="s" x="572" y="95" text-anchor="middle">your call, and why</text>
-  </g>
-  <text class="s" x="400" y="122" text-anchor="middle">not there: held</text>
-  <g class="ln" marker-end="url(#ah)">
-    <path d="M138 28 L180 72"/><path d="M138 82 L180 82"/><path d="M138 136 L180 92"/>
-    <path d="M294 82 L336 82"/><path d="M462 82 L504 82"/>
-    <path d="M572 104 L572 196 L70 196 L70 160" stroke-dasharray="4 4"/>
-  </g>
-  <text class="s" x="321" y="216" text-anchor="middle">why goes to gaps.md · a rule you approve goes to me.md · a step you say yes to goes to now.md</text>
-</svg>
-<p>The desk fills the numbers, under Card. Four lines are yours. Press <b>Copy my submission</b>, read it once, and submit on the LMS by Sun 13 Dec 2026.</p>
-<p>Keep the brain. In Module 3 it stops waiting for you to paste.</p>
-</section>
-
+<textarea class="field" id="fallback" hidden aria-label="Text to copy"></textarea>
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
-  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/desk">Your desk</a></li>
   <li><a href="/c8/100x-brain/">The 100x brain</a></li>
   <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes: connecting the dots</a></li>
   <li><a href="/#A2">Curriculum map</a></li>
@@ -177,21 +157,16 @@ body.read ol.pick li{margin-bottom:.7em}
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Assignment 2</span><a href="/#A2">Curriculum map</a></div></footer>
+<script src="/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2.js?v=1"></script>
 <script>
-function copied(b, text) {
-  var label = b.dataset.label || (b.dataset.label = b.textContent);
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = 'Copied. Paste it into any chat'; }, function () { b.textContent = 'Select the text and copy it'; });
-  setTimeout(function () { b.textContent = label; }, 2600);
-}
-document.querySelectorAll('[data-copy]').forEach(function (b) {
-  b.addEventListener('click', function () { copied(b, document.getElementById(b.dataset.copy).textContent); });
-});
 (function () {
   var b = document.getElementById('guideBtn'), url = '/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2-guide.md', text = null;
   fetch(url).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { text = t; }).catch(function () {});
   b.addEventListener('click', function () {
-    if (text) { copied(b, text); if (window.posthog && posthog.capture) posthog.capture('a2_guide_copied'); }
-    else location.href = url;
+    if (!text) { location.href = url; return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { location.href = url; });
+    setTimeout(function () { b.textContent = 'Copy the guide'; }, 2400);
+    if (window.posthog && posthog.capture) posthog.capture('a2_guide_copied');
   });
 })();
 </script>
