@@ -18,33 +18,30 @@ body.read .note .warn,body.read span.warn{background:none;padding:0;border:0}
 body.read .part{font:500 12.5px var(--mono);color:var(--ink3);letter-spacing:.03em;border-top:1px solid var(--line);padding-top:22px;margin:44px 0 -18px}
 body.read .part b{color:var(--ink);font-weight:600}
 body.read .you{color:var(--hum-ink)} body.read .llm{color:var(--prob-ink)} body.read .rule{color:var(--det-ink)}
-body.read section.s .plan ol,body.read section.s .funnel,body.read section.s .climb,body.read section.s .files3,body.read section.s .loop,body.read section.s .track,body.read section.s .bars,body.read section.s .ways,body.read section.s .next,body.read section.s ul.saved,body.read section.s ul.res{padding-left:0}
-/* the plan: three weeks on one line */
-body.read .plan{margin:22px 0 8px}
-body.read .plan .dates{display:grid;grid-template-columns:1fr 1fr 1fr;font:500 12.5px var(--mono);color:var(--ink2);position:relative;padding-bottom:16px}
-body.read .plan .dates::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:var(--line2)}
-body.read .plan .dates span{position:relative}
-body.read .plan .dates span::after{content:"";position:absolute;left:0;bottom:-16px;width:10px;height:10px;border-radius:50%;background:var(--ink);z-index:1}
-body.read .plan .dates span:nth-child(2){grid-column:2}
-body.read .plan .dates span.end{position:absolute;right:0;top:0;text-align:right}
-body.read .plan .dates span.end::after{left:auto;right:0;background:var(--coral)}
-body.read .plan ol{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-body.read .plan li{margin:0;border:1px dashed var(--line2);border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
-body.read .plan li.open{border:1.5px solid var(--ink);background:var(--card)}
-body.read .plan li small i{display:none;font-style:normal}
-body.read .plan li small{display:block;font:500 12px var(--mono);color:var(--ink3);margin-bottom:5px}
-body.read .plan li.here small::after{content:" · you are here";color:var(--hum-ink)}
-body.read .plan li b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
-body.read .plan li em{display:block;font-style:normal;font-size:13px;color:var(--ink3);margin-top:7px}
-body.read .plan .then{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:14.5px;color:var(--ink2)}
-body.read .plan .then::before{content:"";flex:none;width:28px;height:2px;background:var(--coral)}
-@media (max-width:640px){
-  body.read .plan .dates{display:none}
-  body.read .plan ol{grid-template-columns:1fr;gap:0;border-left:2px solid var(--line2);margin-left:5px}
-  body.read .plan li,body.read .plan li.open{border:0;background:none;border-radius:0;padding:0 0 18px 18px;position:relative}
-  body.read .plan li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line2)}
-  body.read .plan li.open::before{background:var(--ink);border-color:var(--ink)}
-  body.read .plan li small i{display:inline}
+body.read section.s .funnel,body.read section.s .climb,body.read section.s .files3,body.read section.s .loop,body.read section.s .track,body.read section.s .bars,body.read section.s .ways,body.read section.s .next,body.read section.s ul.saved,body.read section.s ul.res{padding-left:0}
+/* the plan: one line, three parts, a dot for today */
+body.read .tl{--mid:36.84%;--two:68.42%;margin:30px 0 26px}
+body.read .tl .when{position:relative;height:44px;font-size:13px;line-height:1.35;color:var(--ink3)}
+body.read .tl .when span{position:absolute;bottom:12px;left:0;white-space:nowrap}
+body.read .tl .when b{display:block;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+body.read .tl .when .mid{left:var(--mid)}
+body.read .tl .when .end{left:auto;right:0;text-align:right}
+body.read .tl .when .end b{color:var(--coral-ink)}
+body.read .tl .line{position:relative;height:2px;border-radius:1px;background:var(--line2)}
+body.read .tl .fill{position:absolute;left:0;top:0;height:2px;border-radius:1px;background:var(--ink);width:var(--t)}
+body.read .tl .nd{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-sizing:border-box;background:var(--bg);border:2px solid var(--line2)}
+body.read .tl .nd.on{background:var(--ink);border-color:var(--ink)}
+body.read .tl .nd.b{left:var(--mid)} body.read .tl .nd.c{left:var(--two);width:6px;height:6px;top:-2px;margin-left:-3px}
+body.read .tl .nd.a{margin-left:0} body.read .tl .nd.d{left:100%;margin-left:-10px;border-color:var(--coral);background:var(--coral)}
+body.read .tl .me{position:absolute;left:var(--t);top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--hum);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--hum);box-sizing:border-box}
+body.read section.s .tl ol{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:36.84fr 31.58fr 31.58fr}
+body.read section.s .tl li{margin:0;padding-right:16px;font-size:1.0625rem;line-height:1.3;font-weight:500;color:var(--ink3);text-wrap:balance}
+body.read .tl li small{display:block;font-size:13px;font-weight:400;color:var(--ink3);margin-bottom:3px}
+body.read section.s .tl li.now{color:var(--ink);font-weight:600}
+body.read .tl li.now small::after{content:" · now";color:var(--hum-ink);font-weight:500}
+@media (max-width:560px){
+  body.read .tl .when{font-size:12px}
+  body.read section.s .tl li{font-size:15px;padding-right:10px}
 }
 /* saved is not used: three bars */
 body.read .funnel{list-style:none;padding:0;margin:18px 0}
@@ -152,20 +149,20 @@ body.read #fallback{min-height:120px}
   <p class="kick">Assignment 2 · After Lecture 16 · Both tracks</p>
   <h1>Signal from noise</h1>
   <p class="dek">Build a second brain that knows what is worth your time. Then put a harness on it.</p>
-  <div class="meta"><span>Three parts, one a week. This week: Part 1. No code and no paid tool: this page and any free chat.</span></div>
+  <div class="meta"><span>No code, no paid tool: this page and any free chat.</span></div>
 </div>
 
 <section class="s" id="plan"><h2>The three weeks</h2>
-<div class="plan">
-  <div class="dates" aria-hidden="true"><span>Tue 1 Dec</span><span>Tue 8 Dec · office hour</span><span class="end">Sun 20 Dec · hand in on the LMS</span></div>
+<div class="tl" id="tl" style="--t:0%">
+  <div class="when"><span><b>Tue 1 Dec</b>opens</span><span class="mid"><b>Tue 8 Dec</b>office hour</span><span class="end"><b>Sun 20 Dec</b>hand in on the LMS</span></div>
+  <div class="line" aria-hidden="true"><i class="fill"></i><i class="nd a on"></i><i class="nd b"></i><i class="nd c"></i><i class="nd d"></i><i class="me"></i></div>
   <ol>
-    <li class="open" data-part="p1"><small>Part 1 · open now<i> · to Tue 8 Dec</i></small><b>Teach it your judgment</b>Three files about you. An LLM guesses what you would use, and you score it.<em>You end with: the three files, and a list of gaps</em></li>
-    <li data-part="p2"><small>Part 2 · opens after 8 Dec</small><b>Put a harness on it</b>Check what it says against your files. Feed back what it gets wrong.<em>You end with: checks you trust</em></li>
-    <li data-part="p3"><small>Part 3 · the last week<i> · hand in on the LMS, Sun 20 Dec</i></small><b>Connect it</b>To the 100x brain, and to one thing it does for you every week.<em>You end with: a brain that works for you</em></li>
+    <li data-part="p1" class="now"><small>Part 1</small>Teach it your judgment</li>
+    <li data-part="p2"><small>Part 2</small>Put a harness on it</li>
+    <li data-part="p3"><small>Part 3</small>Connect it</li>
   </ol>
-  <p class="then">Then Module 3. Every lecture there uses your second brain.</p>
 </div>
-<p><b>This week you submit nothing.</b> You bring your files to the office hour on Tue 8 Dec, where we test our brains against each other. Parts 2 and 3 open on this page after it. The hand-in on Sun 20 Dec is the whole thing. You share it on the LMS, and it unlocks Module 3.</p>
+<p>Nothing to submit this week. Bring your files to the office hour. Parts 2 and 3 open here after it, and handing it all in unlocks Module 3.</p>
 </section>
 
 <p class="part"><b>The idea</b> · two minutes</p>
@@ -332,7 +329,7 @@ body.read #fallback{min-height:120px}
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Assignment 2</span><a href="/#A2">Curriculum map</a></div></footer>
-<script src="/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2.js?v=2"></script>
+<script src="/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2.js?v=3"></script>
 <script>
 (function () {
   var b = document.getElementById('guideBtn'), url = '/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2-guide.md', text = null;

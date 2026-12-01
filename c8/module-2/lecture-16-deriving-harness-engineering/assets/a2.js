@@ -240,11 +240,16 @@ if (typeof document !== 'undefined') (function () {
     if ($('#reset').dataset.sure) { localStorage.removeItem(KEY); location.reload(); return; }
     $('#reset').dataset.sure = '1'; $('#reset').textContent = 'Click again to clear everything';
   });
-  /* the plan: mark where today falls */
+  /* the plan: the line fills up to today, and the part we are in is marked */
   (function () {
-    var now = new Date(), d = function (m, day) { return new Date(2026, m, day); };
-    var k = now < d(11, 9) ? 'p1' : '';
-    $$('#plan [data-part]').forEach(function (li) { li.classList.toggle('here', li.dataset.part === k); });
+    var tl = $('#tl'); if (!tl) return;
+    var at = function (day) { return new Date(2026, 11, day).getTime(); }, now = Date.now();
+    var t = Math.max(0, Math.min(1, (now - at(1)) / (at(20) - at(1))));
+    tl.style.setProperty('--t', (100 * t).toFixed(1) + '%');
+    tl.querySelector('.nd.b').classList.toggle('on', now >= at(8));
+    tl.querySelector('.nd.c').classList.toggle('on', now >= at(14));
+    var k = now < at(9) ? 'p1' : now < at(14) ? 'p2' : 'p3';
+    $$('#tl [data-part]').forEach(function (li) { li.classList.toggle('now', li.dataset.part === k); });
   })();
   render();
 })();
