@@ -167,6 +167,8 @@ var GUIDE_LINKS = {
   l16Hub: '/c8/module-2/lecture-16-deriving-harness-engineering/',
   l16Bench: '/c8/module-2/lecture-16-deriving-harness-engineering/bench',  /* replays recorded real-model runs (assets/runs/, built by _plan/lecture-16/record2.mjs); calls no model */
   l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',  /* Assignment 2 */
+  a2Desk: '/c8/module-2/lecture-16-deriving-harness-engineering/desk',  /* Assignment 2: holds the files, builds each paste, counts */
+  l15Brain3d: '/c8/100x-brain/',  /* the 3D map of the 100x brain */
   l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
   l11Checklist: '/c8/module-2/checklist/',  /* Before Lecture 11: everything from the probabilistic half so far, as ticks */
   groqPlay: 'https://console.groq.com/playground',
@@ -905,9 +907,9 @@ GUIDES.L16 = { all: {
   hub: {link:'l16Notes', title:'Open the Lecture 16 notes', sub:'The LLM never changed: the harness, with the whiteboard', more:[['l16Bench','Harness Bench'],['l16Card','Assignment 2: signal from noise']]}
 }};
 
-/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 13 Dec 2026. */
+/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 13 Dec 2026. Since 1 Dec it has three parts (the filter, the brain, the harness), the desk page and a guide prompt (assets/a2-guide.md). */
 GUIDES.A2 = { all: {
-  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: your North Star as the filter, one rule at a time', more:[['l16Notes','Lecture 16 notes']]}
+  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: a second brain that knows what is worth your time, with a harness on it', more:[['a2Desk','Your desk'],['l15Brain3d','The 100x brain'],['l16Notes','Lecture 16 notes']]}
 }};
 
 /* No-code side of the separate practicals: each card opens that track's own notes page (notes-no-code, beside the code notes). */

@@ -585,6 +585,8 @@ async function ask(q) {
   answerCard(q, 3, found, srcN, false);
 }
 $('#askform').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
+/* a link can carry a question: /c8/100x-brain/?q=... (the Assignment 2 desk sends next steps here) */
+{ const q0 = new URLSearchParams(location.search).get('q'); if (q0) { $('#q').value = q0.slice(0, 300); setTimeout(() => ask($('#q').value), 1200); } }
 $('#chips').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
 $('#q').addEventListener('input', () => {           // lights follow the words as they are typed
   askRun++; const f = match($('#q').value); selected = -1; lastAsk = null; $('#panel').classList.remove('on'); $('#ask').classList.remove('said');
