@@ -159,6 +159,20 @@ body.read .brainbox iframe{position:absolute;inset:0;width:100%;height:100%;bord
 @media (max-width:600px){body.read .brainbox{display:none}}
 body.read #fallback{min-height:120px}
 @media (prefers-reduced-motion:reduce){body.read .bars .col i{transition:none}}
+/* the walkthrough video, first on the page */
+body.read #video{margin-top:1.2em}
+body.read .vbox{position:relative;aspect-ratio:16/9;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#F3F2EC;margin:12px 0 8px}
+body.read .vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#F3F2EC}
+/* questions at the end: one line each, open for the answer */
+body.read .faq details{border-top:1px solid var(--line);padding:14px 0}
+body.read .faq details:last-of-type{border-bottom:1px solid var(--line)}
+body.read .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:600;color:var(--ink)}
+body.read .faq summary::-webkit-details-marker{display:none}
+body.read .faq summary::after{content:"+";color:var(--ink3);font-weight:400}
+body.read .faq details[open] summary::after{content:"−"}
+body.read .faq details>div{padding-top:8px;color:var(--ink2)}
+body.read .faq details>div p{margin:.5em 0 0}
+body.read .faq details>div ul{margin:.5em 0 0}
 </style>
 <script src="/analytics.js" defer></script>
 </head>
@@ -177,6 +191,12 @@ body.read #fallback{min-height:120px}
   <p class="dek">Build a second brain that knows what is worth your time. Then put a harness on it.</p>
   <div class="meta"><span>No code, no paid tool: this page and any free chat.</span></div>
 </div>
+
+<section class="s" id="video"><h2>Watch Part 1 first</h2>
+<p>All eight steps of Part 1, in under six minutes.</p>
+<div class="vbox"><video id="a2video" src="/c8/module-2/lecture-16-deriving-harness-engineering/media/part1.mp4" poster="/c8/module-2/lecture-16-deriving-harness-engineering/media/part1.jpg" controls playsinline preload="metadata" aria-label="Assignment 2, Part 1, step by step: a video, 5½ minutes"></video></div>
+<p class="cap">The saved things, picks and scores in the video are made-up examples.</p>
+</section>
 
 <section class="s" id="plan"><h2>The three weeks</h2>
 <div class="tl" id="tl" style="--t:0%">
@@ -334,6 +354,29 @@ body.read #fallback{min-height:120px}
 <p class="note"><button class="btn ghost sm" type="button" id="reset">Clear this page</button></p>
 </section>
 
+<section class="s faq" id="faq"><h2>Questions</h2>
+<details><summary>Why three files? Why not put everything in me.md?</summary><div>
+<p>Each file changes at a different speed:</p>
+<ul>
+  <li><b>me.md</b>: what is worth your time. Changes after every round.</li>
+  <li><b>now.md</b>: this week, and the time you have. Changes every week.</li>
+  <li><b>told.md</b>: rules with no exceptions. Rarely changes.</li>
+</ul>
+<p>The LLM reads all three pasted together, so one file would work for it. The split is for you. The rounds test only me.md, so you can see what made the score climb. And when it gets something wrong, you know which file to fix: a 3-hour course when you have 20 minutes a day is a now.md fix, not a me.md one.</p>
+<p>Not sure where a line goes? True for months, and weighed against other things: me.md. True this week: now.md. No exceptions, ever: told.md.</p>
+</div></details>
+<details><summary>Am I training the LLM?</summary><div><p>No. The LLM never changes. Only your files do, and the prompt carries them in.</p></div></details>
+<details><summary>My chat app already remembers me. Why not use that?</summary><div><p>You cannot see all of it, test it, or take it to another app. Step 6 starts from that memory and turns the part you want into a file you own.</p></div></details>
+<details><summary>Why a temporary chat for the rounds?</summary><div><p>So it knows nothing about you except me.md. Otherwise a good score could come from its memory of you, and you would not know what worked.</p></div></details>
+<details><summary>I read it but did not do anything with it. Does that count as used?</summary><div><p>No. Used means you did something: tried it, built with it, quoted it, decided something. Reading or opening it again does not count.</p></div></details>
+<details><summary>I do not save much. Where do I find thirty things?</summary><div><p>Three rounds of ten. Anything you saved counts: posts, Watch later, starred messages, browser history. Fewer than ten in a round is fine; ten works best.</p></div></details>
+<details><summary>Why +10 and −1?</summary><div><p>A pick you used is what you want it to find, so it counts a lot. A pick you did not use costs you a little time, so it costs a little. If it picks almost everything, the score looks good and tells you nothing: the page warns you when that happens.</p></div></details>
+<details><summary>My score went down. Did I do it wrong?</summary><div><p>No. That is a finding. Check your North Star first: a vague one makes everything look useful. Then add a few words of why under the lines it got wrong, and bring it on Tue 8 Dec.</p></div></details>
+<details><summary>I am not sure of my North Star yet.</summary><div><p>Write a draft. You can change it. If it is too vague, the scores will show you.</p></div></details>
+<details><summary>Is my work saved?</summary><div><p>It stays in this browser only. Use one device, and press Copy my four files in step 8 to keep a copy in a note.</p></div></details>
+<details><summary>Is it safe to paste my things into an LLM?</summary><div><p>Leave out anything you would not paste into a chat. A North Star and a list of saved posts are enough.</p></div></details>
+</section>
+
 <textarea class="field" id="fallback" hidden aria-label="Text to copy: select all, then copy"></textarea>
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
   <li><a href="/c8/100x-brain/">The 100x brain</a></li>
@@ -352,6 +395,11 @@ body.read #fallback{min-height:120px}
     if (!text) { location.href = url; return; }
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy the guide'; }, 2400); }, function () { location.href = url; });
     if (window.posthog && posthog.capture) posthog.capture('a2_guide_copied');
+  });
+  var v = document.getElementById('a2video'), played = false;
+  if (v) v.addEventListener('play', function () { if (played) return; played = true; if (window.posthog && posthog.capture) posthog.capture('a2_video_played'); });
+  [].forEach.call(document.querySelectorAll('.faq details'), function (d) {
+    d.addEventListener('toggle', function () { if (d.open && window.posthog && posthog.capture) posthog.capture('a2_faq_opened', { q: d.querySelector('summary').textContent }); });
   });
 })();
 </script>
