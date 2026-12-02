@@ -1,0 +1,136 @@
+<p>me.md is one plain text file that teaches an LLM how you judge what is worth your time. It has three parts: your North Star, how you judge, and records (things you did, what happened later, and a score).</p>
+<p>I ran every step below on my own saved posts from X, in a fresh Claude chat (Claude Sonnet 5.5) that knew nothing about me. Every reply is word for word, so you know what a good one looks like. Do each step with your own saves, then <a href="#s12">send me your me.md</a> by Saturday 5 December.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>What changed in three rounds</h2>
+<p>A round: the LLM reads my me.md and ten things I saved, and guesses which ones I used. Each guess is scored against what really happened. I ran every round three times.</p>
+[[results]]
+<p>With only my North Star, it did badly: it picked startup ideas and design posts I never used. After each round, it wrote down the pattern in my records, and that went into me.md. By round 3 it picked the one post I used, every time.</p>
+<p class="pull">The LLM never changed. Only me.md did.</p>
+<p>Here is how, one step at a time.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Write your North Star</h2>
+<p>One sentence: a date about six months out, what you will become, what you will be doing, and a number someone else can check. Paste your draft into any AI chat with this prompt.</p>
+[[prompt:north]]
+<p>My draft: "[[northstar]]"</p>
+[[reply:north]]
+<p class="good"><b>A good reply</b> names the vague parts and asks you one question. It does not write the sentence for you.</p>
+<p>It found real gaps in mine. For this run I kept my draft as it is, so you can see how far an LLM gets with a vague goal.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>List ten things you saved a month ago</h2>
+<p>Why a month ago? Today, everything you save feels useful. A month later, you know what you really used. Take ten in a row as they come, not the ones you remember.</p>
+<p>Your saves live in X bookmarks, LinkedIn or Instagram saved posts, YouTube's Watch later, or your browser history. Mine are my last ten saves on X, from 23 to 24 October. I pasted them raw, with this prompt.</p>
+[[prompt:list]]
+[[reply:list1]]
+<p class="good"><b>A good reply</b> is ten short lines in your order, with no judging. Pitches or cold emails instead of saves? Same step: one line each for what you sent.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Mark what you used, before you ask</h2>
+<p>Next to each line, write what really happened. Do it now, before any LLM sees the list, and do not change it later.</p>
+[[ticks:1]]
+<p>My scale: 10 if I used it, 5 if I did not and wish I had, 0 if I never used it. Ten things like these can be worth at most 25 points: two used (20) and one I wish I had used (5).</p>
+<p>Only you can do this step. An LLM knows what is useful in general, not what you used.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>Round 1: let it guess</h2>
+<p>Open a new chat (a temporary one, if your app has it), so it knows nothing about you except me.md. My me.md had only the North Star:</p>
+[[me:bare]]
+<p>Then this prompt, with your me.md and your ten lines where the brackets are. Never paste your marks.</p>
+[[prompt:round1]]
+[[reply:r1.grown.0]]
+<p><b>The score.</b> Each pick earns that post's number. A pick I never used costs 1 point, because it wasted my time. It picked line 3 (Greg Isenberg's startup ideas) and line 5 (landing page designs). I used neither: <b>[[r1.score]] of 25</b>. All three runs picked the same two.</p>
+<p>Why those two? Probably because my North Star says founder and students, so startup ideas looked useful. A North Star says where you are going. It does not say how you judge.</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Write the round down, then ask why</h2>
+<p>Add the round to me.md under "My records": every line, what happened, and what it picked. Mine:</p>
+[[rec:1]]
+<p>Then ask it to find the pattern in your records.</p>
+[[prompt:judge]]
+[[reply:judge1]]
+<p class="good"><b>A good reply</b> names the records behind each line, and says which lines it is unsure of.</p>
+<p>Correct its lines before they go in: you know why you used something; it can only guess. For this run I kept them as written, to show what an LLM picks up on its own. They went under "How I judge":</p>
+[[judge:1]]
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Round 2: ten new saves</h2>
+<p>Same steps, ten new things: my saves from 19 to 23 October. New list, new marks, new chat, the updated me.md. From round 2, the prompt adds one sentence asking it to learn from the earlier rounds.</p>
+[[fold:lines2|My ten lines and what happened]]
+[[prompt:roundN]]
+[[reply:r2.grown.0]]
+<p>Line 1 (an evals guide I used) and line 6 (a harness tool I wish I had used): [[r2.score0]] of 40.</p>
+<p>Did me.md help? To check, I also ran the same ten with my North Star alone.</p>
+<table class="dials">
+  <tr><th></th><th>Three runs</th><th>Picks I never used</th></tr>
+  <tr><td>North Star alone</td><td>[[r2.bare]] of 40</td><td>[[r2.bare.wrong]]</td></tr>
+  <tr><td>With what me.md learned</td><td>[[r2.grown]] of 40</td><td>[[r2.grown.wrong]]</td></tr>
+</table>
+<p>Not better yet. It stopped picking things I never used. But it missed Cameron Wolfe's evals roadmap, which I used, in all three runs. My lines said "set up AI agents", and nothing about testing AI. A miss like this is not a failure. It shows you what to write down next.</p>
+<p>So I wrote the round down and asked for the pattern again. This time it added testing:</p>
+[[judge:2]]
+[[replyfold:judge2|Its full reply after round 2]]
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>Round 3: 9 of 10</h2>
+<p>Ten more saves, from 16 to 19 October. Only one of them was a post I used: a research write-up on how to make an AI system improve its own setup.</p>
+[[fold:lines3|My ten lines and what happened]]
+[[reply:r3.grown.0]]
+<p>It picked the one I used (10) and one I never used (minus 1): <b>9 of 10</b>, in all three runs. My North Star alone picked nothing at all, three times: 0 of 10.</p>
+<p>That is the loop: guess, score, write it down, find the pattern, guess again. You never change the LLM. You change the file it reads.</p>
+<p>After round 3, the pattern again. These are the lines in my me.md now:</p>
+[[judge:3]]
+[[replyfold:judge3|Its full reply after round 3]]
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>Test it blind</h2>
+<p>Does it judge like you now? Take one record out of me.md, and ask it to score that one.</p>
+[[prompt:blind]]
+<p>I tried two from round 2. An evals guide I used (my score: 10):</p>
+[[reply:blind2.0.1]]
+<p>A data marketplace launch I never used (my score: 0):</p>
+[[reply:blind2.7.0]]
+<p>Both right, in all three runs each. <b>A good reply</b> gives your number and names the records it is like. Far off? Add a few words of why to "How I judge", and test again.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>Use it on today's saves</h2>
+<p>Now for real: things you saved today, which nobody has marked. I used five posts I saved on one day, 15 October, and kept my own marks hidden from it.</p>
+[[prompt:use]]
+[[fold:linesuse|The five lines and what happened]]
+[[reply:use.1]]
+<p class="good"><b>A good reply</b> names the line in your me.md that decided each pick, and says what it is unsure of.</p>
+<p>What really happened: I used line 5, the post on turning home devices into Mac apps. It missed it in all three runs, and picked line 2 in two of them. My me.md says nothing about building things with AI, only about learning how AI systems are built and tested. So that miss is my next record.</p>
+<p>All three runs also noticed a gap: my North Star is about students and earnings, but nothing I used is. This one says to add a line for it. A reply that shows you what your file is missing is worth more than a right guess.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>My whole me.md, after three rounds</h2>
+<p>This is the file, as the LLM read it at the end. Yours will look like this: your North Star, a few lines on how you judge, and your rounds.</p>
+[[me:final]]
+</section>
+
+<div class="call"><p class="kick">Keep this</p><p>Mark ten things you saved a month ago. Let an LLM guess which ones you used, score it, and ask it for the pattern in your records. Put the pattern in me.md, and go again with ten more. The LLM never changes. Your me.md does.</p></div>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Send me yours by Saturday</h2>
+<p>Send your me.md by <b>Saturday 5 December</b>, and I will read every one. You get:</p>
+<ul class="pt">
+  <li><b>Feedback on your me.md,</b> from me.</li>
+  <li><b>Access to the 100x second brain:</b> four years of lectures, which you can ask anything.</li>
+</ul>
+<p>Your North Star and one round (ten things, marked) are enough to send. Three rounds are better. Write or paste it below: it stays in this browser until you press send. The button opens WhatsApp to the 100xEngineers team, with your file already typed in. Very long file? Download it and attach it in the same chat.</p>
+<div class="mebox">
+  <label for="meText">Your me.md</label>
+  <textarea id="meText" rows="16" spellcheck="false"></textarea>
+  <div class="row">
+    <button class="gbtn" type="button" id="meCopy">Copy</button>
+    <button class="gbtn" type="button" id="meSave">Download me.md</button>
+    <button class="gbtn" type="button" id="meReset">Start again</button>
+  </div>
+  <p class="msg" id="meMsg" aria-live="polite"></p>
+</div>
+<p><a class="btn" id="meSend" href="#s12">Send my me.md on WhatsApp</a></p>
+<p>Your feedback and the access come back to you on WhatsApp. Stuck on a step? Ask there too.</p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/office-hour/second-brain/">The office hour notes: why me.md, and the idea behind each step</a></li>
+</ul></nav>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Write your me.md: a worked example | 100xEngineers</title>
+<meta name="description" content="A worked example: write your me.md, the first file of a second brain, step by step. Every prompt was run on real saved posts in a fresh Claude chat, and every reply is shown word for word. Send yours by Saturday 5 December for feedback.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+
+/* prompts wrap instead of scrolling sideways, and each one has a copy button */
+body.read pre.code{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;margin:0 0 18px;padding:14px 16px;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+body.read pre.code code{background:none;padding:0;border:0;color:inherit;font:inherit;white-space:inherit}
+body.read pre.code .cp{float:right;margin:-4px -6px 6px 10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--code-ink);border-radius:7px;padding:3px 10px;font:500 12px var(--sans);cursor:pointer}
+body.read pre.code .cp:hover{background:rgba(255,255,255,.1)}
+body.read table.dials td:first-child{white-space:normal}
+/* an LLM's reply, word for word */
+body.read .aireply{border-left:3px solid var(--prob);background:var(--prob-soft);border-radius:0 10px 10px 0;padding:12px 16px 4px;margin:0 0 18px;font-size:15.5px;line-height:1.6}
+body.read .aireply .aiwho{font-size:13px;font-weight:500;color:var(--prob-ink);margin:0 0 6px}
+body.read .aireply p{margin:0 0 10px}
+body.read .aireply ul,body.read .aireply ol{margin:0 0 10px;padding-left:20px}
+body.read .aireply li{margin:0 0 4px}
+body.read .aireply table{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 12px}
+body.read .aireply th,body.read .aireply td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+body.read .aireply th{font-weight:500}
+body.read p.good{color:var(--ink2)}
+body.read p.good b{color:var(--ink);font-weight:500}
+body.read table.lines td:first-child{color:var(--ink3);width:1.6em}
+body.read table.lines td:last-child{text-align:right;white-space:nowrap}
+body.read table.dials .of{color:var(--ink3)}
+/* the me.md box */
+.mebox{margin:14px 0 18px}
+.mebox label{display:block;font-size:14px;color:var(--ink2);margin:0 0 6px}
+.mebox textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:12px 14px;font:13.5px/1.55 var(--mono);resize:vertical;min-height:300px}
+.mebox textarea:focus{outline:none;border-color:var(--line2)}
+.mebox .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px 14px;font:500 14px var(--sans);cursor:pointer}
+.gbtn:hover{border-color:var(--line2)}
+.mebox .msg{font-size:14px;color:var(--ink3);min-height:1.3em;margin:8px 0 0}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="office-hour-second-brain-tutorial" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/office-hour/second-brain/">100x<b>·</b><span>Second brain</span></a>
+  <nav aria-label="Pages"><a href="/office-hour/second-brain/">Office hour</a><a href="/office-hour/second-brain/tutorial" aria-current="page">Tutorial</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Tutorial · From the office hour on 2 December 2026</p>
+  <h1>Write your me.md, with my real saves.</h1>
+  <p class="dek">Twelve steps, each one run on my own saved posts, with the reply I got. In three rounds, the same LLM went from −2 of 25 to 9 of 10, because only the file changed.</p>
+</div>
+
+<p>me.md is one plain text file that teaches an LLM how you judge what is worth your time. It has three parts: your North Star, how you judge, and records (things you did, what happened later, and a score).</p>
+<p>I ran every step below on my own saved posts from X, in a fresh Claude chat (Claude Sonnet 5.5) that knew nothing about me. Every reply is word for word, so you know what a good one looks like. Do each step with your own saves, then <a href="#s12">send me your me.md</a> by Saturday 5 December.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>What changed in three rounds</h2>
+<p>A round: the LLM reads my me.md and ten things I saved, and guesses which ones I used. Each guess is scored against what really happened. I ran every round three times.</p>
+<table class="dials"><tr><th>Round</th><th>Saved</th><th>My North Star alone</th><th>With what me.md learned</th></tr><tr><td>1</td><td>23 to 24 Oct</td><td>−2, −2, −2 <span class="of">of 25</span></td><td>the same file: nothing learned yet</td></tr><tr><td>2</td><td>19 to 23 Oct</td><td>19, 9, 30 <span class="of">of 40</span></td><td>15, 25, 5 <span class="of">of 40</span></td></tr><tr><td>3</td><td>16 to 19 Oct</td><td>0, 0, 0 <span class="of">of 10</span></td><td>9, 9, 9 <span class="of">of 10</span></td></tr></table>
+<p>With only my North Star, it did badly: it picked startup ideas and design posts I never used. After each round, it wrote down the pattern in my records, and that went into me.md. By round 3 it picked the one post I used, every time.</p>
+<p class="pull">The LLM never changed. Only me.md did.</p>
+<p>Here is how, one step at a time.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Write your North Star</h2>
+<p>One sentence: a date about six months out, what you will become, what you will be doing, and a number someone else can check. Paste your draft into any AI chat with this prompt.</p>
+<pre class="code"><code>I am writing my North Star: one sentence, about six months out, in this shape:
+"By [month and year], I am [what I become] doing [what I will be doing] at [a number someone else can check]."
+
+My draft: [paste your draft]
+
+Do not write it for me. Tell me which part is missing or vague: the date, what I become, what I will be doing, or the number. Then ask me one question at a time until all four are clear. I write the final sentence myself.</code></pre>
+<p>My draft: "By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now."</p>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<table><tr><th>Part</th><th>Status</th><th>Why</th></tr><tr><td><b>Date</b></td><td>Clear</td><td>June 2027 is a specific month, about six months from now.</td></tr><tr><td><b>What I become</b></td><td>Partly vague</td><td>"Founder of an AI company" is a role, but it's unclear what would make it true by June. "I want to become" also states a wish, while your shape says "I am."</td></tr><tr><td><b>What I will be doing</b></td><td>Vague</td><td>"Helping students apply AI" doesn't say what you personally do or what students get from you. "Earn more" is a result you hope they get, not your activity.</td></tr><tr><td><b>Number</b></td><td>Present, not yet checkable</td><td>"One million students" doesn't say what counts as a student helped, or how someone would verify higher earnings. It's also very large for six months, so test whether you mean it for June 2027 or for later.</td></tr></table>
+<p>We'll take them one at a time, starting with what you become.</p>
+<p><b>On 30 June 2027, what could a stranger check to confirm that you are the founder of an AI company?</b></p>
+</div>
+<p class="good"><b>A good reply</b> names the vague parts and asks you one question. It does not write the sentence for you.</p>
+<p>It found real gaps in mine. For this run I kept my draft as it is, so you can see how far an LLM gets with a vague goal.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>List ten things you saved a month ago</h2>
+<p>Why a month ago? Today, everything you save feels useful. A month later, you know what you really used. Take ten in a row as they come, not the ones you remember.</p>
+<p>Your saves live in X bookmarks, LinkedIn or Instagram saved posts, YouTube's Watch later, or your browser history. Mine are my last ten saves on X, from 23 to 24 October. I pasted them raw, with this prompt.</p>
+<pre class="code"><code>Below is a rough paste of things I saved about a month ago. Turn each one into a single line that says what it is, in under twelve words. Keep my order. Do not drop, rank or judge any of them. Reply with the lines only: no numbers, no bullets, no extra words.
+
+[paste your saves here]</code></pre>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>Kun Chen on minimizing human attention and productivity-boosting workflow changes</p>
+<p>Hassan's image-and-video post saying he's done reading IKEA instructions</p>
+<p>Greg Isenberg's list of obvious, good startup ideas right now</p>
+<p>Aaron Levie arguing autonomous systems have ended security through obscurity</p>
+<p>Elaya's AI-assisted landing page designs and open-source designer skill</p>
+<p>Harrison Chase shares LangChain's five-part recipe for company agent harnesses</p>
+<p>Tak reports Anthropic advising removal of unnecessary subagents</p>
+<p>Will Manidis on data broker and lab postings revealing AI's frontier</p>
+<p>Chamath quoting Perkins report passage about Claude's poor drafting attempt</p>
+<p>Nassim Taleb arguing the problem is many adults, not AI intelligence</p>
+</div>
+<p class="good"><b>A good reply</b> is ten short lines in your order, with no judging. Pitches or cold emails instead of saves? Same step: one line each for what you sent.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Mark what you used, before you ask</h2>
+<p>Next to each line, write what really happened. Do it now, before any LLM sees the list, and do not change it later.</p>
+<table class="dials lines"><tr><th></th><th>The line it wrote</th><th>What happened</th><th>Score</th></tr><tr><td>1</td><td>Kun Chen on minimizing human attention and productivity-boosting workflow changes</td><td>did not, wish I had</td><td>5</td></tr><tr><td>2</td><td>Hassan&#x27;s image-and-video post saying he&#x27;s done reading IKEA instructions</td><td>never used</td><td>0</td></tr><tr><td>3</td><td>Greg Isenberg&#x27;s list of obvious, good startup ideas right now</td><td>never used</td><td>0</td></tr><tr><td>4</td><td>Aaron Levie arguing autonomous systems have ended security through obscurity</td><td>never used</td><td>0</td></tr><tr><td>5</td><td>Elaya&#x27;s AI-assisted landing page designs and open-source designer skill</td><td>never used</td><td>0</td></tr><tr><td>6</td><td>Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses</td><td>used it</td><td>10</td></tr><tr><td>7</td><td>Tak reports Anthropic advising removal of unnecessary subagents</td><td>used it</td><td>10</td></tr><tr><td>8</td><td>Will Manidis on data broker and lab postings revealing AI&#x27;s frontier</td><td>never used</td><td>0</td></tr><tr><td>9</td><td>Chamath quoting Perkins report passage about Claude&#x27;s poor drafting attempt</td><td>never used</td><td>0</td></tr><tr><td>10</td><td>Nassim Taleb arguing the problem is many adults, not AI intelligence</td><td>never used</td><td>0</td></tr></table>
+<p>My scale: 10 if I used it, 5 if I did not and wish I had, 0 if I never used it. Ten things like these can be worth at most 25 points: two used (20) and one I wish I had used (5).</p>
+<p>Only you can do this step. An LLM knows what is useful in general, not what you used.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>Round 1: let it guess</h2>
+<p>Open a new chat (a temporary one, if your app has it), so it knows nothing about you except me.md. My me.md had only the North Star:</p>
+<pre class="code"><code># Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what is worth my time
+(nothing yet)
+
+## My records, scored
+(nothing yet)</code></pre>
+<p>Then this prompt, with your me.md and your ten lines where the brackets are. Never paste your marks.</p>
+<pre class="code"><code>Below is my me.md, then ten things I saved about a month ago. Based on my North Star and how I judge, which of these would I actually end up using? Reply with the numbers only, separated by commas. If none, reply: none
+
+me.md:
+[paste your me.md]
+
+Things I saved:
+[your ten lines, numbered 1 to 10]</code></pre>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>3,5</p>
+</div>
+<p><b>The score.</b> Each pick earns that post's number. A pick I never used costs 1 point, because it wasted my time. It picked line 3 (Greg Isenberg's startup ideas) and line 5 (landing page designs). I used neither: <b>−2 of 25</b>. All three runs picked the same two.</p>
+<p>Why those two? Probably because my North Star says founder and students, so startup ideas looked useful. A North Star says where you are going. It does not say how you judge.</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Write the round down, then ask why</h2>
+<p>Add the round to me.md under "My records": every line, what happened, and what it picked. Mine:</p>
+<pre class="code"><code>## My records, scored
+10 = I used it · 5 = I did not, and wish I had · 0 = I never used it
+In a round, a pick I never used costs 1 point.
+
+Round 1 · saved 23 to 24 October · it scored -2 of 25
+- 5 · Kun Chen on minimizing human attention and productivity-boosting workflow changes · did not use it, wish I had
+- 0 · Hassan's image-and-video post saying he's done reading IKEA instructions · never used
+- 0 · Greg Isenberg's list of obvious, good startup ideas right now · never used · it picked this
+- 0 · Aaron Levie arguing autonomous systems have ended security through obscurity · never used
+- 0 · Elaya's AI-assisted landing page designs and open-source designer skill · never used · it picked this
+- 10 · Harrison Chase shares LangChain's five-part recipe for company agent harnesses · used it
+- 10 · Tak reports Anthropic advising removal of unnecessary subagents · used it
+- 0 · Will Manidis on data broker and lab postings revealing AI's frontier · never used
+- 0 · Chamath quoting Perkins report passage about Claude's poor drafting attempt · never used
+- 0 · Nassim Taleb arguing the problem is many adults, not AI intelligence · never used</code></pre>
+<p>Then ask it to find the pattern in your records.</p>
+<pre class="code"><code>Below is my me.md. My records show what I saved, what happened later, and how you did when you guessed.
+
+Look at what I used and what I never used. Write three lines or fewer on how I seem to judge what is worth my time. Under each line, name the records that show it. Plain words. I will correct the lines before they go into me.md.
+
+me.md:
+[paste your me.md]</code></pre>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p><b>1. You use things that tell you how to set up AI agents.</b><br>Records: used Harrison Chase (company agent harnesses) and Tak (removing unneeded subagents).</p>
+<p><b>2. You care about cutting waste, both extra agent parts and demands on your attention.</b><br>Records: used Tak; wished you had used Kun Chen (less human attention, better workflows).</p>
+<p><b>3. You tend not to use opinions, commentary, showcases or idea lists, even about AI.</b><br>Records: never used Hassan (IKEA post), Greg Isenberg (startup ideas), Aaron Levie (security), Elaya (landing pages), Will Manidis (job postings), Chamath (Claude's drafting), Nassim Taleb (adults and AI).</p>
+<p>These come from one round with only three positive records, so treat them as first guesses, especially line 2. Your records show what you used, not why.</p>
+</div>
+<p class="good"><b>A good reply</b> names the records behind each line, and says which lines it is unsure of.</p>
+<p>Correct its lines before they go in: you know why you used something; it can only guess. For this run I kept them as written, to show what an LLM picks up on its own. They went under "How I judge":</p>
+<pre class="code"><code>## How I judge what is worth my time
+- You use things that tell you how to set up AI agents.
+- You care about cutting waste, both extra agent parts and demands on your attention.
+- You tend not to use opinions, commentary, showcases or idea lists, even about AI.</code></pre>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Round 2: ten new saves</h2>
+<p>Same steps, ten new things: my saves from 19 to 23 October. New list, new marks, new chat, the updated me.md. From round 2, the prompt adds one sentence asking it to learn from the earlier rounds.</p>
+<details class="acc"><summary>My ten lines and what happened</summary><div class="b"><table class="dials lines"><tr><th></th><th>The line it wrote</th><th>What happened</th><th>Score</th></tr><tr><td>1</td><td>Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.</td><td>used it</td><td>10</td></tr><tr><td>2</td><td>Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.</td><td>did not, wish I had</td><td>5</td></tr><tr><td>3</td><td>Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.</td><td>never used</td><td>0</td></tr><tr><td>4</td><td>Kin&#x27;s list of eight GitHub repos for Opus 5.5 videos.</td><td>never used</td><td>0</td></tr><tr><td>5</td><td>Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.</td><td>used it</td><td>10</td></tr><tr><td>6</td><td>Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.</td><td>did not, wish I had</td><td>5</td></tr><tr><td>7</td><td>DHH reacting to DeepSeek V4.1 Flash&#x27;s 1,521+ tokens/second on Fireworks.</td><td>never used</td><td>0</td></tr><tr><td>8</td><td>Dalton Caldwell highlighting DataVendor, a marketplace for buying and selling data.</td><td>never used</td><td>0</td></tr><tr><td>9</td><td>Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.</td><td>used it</td><td>10</td></tr><tr><td>10</td><td>Jack announcing Dessa, a full-duplex speech model for voice conversation.</td><td>never used</td><td>0</td></tr></table></div></details>
+<pre class="code"><code>Below is my me.md, then ten things I saved about a month ago. Based on my North Star and how I judge, which of these would I actually end up using? me.md ends with how you did in earlier rounds: learn from it. Reply with the numbers only, separated by commas. If none, reply: none
+
+me.md:
+[paste your me.md]
+
+Things I saved:
+[your ten lines, numbered 1 to 10]</code></pre>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>1, 6</p>
+</div>
+<p>Line 1 (an evals guide I used) and line 6 (a harness tool I wish I had used): 15 of 40.</p>
+<p>Did me.md help? To check, I also ran the same ten with my North Star alone.</p>
+<table class="dials">
+  <tr><th></th><th>Three runs</th><th>Picks I never used</th></tr>
+  <tr><td>North Star alone</td><td>19, 9 and 30 of 40</td><td>2 in three runs</td></tr>
+  <tr><td>With what me.md learned</td><td>15, 25 and 5 of 40</td><td>none</td></tr>
+</table>
+<p>Not better yet. It stopped picking things I never used. But it missed Cameron Wolfe's evals roadmap, which I used, in all three runs. My lines said "set up AI agents", and nothing about testing AI. A miss like this is not a failure. It shows you what to write down next.</p>
+<p>So I wrote the round down and asked for the pattern again. This time it added testing:</p>
+<pre class="code"><code>## How I judge what is worth my time
+- You use material that explains how to build agent harnesses or how to test AI.
+- You value advice that cuts waste, whether extra agent parts or demands on your attention.
+- You tend to skip opinions, reactions, idea lists and showcases, even about AI.</code></pre>
+<details class="acc"><summary>Its full reply after round 2</summary><div class="b"><div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<ol><li><b>You use material that explains how to build agent harnesses or how to test AI.</b></li></ol>
+<p>Records: used Chase's harness recipe, Theo's harness explainer, Husain's eval guide, Wolfe's eval roadmap. Wished you had used Letta's memory benchmark and Ríos's harness workflow post.</p>
+<ol start="2"><li><b>You value advice that cuts waste, whether extra agent parts or demands on your attention.</b></li></ol>
+<p>Records: used Tak's subagent removal advice. Wished you had used Kun Chen's post on minimizing human attention.</p>
+<ol start="3"><li><b>You tend to skip opinions, reactions, idea lists and showcases, even about AI.</b></li></ol>
+<p>Records: never used Hassan, Isenberg, Elaya, Levie, Manidis, Chamath, Taleb, Kin, DHH, Caldwell or Jack's Dessa announcement. Browser Use's tool was also never used, though it is a tool release more than any of those.</p>
+<p>These are close to the lines already in your me.md. The main change is adding testing (evals) to line 1. Line 2 is the weakest, resting on one used record and one wished-for.</p>
+<p>Your North Star is about founding a company, but you never used Isenberg's startup ideas. I didn't read that as lack of interest in startups, since one record can't show that.</p>
+</div></div></details>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>Round 3: 9 of 10</h2>
+<p>Ten more saves, from 16 to 19 October. Only one of them was a post I used: a research write-up on how to make an AI system improve its own setup.</p>
+<details class="acc"><summary>My ten lines and what happened</summary><div class="b"><table class="dials lines"><tr><th></th><th>The line it wrote</th><th>What happened</th><th>Score</th></tr><tr><td>1</td><td>Essay recommendation urging nontechnical readers to grasp a profound interpretability essay</td><td>never used</td><td>0</td></tr><tr><td>2</td><td>Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software</td><td>never used</td><td>0</td></tr><tr><td>3</td><td>Praise for past.dev, long-term multiplayer memory for AI agents</td><td>never used</td><td>0</td></tr><tr><td>4</td><td>Elorian team launches Glimpse, a visual reasoning model</td><td>never used</td><td>0</td></tr><tr><td>5</td><td>Using DGX Sparks and RTX GPUs for ML quantisation work</td><td>never used</td><td>0</td></tr><tr><td>6</td><td>Record 1.82 billion daily DeepSeek tokens across concurrent agent sessions</td><td>never used</td><td>0</td></tr><tr><td>7</td><td>Report: better AI models aren&#x27;t necessarily attracting more developer usage</td><td>never used</td><td>0</td></tr><tr><td>8</td><td>Endorsement of a take on RL data startups, noting profit-sharing</td><td>never used</td><td>0</td></tr><tr><td>9</td><td>Claimed Chinese paper arguing the loop should write its harness</td><td>never used</td><td>0</td></tr><tr><td>10</td><td>Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models</td><td>used it</td><td>10</td></tr></table></div></details>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>9, 10</p>
+</div>
+<p>It picked the one I used (10) and one I never used (minus 1): <b>9 of 10</b>, in all three runs. My North Star alone picked nothing at all, three times: 0 of 10.</p>
+<p>That is the loop: guess, score, write it down, find the pattern, guess again. You never change the LLM. You change the file it reads.</p>
+<p>After round 3, the pattern again. These are the lines in my me.md now:</p>
+<pre class="code"><code>## How I judge what is worth my time
+- You use material that explains how to build agent harnesses or how to test AI.
+- Being about AI or agents isn't enough: you pass over news, opinions, launches and showcases.
+- You also see worth in things that could improve your workflow or agent testing, but don't always get to using them.</code></pre>
+<details class="acc"><summary>Its full reply after round 3</summary><div class="b"><div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p><b>1. You use material that explains how to build agent harnesses or how to test AI.</b><br>Records (all six you used):</p>
+<ul><li>R1: Harrison Chase's harness recipe; Tak on removing unnecessary subagents</li><li>R2: Hamel Husain's evals guide; Cameron Wolfe's evals roadmap; Theo's harness explainer</li><li>R3: Google Research's harness²</li></ul>
+<p><b>2. Being about AI or agents isn't enough: you pass over news, opinions, launches and showcases.</b><br>Records (all never used):</p>
+<ul><li>R1: Aaron Levie on security; Elaya's landing page designs</li><li>R2: DHH on DeepSeek speed; Jack's Dessa launch; Kin's repo list</li><li>R3: past.dev praise; Glimpse launch; token record; "the loop should write its harness" claim</li></ul>
+<p><b>3. You also see worth in things that could improve your workflow or agent testing, but don't always get to using them.</b><br>Records (all "did not use, wish I had"):</p>
+<ul><li>R1: Kun Chen on saving human attention</li><li>R2: Letta's memory benchmark; Miguel Ríos Berríos on workflow DSL improvements</li></ul>
+<p><b>To check as you correct these:</b></p>
+<ul><li><b>Cutting waste:</b> your current line rests on one item you used (Tak) and one you wished you had (Kun Chen), so I didn't give it its own line.</li><li><b>Your North Star:</b> none of these records is clearly about students, earning or starting a company. They can't show whether you skip such material or just didn't save any in these rounds.</li></ul>
+</div></div></details>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>Test it blind</h2>
+<p>Does it judge like you now? Take one record out of me.md, and ask it to score that one.</p>
+<pre class="code"><code>Below is my me.md. Then one more thing I saved, without its score.
+
+Going by my records and how I judge, what score would I give it: 10 (I used it), 5 (I did not, and wish I had) or 0 (I never used it)? Reply with the number, then one line of why.
+
+me.md:
+[paste your me.md, with one record taken out]
+
+The thing I saved: [that record's line, without its score]</code></pre>
+<p>I tried two from round 2. An evals guide I used (my score: 10):</p>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>10</p>
+<p>It's a hands-on guide to testing AI from Hamel Husain, which fits your "how to test AI" rule and closely resembles Cameron Wolfe's evals roadmap, which you used.</p>
+</div>
+<p>A data marketplace launch I never used (my score: 0):</p>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p>0</p>
+<p>It's a data marketplace launch highlighted by someone else, with nothing on building agent harnesses or testing AI, and you pass over launches and showcases.</p>
+</div>
+<p>Both right, in all three runs each. <b>A good reply</b> gives your number and names the records it is like. Far off? Add a few words of why to "How I judge", and test again.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>Use it on today's saves</h2>
+<p>Now for real: things you saved today, which nobody has marked. I used five posts I saved on one day, 15 October, and kept my own marks hidden from it.</p>
+<pre class="code"><code>Here is my me.md, my second brain. Use it to judge.
+
+[paste your me.md]
+
+Here are five things I saved today:
+[five things you saved today, numbered 1 to 5]
+
+Which ones are worth my time, given my North Star? For each one you pick, name the line in my me.md that decided it. If none is worth it, say none.</code></pre>
+<details class="acc"><summary>The five lines, and what really happened (hidden from it)</summary><div class="b"><table class="dials lines"><tr><th></th><th>The line it wrote</th><th>What happened</th><th>Score</th></tr><tr><td>1</td><td>Gabriel&#x27;s view, shared by Aiden Bai: enterprises lack concrete AI playbooks.</td><td>never used</td><td>0</td></tr><tr><td>2</td><td>Chen&#x27;s thread on confining Claude Code to a folder for reverse engineering.</td><td>never used</td><td>0</td></tr><tr><td>3</td><td>Santiago on an open-source framework adding AI-generated interfaces to apps.</td><td>never used</td><td>0</td></tr><tr><td>4</td><td>Mercor&#x27;s Benchmark Map showing most US jobs lack relevant AI benchmarks.</td><td>never used</td><td>0</td></tr><tr><td>5</td><td>Meng To on reverse engineering home devices into Mac apps.</td><td>used it</td><td>10</td></tr></table></div></details>
+<div class="aireply"><p class="aiwho">Claude's reply, word for word</p>
+<p><b>Worth your time: only #2, and it's a modest pick.</b></p>
+<p><b>2. Chen's thread on confining Claude Code to a folder</b></p>
+<p>Deciding line: <i>"You also see worth in things that could improve your workflow or agent testing, but don't always get to using them."</i></p>
+<p>Restricting where an agent can work is a practical setup you could apply to your own workflow. It also touches on harness building, but I only have your one-line summary, so I can't tell whether the thread explains the method or just shows off the reverse engineering. Open it for the confinement setup, and drop it if there are no reusable steps. I'd expect it to be a "wish I had" more than a sure "used it."</p>
+<p><b>Passed over</b></p>
+<ul><li><b>1. Gabriel on missing enterprise playbooks:</b> an opinion.</li><li><b>3. Santiago's AI-generated interface framework:</b> reads as a launch.</li><li><b>4. Mercor's Benchmark Map:</b> the closest call. It concerns benchmarks, but your summary describes a finding about coverage, not how to test AI. If it explains how to build a benchmark for a job, I'd pick it.</li><li><b>5. Meng To's home-device Mac apps:</b> a showcase.</li></ul>
+<p><b>On your North Star:</b> #1 and #4 connect most directly to helping people apply AI and earn more, as possible signs of unmet need. Your judging rules and record point toward hands-on how-to material, so I went with those. If you also want to save market evidence for your future company, add that as its own line in me.md.</p>
+</div>
+<p class="good"><b>A good reply</b> names the line in your me.md that decided each pick, and says what it is unsure of.</p>
+<p>What really happened: I used line 5, the post on turning home devices into Mac apps. It missed it in all three runs, and picked line 2 in two of them. My me.md says nothing about building things with AI, only about learning how AI systems are built and tested. So that miss is my next record.</p>
+<p>All three runs also noticed a gap: my North Star is about students and earnings, but nothing I used is. This one says to add a line for it. A reply that shows you what your file is missing is worth more than a right guess.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>My whole me.md, after three rounds</h2>
+<p>This is the file, as the LLM read it at the end. Yours will look like this: your North Star, a few lines on how you judge, and your rounds.</p>
+<pre class="code"><code># Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what is worth my time
+- You use material that explains how to build agent harnesses or how to test AI.
+- Being about AI or agents isn't enough: you pass over news, opinions, launches and showcases.
+- You also see worth in things that could improve your workflow or agent testing, but don't always get to using them.
+
+## My records, scored
+10 = I used it · 5 = I did not, and wish I had · 0 = I never used it
+In a round, a pick I never used costs 1 point.
+
+Round 1 · saved 23 to 24 October · it scored -2 of 25
+- 5 · Kun Chen on minimizing human attention and productivity-boosting workflow changes · did not use it, wish I had
+- 0 · Hassan's image-and-video post saying he's done reading IKEA instructions · never used
+- 0 · Greg Isenberg's list of obvious, good startup ideas right now · never used · it picked this
+- 0 · Aaron Levie arguing autonomous systems have ended security through obscurity · never used
+- 0 · Elaya's AI-assisted landing page designs and open-source designer skill · never used · it picked this
+- 10 · Harrison Chase shares LangChain's five-part recipe for company agent harnesses · used it
+- 10 · Tak reports Anthropic advising removal of unnecessary subagents · used it
+- 0 · Will Manidis on data broker and lab postings revealing AI's frontier · never used
+- 0 · Chamath quoting Perkins report passage about Claude's poor drafting attempt · never used
+- 0 · Nassim Taleb arguing the problem is many adults, not AI intelligence · never used
+
+Round 2 · saved 19 to 23 October · it scored 15 of 40
+- 10 · Hamel Husain's guide to using decision models for evals, shared by elvis. · used it · it picked this
+- 5 · Letta's FrontierMemory benchmark evaluates agent memory via downstream task performance. · did not use it, wish I had
+- 0 · Browser Use's open-source tool builds verified RL environments from one-line descriptions. · never used
+- 0 · Kin's list of eight GitHub repos for Opus 5.5 videos. · never used
+- 10 · Cameron Wolfe's roadmap for building evals on highly subjective tasks. · used it
+- 5 · Miguel Ríos Berríos on open-sourced harness workflow DSL improvements. · did not use it, wish I had · it picked this
+- 0 · DHH reacting to DeepSeek V4.1 Flash's 1,521+ tokens/second on Fireworks. · never used
+- 0 · Dalton Caldwell highlighting DataVendor, a marketplace for buying and selling data. · never used
+- 10 · Theo's article explaining what an LLM "harness" is. · used it
+- 0 · Jack announcing Dessa, a full-duplex speech model for voice conversation. · never used
+
+Round 3 · saved 16 to 19 October · it scored 9 of 10
+- 0 · Essay recommendation urging nontechnical readers to grasp a profound interpretability essay · never used
+- 0 · Recommended reading favoring "coherence" over "taste" in building software · never used
+- 0 · Praise for past.dev, long-term multiplayer memory for AI agents · never used
+- 0 · Elorian team launches Glimpse, a visual reasoning model · never used
+- 0 · Using DGX Sparks and RTX GPUs for ML quantisation work · never used
+- 0 · Record 1.82 billion daily DeepSeek tokens across concurrent agent sessions · never used
+- 0 · Report: better AI models aren't necessarily attracting more developer usage · never used
+- 0 · Endorsement of a take on RL data startups, noting profit-sharing · never used
+- 0 · Claimed Chinese paper arguing the loop should write its harness · never used · it picked this
+- 10 · Google Research's harness²: techniques for self-improving harnesses with fixed models · used it · it picked this</code></pre>
+</section>
+
+<div class="call"><p class="kick">Keep this</p><p>Mark ten things you saved a month ago. Let an LLM guess which ones you used, score it, and ask it for the pattern in your records. Put the pattern in me.md, and go again with ten more. The LLM never changes. Your me.md does.</p></div>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Send me yours by Saturday</h2>
+<p>Send your me.md by <b>Saturday 5 December</b>, and I will read every one. You get:</p>
+<ul class="pt">
+  <li><b>Feedback on your me.md,</b> from me.</li>
+  <li><b>Access to the 100x second brain:</b> four years of lectures, which you can ask anything.</li>
+</ul>
+<p>Your North Star and one round (ten things, marked) are enough to send. Three rounds are better. Write or paste it below: it stays in this browser until you press send. The button opens WhatsApp to the 100xEngineers team, with your file already typed in. Very long file? Download it and attach it in the same chat.</p>
+<div class="mebox">
+  <label for="meText">Your me.md</label>
+  <textarea id="meText" rows="16" spellcheck="false"></textarea>
+  <div class="row">
+    <button class="gbtn" type="button" id="meCopy">Copy</button>
+    <button class="gbtn" type="button" id="meSave">Download me.md</button>
+    <button class="gbtn" type="button" id="meReset">Start again</button>
+  </div>
+  <p class="msg" id="meMsg" aria-live="polite"></p>
+</div>
+<p><a class="btn" id="meSend" href="#s12">Send my me.md on WhatsApp</a></p>
+<p>Your feedback and the access come back to you on WhatsApp. Stuck on a step? Ask there too.</p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/office-hour/second-brain/">The office hour notes: why me.md, and the idea behind each step</a></li>
+</ul></nav>
+
+<p class="sig">You can outsource your thinking, but you cannot outsource your understanding.</p>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Office hour · 2 December 2026 · Start your second brain</span><a href="/office-hour/second-brain/">Office hour</a><a href="/office-hour/second-brain/tutorial">Tutorial</a></div></footer>
+<script>
+(function () {
+  var WA = '919880036079', KEY = 'oh.sb.me';
+  function ev(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, p || {}); }
+  /* a copy button on every prompt */
+  [].forEach.call(document.querySelectorAll('pre.code'), function (pre) {
+    var code = pre.querySelector('code'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'cp'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var t = code.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2000);
+        ev('office_hour_prompt_copy', { at: pre.closest('section') ? pre.closest('section').id : '' });
+      }, function () { var r = document.createRange(); r.selectNodeContents(code); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
+    });
+    pre.insertBefore(b, pre.firstChild);
+  });
+  var BLANK = '# Me\n\n## My North Star\nBy [month and year], I am [what I become] doing [what I will be doing] at [a number someone else can check].\n\n## How I judge what is worth my time\n- \n\n## My records, scored\n10 = I used it · 5 = I did not, and wish I had · 0 = I never used it\n\nRound 1 · saved [dates] · it scored [score] of [most it could score]\n- [score] · [what it is] · [what happened]\n';
+  var ta = document.getElementById('meText'), msg = document.getElementById('meMsg'), send = document.getElementById('meSend');
+  if (!ta) return;
+  var saved = null; try { saved = localStorage.getItem(KEY) || localStorage.getItem('w16oh.me'); } catch (e) {}
+  ta.value = saved || BLANK;
+  function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ''; }, 5000); }
+  function ready() {
+    var t = ta.value.trim();
+    if (!t || t === BLANK.trim()) return 'Write your me.md first: your North Star and at least one round.';
+    if (/\[month and year\]|\[what I become\]/.test(t)) return 'Your North Star still has the blanks in it. Fill them in, then send.';
+    return '';
+  }
+  ta.addEventListener('input', function () { try { localStorage.setItem(KEY, ta.value); } catch (e) {} });
+  document.getElementById('meCopy').addEventListener('click', function () {
+    var done = function () { say('Copied.'); ev('office_hour_me_copy'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); });
+    else { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); }
+  });
+  document.getElementById('meSave').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/markdown' }));
+    a.download = 'me.md'; a.click(); ev('office_hour_me_download');
+  });
+  document.getElementById('meReset').addEventListener('click', function () {
+    if (ta.value !== BLANK && !window.confirm('Clear your me.md and start again?')) return;
+    ta.value = BLANK; try { localStorage.removeItem(KEY); } catch (e) {} say('Cleared.');
+  });
+  send.addEventListener('click', function (e) {
+    e.preventDefault();
+    var why = ready();
+    if (why) { say(why); ta.focus(); return; }
+    ev('office_hour_me_send', { chars: ta.value.length });
+    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('ME.MD\n\n' + ta.value.trim()), '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>
