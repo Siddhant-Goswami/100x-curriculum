@@ -1,5 +1,5 @@
 /* Second brain pages: shared behaviour. Reveal on scroll, counters, chats that type, prompts with copy,
-   flip cards, quizzes, drag-to-sort, confetti, scroll progress, and the small 100x brain behind the hero. */
+   flip cards, quizzes, drag-to-sort, confetti and scroll progress. The look is sb.css. */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -33,7 +33,7 @@
     var d = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * d; c.height = innerHeight * d;
     var g = c.getContext('2d'); g.scale(d, d);
     x = x == null ? innerWidth / 2 : x; y = y == null ? innerHeight / 2 : y;
-    var cols = ['#4FD8FF', '#A98BFF', '#FF5CA8', '#FFBE3D', '#4BE08C', '#FF7A52'], P = [];
+    var cols = ['#F2603C', '#D98E00', '#6E4BE8', '#1E9B57', '#2F7BD9', '#1B1B1B'], P = [];
     for (var i = 0; i < (n || 90); i++) {
       var a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9;
       P.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, r: 3 + Math.random() * 4, c: cols[i % cols.length], rot: Math.random() * 6, vr: Math.random() * .3 - .15, life: 0 });
@@ -177,59 +177,6 @@
       bin.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && picked) { e.preventDefault(); place(picked, bin); } });
     });
   });
-
-  /* the small 100x brain behind the hero: the real brain's 275 pages, turning, with signals along its links */
-  function brain(canvas) {
-    var g = canvas.getContext('2d'), d = Math.min(2, devicePixelRatio || 1), W, H, nodes = [], links = [], pulses = [], ang = 0, running = true;
-    var COL = { core: '#FFF3DC', lecture: '#FF7A52', idea: '#4FD8FF', howto: '#4BE08C', thread: '#A98BFF', chapter: '#FFBE3D', source: '#7F9DBD' };
-    function size() { var r = canvas.getBoundingClientRect(); W = r.width; H = r.height; canvas.width = W * d; canvas.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
-    size(); addEventListener('resize', size);
-    function fallback() { for (var i = 0; i < 220; i++) { var v = [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1], m = Math.hypot(v[0], v[1], v[2]) || 1, k = Math.cbrt(Math.random()); nodes.push({ p: [v[0] / m * k, v[1] / m * k * .8, v[2] / m * k], c: Object.values(COL)[i % 7], s: 1 + Math.random() * 1.6 }); } for (var j = 0; j < 400; j++) links.push([j % 220, (j * 7 + 13) % 220]); }
-    fetch('/c8/100x-brain/graph.json').then(function (r) { return r.json(); }).then(function (G) {
-      G.nodes.forEach(function (n) { nodes.push({ p: [n.p[0] * 0.84, (n.p[1] < 0 ? n.p[1] * .8 : n.p[1]) * 0.68, n.p[2] * 1.06], c: COL[n.t] || '#7F9DBD', s: n.t === 'core' ? 3 : n.t === 'lecture' ? 2.2 : n.t === 'source' ? 1.1 : 1.6 }); });
-      G.links.forEach(function (l) { links.push([l[0], l[1]]); });
-    }).catch(fallback);
-    var P = [];
-    function frame() {
-      if (!running) return;
-      g.clearRect(0, 0, W, H);
-      if (nodes.length) {
-        ang += RM ? 0 : 0.0022;
-        var ca = Math.cos(ang), sa = Math.sin(ang), R = Math.min(W, H) * (W < 600 ? .62 : .42), cx = W / 2, cy = H * .5, tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
-        for (var i = 0; i < nodes.length; i++) {
-          var p = nodes[i].p, x = p[0] * ca + p[2] * sa, z = -p[0] * sa + p[2] * ca, y = p[1] * ct - z * st; z = p[1] * st + z * ct;
-          var k = 1.9 / (2.6 - z); P[i] = [cx + x * R * k, cy - y * R * k, z, k];
-        }
-        g.lineWidth = 0.6;
-        for (var j = 0; j < links.length; j += 1) {
-          var a = P[links[j][0]], b = P[links[j][1]]; if (!a || !b) continue;
-          g.strokeStyle = 'rgba(110,160,220,' + (0.05 + 0.06 * ((a[2] + b[2]) / 2 + 1) / 2) + ')';
-          g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-        }
-        if (!RM && Math.random() < 0.35 && links.length) pulses.push({ l: links[(Math.random() * links.length) | 0], t: 0, c: nodes[(Math.random() * nodes.length) | 0].c });
-        g.globalCompositeOperation = 'lighter';
-        pulses = pulses.filter(function (q) {
-          q.t += 0.025; var a = P[q.l[0]], b = P[q.l[1]]; if (!a || !b || q.t > 1) return false;
-          var x = a[0] + (b[0] - a[0]) * q.t, y = a[1] + (b[1] - a[1]) * q.t;
-          g.fillStyle = q.c; g.globalAlpha = Math.sin(q.t * Math.PI); g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); return true;
-        });
-        var tm = performance.now() / 1000;
-        for (var n = 0; n < nodes.length; n++) {
-          var q = P[n], s = nodes[n].s * q[3] * 1.5, al = 0.35 + 0.45 * (q[2] + 1) / 2;
-          al *= 0.75 + 0.25 * Math.sin(tm * 2 + n);
-          g.globalAlpha = al * 0.25; g.fillStyle = nodes[n].c; g.beginPath(); g.arc(q[0], q[1], s * 3.2, 0, 7); g.fill();
-          g.globalAlpha = al; g.beginPath(); g.arc(q[0], q[1], s, 0, 7); g.fill();
-        }
-        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      }
-      requestAnimationFrame(frame);
-    }
-    document.addEventListener('visibilitychange', function () { var was = running; running = !document.hidden; if (running && !was) requestAnimationFrame(frame); });
-    var hero = canvas.closest('.hero');
-    if ('IntersectionObserver' in window && hero) new IntersectionObserver(function (es) { var was = running; running = es[0].isIntersecting && !document.hidden; if (running && !was) requestAnimationFrame(frame); }).observe(hero);
-    requestAnimationFrame(frame);
-  }
-  $$('canvas[data-brain]').forEach(brain);
 
   /* analytics: which beat people reach */
   $$('section.beat[id]').forEach(function (s) { onView(s, function () { ev('sb_beat_view', { beat: s.id }); }, 0.25); });

@@ -1,63 +1,63 @@
 <style>
 .lockbar{position:sticky;bottom:14px;z-index:20;display:flex;justify-content:center;margin-top:14px}
-.lockbar .btn{box-shadow:0 14px 40px -8px rgba(0,0,0,.9),0 12px 40px -12px rgba(79,216,255,.7)}
+.lockbar .btn{box-shadow:0 14px 30px -10px rgba(27,27,27,.55)}
 .rule{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.parts{font:600 clamp(21px,4.4vw,30px)/1.5 var(--disp);letter-spacing:-.01em}
-.part{cursor:pointer;border-radius:10px;padding:1px 4px;border-bottom:2px dashed var(--line2);transition:all .25s var(--ease)}
-.part:hover{border-bottom-color:var(--ink3)}
-.part.on{background:rgba(255,190,61,.16);border-bottom-color:var(--am);color:#FFE3A6}
-.part.v-clear{background:rgba(75,224,140,.16);border-bottom:2px solid var(--gr);color:#C9F7DC}
-.part.v-vague{background:rgba(255,92,108,.15);border-bottom:2px solid var(--rd);color:#FFC9CF}
-.part.v-half{background:rgba(255,190,61,.15);border-bottom:2px solid var(--am);color:#FFE3A6}
-.verdicts{display:grid;gap:8px;margin:16px 0 0}
-.verdict{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);animation:pop .45s var(--ease) both}
-.verdict b{font:700 15px var(--disp)}.verdict .st{justify-self:start}.verdict p{grid-column:1/-1;margin:0;color:var(--ink2);font-size:15px}
-.st{font:600 11.5px var(--mono);padding:3px 8px;border-radius:999px}
-.st.clear{background:rgba(75,224,140,.18);color:var(--gr)}.st.vague{background:rgba(255,92,108,.18);color:var(--rd)}.st.half{background:rgba(255,190,61,.18);color:var(--am)}
-.split{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+/* step 1: the North Star, part by part */
+.parts{font:500 clamp(20px,3.8vw,27px)/1.6 var(--sans);letter-spacing:-.02em;margin:0 0 18px!important}
+.part{cursor:pointer;border-radius:8px;padding:1px 4px;border-bottom:2px dashed var(--line2);transition:background .2s,border-color .2s,color .2s}
+.part:hover{border-bottom-color:var(--ink)}
+.part.on{background:var(--bg2);border-bottom:2px solid var(--ink)}
+.part.v-clear{background:var(--hum-soft);border-bottom:2px solid var(--hum);color:var(--hum-ink)}
+.part.v-vague{background:var(--coral-soft);border-bottom:2px solid var(--coral);color:var(--coral-ink)}
+.part.v-half{background:var(--det-soft);border-bottom:2px solid var(--det);color:var(--det-ink)}
+.verdicts{display:grid;margin:18px 0 0}
+.verdicts:not(:empty){border-top:1px solid var(--line)}
+.verdict{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);animation:rise .4s var(--e-out) both}
+.verdict b{font:500 16px var(--sans)}.verdict .st{justify-self:start}.verdict p{grid-column:1/-1;margin:0;color:var(--ink2);font-size:15px}
+.st{font:500 12px var(--mono);padding:3px 9px;border-radius:999px}
+.st.clear{background:var(--hum-soft);color:var(--hum-ink)}.st.vague{background:var(--coral-soft);color:var(--coral-ink)}.st.half{background:var(--det-soft);color:var(--det-ink)}
+/* rounds: how I judge (violet, written by the AI), and the runs as bars */
+.split{display:grid;gap:22px;grid-template-columns:1fr 1fr;align-items:start}
 @media (max-width:820px){.split{grid-template-columns:1fr}}
 .judge{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.judge li{padding:11px 13px;border-radius:13px;background:rgba(169,139,255,.08);border:1px solid rgba(169,139,255,.25);font-size:15px;line-height:1.45}
-.judge li.empty{background:var(--glass);border-style:dashed;border-color:var(--line2);color:var(--ink3)}
-.judge mark{background:rgba(75,224,140,.22);color:#C9F7DC;border-radius:4px;padding:0 2px}
-.runs{display:grid;gap:12px}
-.arm .k{display:flex;justify-content:space-between;font:500 13px var(--mono);color:var(--ink2);margin-bottom:6px}
-.arm .k b{font:700 15px var(--disp);color:var(--ink)}
+.judge li{padding:11px 14px;border-radius:12px;background:var(--prob-soft);font-size:15px;line-height:1.45}
+.judge li.empty{background:none;border:1.5px dashed var(--line2);color:var(--ink3)}
+.judge mark{background:var(--hum-soft);color:var(--hum-ink);border-radius:4px;padding:0 3px;box-shadow:inset 0 -2px 0 var(--hum)}
+.runs{display:grid;gap:14px}
+.arm .k{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+.arm .k b{font:500 13.5px var(--sans);letter-spacing:0;text-transform:none;color:var(--ink2)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.run{height:34px;border-radius:10px;background:rgba(255,255,255,.05);position:relative;overflow:hidden}
+.run{height:34px;border-radius:10px;background:var(--bg2);position:relative;overflow:hidden}
 .run i{position:absolute;inset:0 auto 0 0;width:0;border-radius:10px;transition:width 1s var(--ease)}
-.run span{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--disp)}
-.arm.bare .run i{background:linear-gradient(90deg,rgba(127,157,189,.5),rgba(127,157,189,.85))}
-.arm.grown .run i{background:linear-gradient(90deg,rgba(79,216,255,.55),var(--gr))}
-.run.neg i{background:rgba(255,92,108,.45)!important;width:12%!important}
-.cap{font:600 clamp(19px,3.4vw,24px)/1.35 var(--disp);margin:16px 0 0;min-height:3em}
+.run span{position:absolute;inset:0;display:grid;place-items:center;font:500 15px var(--sans);font-variant-numeric:tabular-nums}
+.arm.bare .run i{background:var(--line2)}
+.arm.grown .run i{background:#7FCB9E}
+.run.neg i{background:var(--coral-soft)!important;width:12%!important}
+.run.neg span{color:var(--coral-ink)}
+.cap{font:500 clamp(18px,3vw,22px)/1.4 var(--sans);letter-spacing:-.015em;margin:18px 0 0;min-height:3em}
 .mini .save{padding:9px 11px;font-size:14px}
 .mini .save .n{width:22px;height:22px}
+/* blind test */
 .mys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:560px){.mys{grid-template-columns:1fr}}
-.myst{border-radius:20px;padding:16px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(169,139,255,.16),rgba(79,216,255,.05))}
-.myst .line{font:600 17px/1.35 var(--disp);min-height:2.7em}
+.myst{border-radius:18px;padding:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--float)}
+.myst .hint{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ci)}
+.myst .line{font:500 17px/1.4 var(--sans);letter-spacing:-.01em;min-height:2.8em;margin:8px 0 12px!important}
 .myst .line.blur{filter:blur(6px);user-select:none}
-.myst .out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.myst .out div{border-radius:12px;padding:8px 10px;background:rgba(5,7,12,.5);text-align:center}
-.myst .out small{display:block;font:500 11.5px var(--mono);color:var(--ink3)}
-.myst .out b{font:700 26px var(--disp)}
+.myst .row .muted{font-size:14px;color:var(--ink2)}
+.myst .out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.myst .out div{border-radius:12px;padding:10px;background:var(--bg);text-align:center}
+.myst .out div+div{background:var(--hum-soft)}
+.myst .out small{display:block;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.myst .out div+div small{color:var(--hum-ink)}
+.myst .out b{font:500 28px var(--sans);letter-spacing:-.02em}
 .why{margin:10px 0 0;color:var(--ink2);font-size:15px}
 </style>
 
-<section class="hero">
-  <canvas data-brain aria-hidden="true"></canvas><div class="fade"></div>
-  <div>
-    <span class="kick"><i></i>Tutorial · real saves, real AI replies</span>
-    <h1>Teach an AI your judgment in <span class="grad">three rounds.</span></h1>
-    <p class="dek">Same AI. One file. It went from <b>−2 of 25</b> to <b>9 of 10</b>, because only the file changed.</p>
-    <div class="row" style="justify-content:center"><a class="btn" href="#t1">Play round 1</a><a class="ghost" href="/me-md" data-ev="tut-hero">Skip to your task</a></div>
-    <a class="down" href="#t1">7 steps, about 5 minutes</a>
-  </div>
-</section>
+{{hero}}
 
-<section class="beat" id="t1">
-  <span class="tag">Round 1 · Your turn to guess</span>
+<section class="beat c-onb" id="t1">
+  <p class="kick"><i></i>Round 1 · Your turn to guess</p>
   <h2 class="rv">Which of these did I actually use?</h2>
   <p class="lede rv">Ten things I saved on X, 23 to 24 October. <b>Tap the ones you think I used</b>, then lock in.</p>
   <div class="saves" id="r1list"></div>
@@ -77,8 +77,8 @@
   </div>
 </section>
 
-<section class="beat" id="t2">
-  <span class="tag a">Step 1 · North Star</span>
+<section class="beat c-diff" id="t2">
+  <p class="kick"><i></i>Step 1 · North Star</p>
   <h2 class="rv">Which parts of my North Star are vague?</h2>
   <p class="lede rv">Your goal for six months out, in one sentence. Here's my draft. <b>Tap the parts you think are vague.</b></p>
   <div class="card rv">
@@ -93,8 +93,8 @@
   <details class="prompt"><summary>The prompt</summary><pre>{{p_north}}</pre></details>
 </section>
 
-<section class="beat wide" id="t3">
-  <span class="tag v">Step 2 · Ask why</span>
+<section class="beat wide c-coral" id="t3">
+  <p class="kick"><i></i>Step 2 · Ask why</p>
   <h2 class="rv">Write the round down. Then ask: why?</h2>
   <p class="lede rv">Round 1 goes into me.md as records: each save, my score, and what the AI picked. Then one question.</p>
   <div class="split">
@@ -111,8 +111,8 @@
   <details class="prompt"><summary>The prompt, word for word</summary><pre>{{p_judge}}</pre></details>
 </section>
 
-<section class="beat wide" id="t4">
-  <span class="tag g">Rounds 2 and 3</span>
+<section class="beat wide c-det" id="t4">
+  <p class="kick"><i></i>Rounds 2 and 3</p>
   <h2 class="rv">Go again. Watch the file learn.</h2>
   <p class="lede rv">Ten new saves each round, a new chat, the updated me.md. Same AI. I ran each round three times, and once more with my North Star alone.</p>
   <div class="row rv"><div class="seg" role="group" aria-label="Round" id="seg"><button type="button" data-n="1">Round 1</button><button type="button" data-n="2">Round 2</button><button type="button" data-n="3">Round 3</button></div></div>
@@ -136,8 +136,8 @@
   <p class="say rv">That's the loop: guess, score, write it down, ask why, guess again.</p>
 </section>
 
-<section class="beat" id="t5">
-  <span class="tag p">Step 3 · Blind test</span>
+<section class="beat c-prob" id="t5">
+  <p class="kick"><i></i>Step 3 · Blind test</p>
   <h2 class="rv">Hide one record. Can it score it?</h2>
   <p class="lede rv">Take one record out of me.md and ask the AI to score it. <b>Guess my score first</b>, then reveal.</p>
   <div class="mys rv" id="mys"></div>
@@ -145,8 +145,8 @@
   <details class="prompt"><summary>The prompt</summary><pre>{{p_blind}}</pre></details>
 </section>
 
-<section class="beat" id="t6">
-  <span class="tag o">Step 4 · Use it</span>
+<section class="beat c-hum" id="t6">
+  <p class="kick"><i></i>Step 4 · Use it</p>
   <h2 class="rv">Five saves from one day. Which one did I use?</h2>
   <p class="lede rv">Saved on 15 October, marks hidden from the AI. <b>Tap your pick.</b></p>
   <div class="saves" id="ulist"></div>
@@ -162,21 +162,15 @@
   </div>
 </section>
 
-<section class="beat" id="t7">
-  <span class="tag v">The result</span>
+<section class="beat c-onb" id="t7">
+  <p class="kick"><i></i>The result</p>
   <h2 class="rv">My me.md, after three rounds.</h2>
   <p class="lede rv">North Star on top, a few lines on how I judge, then every round. Yours will look like this.</p>
   <div class="file rv"><div class="bar"><i></i><i></i><i></i><span>me.md</span></div><pre class="copyable" id="fileFinal" data-copy="{{final_attr}}"></pre></div>
   <p class="say rv">The AI never changed. <span class="grad">Only this file did.</span></p>
 </section>
 
-<section class="beat center" id="t8">
-  <span class="tag o">Your turn</span>
-  <h2 class="rv">The 100x brain has a task for you.</h2>
-  <p class="lede rv">Write your me.md and send it by Saturday 5 December. You get my feedback, and access to the 100x second brain.</p>
-  <a class="teaser rv" href="/me-md" data-ev="tut-end"><span class="k">Task from the 100x brain</span><b>Write your me.md</b><span class="sub">North Star, ten saves marked, one round.</span><span class="go btn hot">Reveal the task</span></a>
-  <p class="mt rv"><a class="ghost" href="/office-hour/second-brain/" data-ev="tut-end-notes">Read the office hour notes →</a></p>
-</section>
+{{closer}}
 
 <script type="application/json" id="tdata">{{data}}</script>
 <script>
@@ -286,13 +280,13 @@ document.addEventListener('DOMContentLoaded', function () {
   var mys = $('#mys');
   T.blind.forEach(function (b, k) {
     var el = document.createElement('div'); el.className = 'myst';
-    el.innerHTML = '<span class="hint muted" style="font:500 12.5px var(--mono)">Hidden record ' + 'AB'[k] + '</span><p class="line blur">' + esc(b.line) + '</p><div class="row"><span class="muted" style="font-size:14px">Your guess:</span><button class="chip" type="button" data-g="0">0</button><button class="chip" type="button" data-g="5">5</button><button class="chip" type="button" data-g="10">10</button></div>';
+    el.innerHTML = '<span class="hint">Hidden record ' + 'AB'[k] + '</span><p class="line blur">' + esc(b.line) + '</p><div class="row"><span class="muted">Your guess:</span><button class="chip" type="button" data-g="0">0</button><button class="chip" type="button" data-g="5">5</button><button class="chip" type="button" data-g="10">10</button></div>';
     mys.appendChild(el);
     $$('[data-g]', el).forEach(function (c) {
       c.addEventListener('click', function () {
         var g = +c.dataset.g; $$('[data-g]', el).forEach(function (x) { x.disabled = true; }); c.classList.add(g === b.truth ? 'right' : 'wrong');
         $('.line', el).classList.remove('blur');
-        var out = document.createElement('div'); out.className = 'out'; out.innerHTML = '<div><small>Claude said</small><b>' + b.ai + '</b></div><div><small>My real score</small><b style="color:var(--gr)">' + b.truth + '</b></div>';
+        var out = document.createElement('div'); out.className = 'out'; out.innerHTML = '<div><small>Claude said</small><b>' + b.ai + '</b></div><div><small>My real score</small><b style="color:var(--hum-ink)">' + b.truth + '</b></div>';
         el.appendChild(out);
         var w = document.createElement('p'); w.className = 'why'; w.innerHTML = '<b>Claude:</b> ' + b.reason; el.appendChild(w);
         if (b.ai === b.truth) S.burstFrom(out, 50);

@@ -1,5 +1,5 @@
 /* me.md task card. The 100x brain hands out a task on a card; the learner does it on this page and sends it on WhatsApp.
-   Stage 1 the brain (three.js like /c8/100x-brain, else a 2D canvas, else the CSS sky) · stage 2 the card · stage 3 the workbench.
+   Stage 1 the brain (a 2D canvas drawn like the Cohort 9 map; the CSS star until it loads) · stage 2 the card · stage 3 the workbench.
    Everything typed stays in localStorage. PostHog gets events and counts, never the me.md text. */
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -12,7 +12,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const PALETTE = ['--lecture', '--idea', '--howto', '--thread', '--chapter', '--core'].map(css);
+const PALETTE = ['#F2603C', '#D98E00', '#6E4BE8', '#1E9B57', '#2F7BD9', '#1B1B1B'];   // the Cohort 9 page's six colours, for bursts and confetti
 
 /* ---------- storage, task ID, source ---------- */
 const store = {
@@ -168,16 +168,12 @@ function confetti(x, y) {
     ], { duration: 1600 + Math.random() * 900, easing: 'cubic-bezier(.15,.6,.4,1)' }).onfinish = () => el.remove();
   }
 }
-function shock(x, y, color = 'rgba(79,216,255,.9)') {      // a ring of light that rushes outwards
+function shock(x, y, color = 'rgba(242,96,60,.55)') {     // a thin ring that rushes outwards
   if (REDUCED) return;
   const el = document.createElement('b');
   el.className = 'shock'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--c', color);
   $('#fx').appendChild(el);
   el.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => el.remove();
-}
-function flashScreen(peak = 0.6, ms = 650) {
-  if (REDUCED) return;
-  $('#flash').animate([{ opacity: 0 }, { opacity: peak, offset: 0.25 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' });
 }
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
@@ -281,9 +277,7 @@ function flipCard() {
     { transform: 'rotateY(180deg) translateZ(0px) scale(1)' },
   ], { duration: 1050, easing: 'cubic-bezier(.35,.05,.2,1)' });
   setTimeout(() => {
-    $('#faceUp .burnin').animate([{ opacity: 0.95 }, { opacity: 0 }], { duration: 750, easing: 'ease-out' });
-    flashScreen(0.35, 600);
-    shock(...centre($('#faceUp')), 'rgba(255,190,61,.85)');
+    shock(...centre($('#faceUp')), 'rgba(217,142,0,.5)');
     const r = $('#faceUp').getBoundingClientRect();
     for (let k = 0; k < 4; k++) burst(r.left + (k % 2 ? r.width : 0), r.top + (k > 1 ? r.height : 0), { n: 10, spread: 90, size: 6 });
     Brain.pulse();
@@ -327,7 +321,7 @@ $('#accept').addEventListener('click', () => {
   ev('memd_accept');
   S.accepted = true; save();
   const [x, y] = centre($('#accept'));
-  burst(x, y, { n: 22, spread: 120, colors: ['#FFBE3D', '#FF7A52', '#FFF3DC'] });
+  burst(x, y, { n: 22, spread: 120, colors: ['#F2603C', '#D98E00', '#1B1B1B'] });
   enterWork(false);
 });
 function enterWork(instant) {
@@ -433,7 +427,7 @@ $$('[data-done]').forEach(b => b.addEventListener('click', () => {
   if (fresh) ev('memd_step_done', { step: k });
   li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop');
   const [x, y] = centre($('.num', li));
-  burst(x, y, { n: 18, colors: [css('--' + ['chapter', 'idea', 'howto', 'lecture', 'thread'][k - 1]), '#FFF3DC', '#ffffff'], spread: 64 });
+  burst(x, y, { n: 18, colors: [css('--' + ['det', 'diff', 'hum', 'coral', 'prob'][k - 1]), '#1B1B1B'], spread: 64 });
   renderSteps();
   let next = 0;
   for (let j = k + 1; j <= 5 && !next; j++) if (!isDone(j)) next = j;
@@ -586,7 +580,7 @@ let shownMax = 0;
 function renderMax() {
   const { mx } = score();
   $('#maxN').textContent = mx;
-  if (mx !== shownMax && !REDUCED) $('#maxN').animate([{ transform: 'scale(1.35)', color: '#fff' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  if (mx !== shownMax && !REDUCED) $('#maxN').animate([{ transform: 'scale(1.35)', color: '#1E9B57' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
   shownMax = mx;
 }
 
@@ -603,7 +597,7 @@ function renderPicks() {
     b.addEventListener('click', () => {
       r.p = !r.p; if (r.p) S.none = false;
       b.setAttribute('aria-pressed', String(r.p));
-      if (r.p && !REDUCED) { const [x, y] = centre($('.ix', b)); burst(x, y, { n: 8, spread: 34, size: 5, colors: ['#FF7A52', '#FFBE3D'] }); }
+      if (r.p && !REDUCED) { const [x, y] = centre($('.ix', b)); burst(x, y, { n: 8, spread: 34, size: 5, colors: ['#1B1B1B', '#F2603C'] }); }
       pickChanged();
     });
     box.appendChild(b);
@@ -751,7 +745,7 @@ function renderAll() {
    ===================================================================== */
 const Brain = {
   mode: 'none',
-  async reveal() { flashScreen(0.7, 700); await sleep(REDUCED ? 0 : 420); },
+  async reveal() { await sleep(REDUCED ? 0 : 420); },
   low() { Brain.wantLow = true; },
   pulse() {}, celebrate() {},
 };
@@ -760,425 +754,84 @@ graphP.then(buildSigils);
 
 async function bootBrain() {
   const G = await graphP;
-  if (!G || !G.nodes) return;                                   // the CSS sky stays
-  try {
-    const [THREE, ec, rp, ub, op] = await Promise.all([
-      import('three'),
-      import('three/addons/postprocessing/EffectComposer.js'),
-      import('three/addons/postprocessing/RenderPass.js'),
-      import('three/addons/postprocessing/UnrealBloomPass.js'),
-      import('three/addons/postprocessing/OutputPass.js'),
-    ]);
-    initGL(THREE, ec.EffectComposer, rp.RenderPass, ub.UnrealBloomPass, op.OutputPass, G);
-    document.body.classList.add('gl-on');
-  } catch (e) {
-    try { init2D(G); document.body.classList.add('c2-on'); } catch (e2) { /* the CSS sky stays */ }
-  }
+  if (!G || !G.nodes) return;                                   // the star in the CSS sky stays
+  try { init2D(G); document.body.classList.add('c2-on'); } catch (e) { /* the star in the CSS sky stays */ }
 }
 
-const KINDS = {
-  core: { size: 30 }, lecture: { size: 11 }, idea: { size: 7.5 }, howto: { size: 7.5 },
-  thread: { size: 10 }, chapter: { size: 9 }, source: { size: 4 },
-};
 const AXV = [84, 68, 106];                                       // the brain: wide, tall, long
 const placeArr = p => [p[0] * AXV[0], (p[1] < 0 ? p[1] * 0.8 : p[1]) * AXV[1], p[2] * AXV[2]];
+// the brain's kinds of page, in the Cohort 9 map's colours (style.css gives the same names the same colours)
+const KIND = { core: '#F2603C', lecture: '#F2603C', idea: '#2F7BD9', howto: '#1E9B57', thread: '#6E4BE8', chapter: '#D98E00', source: '#B5B1A7' };
+const RINGED = { lecture: 1, thread: 1, chapter: 1 };          // the bigger kinds are white stops ringed in their colour, as on the map
+const STAR_PATH = 'M404 8l3.5 7.6 8.2.9-6.1 5.6 1.7 8.1-7.3-4.2-7.3 4.2 1.7-8.1-6.1-5.6 8.2-.9z';
 
-function initGL(THREE, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, G) {
-  const canvas = $('#gl');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  if (!renderer.getContext()) throw new Error('no webgl');
-  const DPR0 = Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 1.75);
-  let DPR = DPR0;
-  renderer.setPixelRatio(DPR);
-  // the composer renders to a linear target and the clear colour skips one conversion, so #04060A would land as #222A38: pre-convert it once more
-  renderer.setClearColor(new THREE.Color(0x04060A).convertSRGBToLinear(), 1);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
-  scene.add(camera);
-  const brain = new THREE.Group();
-  brain.rotation.y = 1.2;
-  scene.add(brain);
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.7, 0.32, 0.28);
-  bloom.compositeMaterial.uniforms.bloomFactors.value = [1, 0.75, 0.45, 0.16, 0.04];
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-
-  const COL = {};
-  for (const k in KINDS) COL[k] = new THREE.Color(css('--' + k));
-  const nodes = G.nodes, N = nodes.length;
-  const links = G.links.map(([s, d, k, w]) => ({ s, d, k, w })), E = links.length;
-  nodes.forEach(n => { n.v = new THREE.Vector3(...placeArr(n.p)); n.size = KINDS[n.t].size + (n.t === 'source' || n.t === 'core' ? 0 : Math.min(n.deg || 0, 26) * 0.3); });
-  const CORE = Math.max(0, nodes.findIndex(n => n.t === 'core'));
-  const AX = new THREE.Vector3(...AXV);
-
-  const U = { uTime: { value: 0 }, uScale: { value: 1 }, uIntro: { value: REDUCED ? 1 : 0 }, uBoost: { value: 1 } };
-  const SPRITE = `
-    float d = length(gl_PointCoord - .5);
-    if (d > .5) discard;
-    float a = exp(-d * d * 60.) + smoothstep(.5, 0., d) * .1;`;
-
-  /* the shell: dust in the shape of a brain (same recipe as /c8/100x-brain) */
-  let shellMat;
-  {
-    const M = SMALL ? 7000 : 15000, pos = [], col = [], ph = [];
-    const base = new THREE.Color('#2F7FC4'), warm = new THREE.Color('#7B5BFF');
-    const fold = (x, y, z) => Math.sin(8 * x + 3 * Math.sin(6 * y)) * Math.sin(7 * y + 3 * Math.sin(8 * z)) + 0.6 * Math.sin(9 * z + 3 * Math.sin(7 * x));
-    const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const push = (x, y, z, b, tint) => { pos.push(x * AX.x, y * AX.y, z * AX.z); const c = base.clone().lerp(warm, tint).multiplyScalar(b); col.push(c.r, c.g, c.b); ph.push(Math.random() * 6.28); };
-    for (let i = 0; i < M; i++) {
-      const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, s = Math.sqrt(1 - u * u);
-      let x = s * Math.cos(a), y = u, z = s * Math.sin(a);
-      const f = fold(x, y, z), ridge = sm(0.0, 0.5, Math.abs(f));
-      let r = 1.13 + 0.03 * ridge;
-      r *= 1 - 0.3 * Math.exp(-(x * x) / 0.012) * sm(-0.35, 0.1, y);
-      r *= 1 - 0.1 * sm(0.2, 1, z) - 0.05 * sm(0.3, 1, -z);
-      x *= r; y *= r; z *= r;
-      if (y < 0) y *= 0.8 - 0.18 * sm(0.1, 0.9, z);
-      push(x, y, z, 0.04 + 1.5 * ridge * ridge * (0.5 + Math.random() * 0.5), 0.35 * sm(-0.2, 0.8, y));
-    }
-    for (let i = 0; i < M * 0.13; i++) {
-      const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, s = Math.sqrt(1 - u * u);
-      const x = s * Math.cos(a) * 0.6, y = u * 0.3 - 0.78, z = s * Math.sin(a) * 0.36 - 0.72;
-      push(x, y, z, 0.05 + 1.1 * sm(0.2, 0.9, Math.abs(Math.sin(u * 22))), 0);
-    }
-    for (let i = 0; i < M * 0.03; i++) {
-      const t = Math.random(), a = Math.random() * 6.2832, rr = 0.11 - 0.03 * t;
-      push(Math.cos(a) * rr, -0.72 - t * 0.62, -0.36 - t * 0.1 + Math.sin(a) * rr, 0.5, 0);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3));
-    g.setAttribute('aPhase', new THREE.Float32BufferAttribute(ph, 1));
-    shellMat = new THREE.ShaderMaterial({
-      uniforms: { ...U, uDim: { value: 1 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec3 aColor; attribute float aPhase; uniform float uTime, uScale, uIntro, uDim; varying vec3 vC;
-        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
-          float tw = .7 + .3 * sin(uTime * 1.3 + aPhase);
-          float wave = .75 + .5 * smoothstep(.75, 1., sin(position.z * .035 - uTime * .9 + position.y * .02));
-          vC = aColor * tw * wave * uDim * smoothstep(0., .5, uIntro);
-          gl_PointSize = max(1.6, .8 * uScale / -mv.z); }`,
-      fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vC * smoothstep(.5, .1, d), 1.); }`,
-    });
-    const pts = new THREE.Points(g, shellMat); pts.frustumCulled = false; brain.add(pts);
-  }
-  /* far dust */
-  {
-    const pos = [];
-    for (let i = 0; i < 700; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(700 + Math.random() * 1400); pos.push(v.x, v.y, v.z); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x2c4660, size: 1.6, sizeAttenuation: false, depthWrite: false })));
-  }
-  /* the lights: one per page */
-  const nodeVis = new Float32Array(N).fill(1), nodeT = new Float32Array(N).fill(1);
-  const rest = i => (nodes[i].t === 'source' ? 0.75 : 1);
-  for (let i = 0; i < N; i++) nodeT[i] = rest(i);
-  const nodeGeo = new THREE.BufferGeometry();
-  {
-    const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), ap = new Float32Array(N);
-    nodes.forEach((n, i) => {
-      n.v.toArray(pos, i * 3); COL[n.t].toArray(col, i * 3); size[i] = n.size; ph[i] = Math.random() * 6.28;
-      ap[i] = n.t === 'core' ? 0.86 : n.t === 'source' ? Math.random() * 0.35 : 0.3 + 0.45 * (1 - (n.p[2] + 1) / 2) + Math.random() * 0.08;
-    });
-    nodeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    nodeGeo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
-    nodeGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-    nodeGeo.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
-    nodeGeo.setAttribute('aAppear', new THREE.BufferAttribute(ap, 1));
-    nodeGeo.setAttribute('aVis', new THREE.BufferAttribute(nodeVis, 1));
-    const m = new THREE.ShaderMaterial({
-      uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec3 aColor; attribute float aSize, aPhase, aAppear, aVis; uniform float uTime, uScale, uIntro, uBoost; varying vec3 vC; varying float vI;
-        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv;
-          float born = smoothstep(aAppear, aAppear + .08, uIntro);
-          float flash = 1. + 2.5 * (1. - smoothstep(aAppear, aAppear + .16, uIntro)) * born;
-          float breathe = 1. + .14 * sin(uTime * 1.6 + aPhase);
-          vC = aColor; vI = aVis * born * flash * breathe * uBoost;
-          gl_PointSize = aSize * (.6 + .4 * min(aVis, 1.) + .25 * max(aVis - 1., 0.)) * born * breathe * uScale / -mv.z; }`,
-      fragmentShader: `varying vec3 vC; varying float vI; void main(){ ${SPRITE}
-        vec3 c = mix(vC, vec3(1.), exp(-d * d * 160.) * .75);
-        gl_FragColor = vec4(c * a * vI, 1.); }`,
-    });
-    const pts = new THREE.Points(nodeGeo, m); pts.frustumCulled = false; pts.renderOrder = 3; brain.add(pts);
-  }
-  /* the threads between them */
-  const edgeBase = new Float32Array(E), edgeCol = [], edgeGeo = new THREE.BufferGeometry();
-  {
-    const pos = new Float32Array(E * 6);
-    links.forEach((l, e) => {
-      nodes[l.s].v.toArray(pos, e * 6); nodes[l.d].v.toArray(pos, e * 6 + 3);
-      edgeBase[e] = l.k === 'l' ? 0.2 : l.k === 'c' ? 0.075 : 0.03;
-      edgeCol.push(l.k === 'i' ? COL.core.clone().lerp(COL[nodes[l.d].t], 0.5) : COL[nodes[l.s].t].clone().lerp(COL[nodes[l.d].t], 0.5));
-    });
-    edgeGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    edgeGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(E * 6), 3));
-    const m = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
-    const seg = new THREE.LineSegments(edgeGeo, m); seg.frustumCulled = false; seg.renderOrder = 1; brain.add(seg);
-  }
-  /* signals that travel along the threads */
-  const P = 900, sp = { a: [], b: [], t: new Float32Array(P), v: new Float32Array(P), on: new Uint8Array(P), amb: new Uint8Array(P) };
-  const spGeo = new THREE.BufferGeometry();
-  {
-    for (let i = 0; i < P; i++) { sp.a.push(new THREE.Vector3()); sp.b.push(new THREE.Vector3()); }
-    const pa = new Float32Array(P * 3); for (let i = 0; i < P; i++) pa[i * 3 + 1] = 1e6;
-    spGeo.setAttribute('position', new THREE.BufferAttribute(pa, 3));
-    spGeo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array(P * 3), 3));
-    spGeo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(P), 1));
-    const m = new THREE.ShaderMaterial({
-      uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vC;
-        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; vC = aColor; gl_PointSize = aSize * uScale / -mv.z; }`,
-      fragmentShader: `varying vec3 vC; void main(){ ${SPRITE} gl_FragColor = vec4(mix(vC, vec3(1.), .45) * a, 1.); }`,
-    });
-    const pts = new THREE.Points(spGeo, m); pts.frustumCulled = false; pts.renderOrder = 4; brain.add(pts);
-  }
-  function spark(a, b, color, size, speed, ambient, t0 = 0) {
-    for (let i = 0; i < P; i++) if (!sp.on[i]) {
-      sp.on[i] = 1; sp.amb[i] = ambient ? 1 : 0; sp.a[i].copy(a); sp.b[i].copy(b); sp.t[i] = t0; sp.v[i] = speed;
-      color.toArray(spGeo.attributes.aColor.array, i * 3); spGeo.attributes.aSize.array[i] = size;
-      spGeo.attributes.aColor.needsUpdate = true; spGeo.attributes.aSize.needsUpdate = true; return;
-    }
-  }
-  const ambientLinks = links.map((l, e) => e).filter(e => links[e].k !== 'i' || Math.random() < 0.25);
-
-  /* the stream: particles that pour out of the centre and settle where the card will be (camera space) */
-  const SN = SMALL ? 1000 : 1800;
-  const sGeo = new THREE.BufferGeometry();
-  const sAttr = { position: new Float32Array(SN * 3), aCtrl: new Float32Array(SN * 3), aEnd: new Float32Array(SN * 3), aColor: new Float32Array(SN * 3), aDelay: new Float32Array(SN), aDur: new Float32Array(SN), aSize: new Float32Array(SN) };
-  for (const k in sAttr) sGeo.setAttribute(k, new THREE.BufferAttribute(sAttr[k], k === 'aDelay' || k === 'aDur' || k === 'aSize' ? 1 : 3));
-  const sU = { uT: { value: -1 }, uFade: { value: 0 }, uScale: U.uScale };
-  const stream = new THREE.Points(sGeo, new THREE.ShaderMaterial({
-    uniforms: sU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 aCtrl, aEnd, aColor; attribute float aDelay, aDur, aSize; uniform float uT, uFade, uScale; varying vec3 vC; varying float vA;
-      void main(){
-        float p = clamp((uT - aDelay) / aDur, 0., 1.);
-        float e = p < .5 ? 4. * p * p * p : 1. - pow(-2. * p + 2., 3.) / 2.;
-        vec3 q = mix(mix(position, aCtrl, e), mix(aCtrl, aEnd, e), e);
-        vec4 mv = modelViewMatrix * vec4(q, 1.); gl_Position = projectionMatrix * mv;
-        vA = step(.0001, p) * uFade * (1. - .62 * smoothstep(.82, 1., p)) * smoothstep(0., .1, p) * .95;
-        vC = aColor;
-        gl_PointSize = min(aSize * uScale / -mv.z, 30.) * (1. - .62 * smoothstep(.72, 1., p)); }`,
-    fragmentShader: `varying vec3 vC; varying float vA; void main(){ ${SPRITE} gl_FragColor = vec4(mix(vC, vec3(1.), .35) * a * vA, 1.); }`,
-  }));
-  stream.frustumCulled = false; stream.visible = false; stream.renderOrder = 6;
-  camera.add(stream);
-  let streamT0 = 0, fadeT = 1;
-  const STREAM_COLS = [['idea', 0.3], ['core', 0.2], ['thread', 0.2], ['lecture', 0.15], ['chapter', 0.1], ['howto', 0.05]];
-  const pickCol = () => { let r = Math.random(); for (const [k, w] of STREAM_COLS) { if ((r -= w) <= 0) return COL[k]; } return COL.core; };
-  function startStream(rect) {
-    const D = camera.position.length(), Zc = 95;
-    const s = (2 * Zc * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / innerHeight;
-    const cx = (rect.left + rect.width / 2 - innerWidth / 2) * s, cy = -(rect.top + rect.height / 2 - innerHeight / 2) * s;
-    const hw = (rect.width / 2) * s, hh = (rect.height / 2) * s;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < SN; i++) {
-      v.randomDirection().multiplyScalar(Math.random() * 9);
-      sAttr.position.set([v.x, v.y, -D + v.z], i * 3);
-      let ex, ey;
-      const r = Math.random();
-      if (r < 0.62) {                                       // most land on the edge, so the card's outline appears first
-        const u = Math.random() * 2 * (hw + hh);
-        if (u < hw) { ex = -hw + 2 * u; ey = hh; }
-        else if (u < hw + hh) { ex = hw; ey = hh - 2 * (u - hw); }
-        else if (u < 2 * hw + hh) { ex = hw - 2 * (u - hw - hh); ey = -hh; }
-        else { ex = -hw; ey = -hh + 2 * (u - 2 * hw - hh); }
-        ex += (Math.random() - 0.5) * 0.6; ey += (Math.random() - 0.5) * 0.6;
-      } else { ex = (Math.random() * 2 - 1) * hw; ey = (Math.random() * 2 - 1) * hh; }
-      sAttr.aEnd.set([cx + ex, cy + ey, -Zc], i * 3);
-      const k = 0.35 + Math.random() * 0.3, ang = Math.random() * Math.PI * 2, rad = 30 + Math.random() * 110;
-      sAttr.aCtrl.set([cx * k + Math.cos(ang) * rad, cy * k + Math.sin(ang) * rad * 0.8, -D + (D - Zc) * k], i * 3);
-      pickCol().toArray(sAttr.aColor, i * 3);
-      sAttr.aDelay[i] = Math.pow(Math.random(), 1.4) * 0.75;
-      sAttr.aDur[i] = 0.75 + Math.random() * 0.45;
-      sAttr.aSize[i] = (Math.random() < 0.07 ? 1.4 : 0.45 + Math.random() * 0.55) * (SMALL ? 0.85 : 1);
-    }
-    for (const k in sAttr) sGeo.attributes[k].needsUpdate = true;
-    sU.uT.value = 0; sU.uFade.value = 1; fadeT = 1; streamT0 = performance.now(); stream.visible = true;
-  }
-
-  /* how bright, how fast: every value eases to its target each frame */
-  const R = { dim: 1, dimT: 1, glow: 0.75, glowT: 0.75, spin: 0.16, spinT: 0.16, dolly: REDUCED ? 1 : 1.55, dollyT: 1, boost: 1, boostT: 1, edge: 1, edgeT: 1, amb: 1, fps: 60 };
-  if (REDUCED) { R.spin = R.spinT = 0; R.amb = 0; R.fps = 2; }
-  const dir = new THREE.Vector3(0, 0.24, 1).normalize();
-  const homeDist = () => 300 * Math.max(1, 1.0 / camera.aspect);
-  let introT = 0;
-
-  function fire() {
-    for (let i = 0; i < N; i++) nodeT[i] = i === CORE ? 1.2 : 1.35;
-    Object.assign(R, { boostT: 1, dimT: 1.45, glowT: 0.85, spinT: 1.1, dollyT: 0.86, edgeT: 2.8 });
-    links.forEach(l => {                                   // every page sends a signal to the index
-      if (l.k !== 'i') return;
-      const a = nodes[l.d];
-      spark(a.v, nodes[l.s].v, COL[a.t], 5.5, 1 / (0.5 + Math.random() * 0.35), false, -Math.random() * 0.55);
-    });
-    for (let k = 0; k < 180; k++) {                       // and inwards along the rest
-      const l = links[(Math.random() * E) | 0]; if (l.k === 'i') continue;
-      const A = nodes[l.s], B = nodes[l.d], out = A.v.lengthSq() > B.v.lengthSq();
-      spark(out ? A.v : B.v, out ? B.v : A.v, COL[(out ? A : B).t], 4.5, 1.2 + Math.random(), false, -Math.random() * 0.6);
-    }
-  }
-  function settle() {
-    for (let i = 0; i < N; i++) nodeT[i] = rest(i);
-    Object.assign(R, { boostT: 1, dimT: 0.6, glowT: 0.6, spinT: 0.1, dollyT: 1, edgeT: 0.75, amb: 0.45 });
-    if (!REDUCED) setTimeout(() => { if (R.fps > 40) R.fps = 40; }, 1500);     // behind the card: a little cheaper
-    fadeT = 0;
-    setTimeout(() => { stream.visible = false; }, 1400);
-  }
-  Brain.mode = 'gl';
-  Brain.reveal = rect => new Promise(res => {
-    if (REDUCED) { res(); return; }
-    fire();
-    setTimeout(() => { nodeT[CORE] = 2; R.glowT = 0.95; R.dimT = 1.05; for (let i = 0; i < N; i++) if (i !== CORE) nodeT[i] = 1.1; flashScreen(0.22, 600); }, 800);
-    setTimeout(() => startStream(rect), 880);
-    setTimeout(res, 1900);
-    setTimeout(settle, 2400);
-  });
-  Brain.pulse = () => {
-    R.glow = Math.max(R.glow, 1.2);
-    for (let k = 0; k < 50; k++) { const n = nodes[(Math.random() * N) | 0]; spark(nodes[CORE].v, n.v, COL[n.t], 7, 1.3, false, -Math.random() * 0.3); }
-  };
-  Brain.celebrate = () => {
-    for (let i = 0; i < N; i++) if (i !== CORE) nodeT[i] = 2.2;
-    R.glowT = 1.2; R.dimT = 1.2; R.fps = 60;
-    links.forEach(l => { if (l.k === 'i') spark(nodes[l.s].v, nodes[l.d].v, COL[nodes[l.d].t], 8, 1 / (0.6 + Math.random() * 0.4), false, -Math.random() * 0.4); });
-    setTimeout(() => { for (let i = 0; i < N; i++) nodeT[i] = rest(i); if (stage === 'work') Brain.low(); }, 1600);
-  };
-  Brain.low = () => {                                     // behind the workbench: dim, slow, cheap
-    Object.assign(R, { dimT: 0.42, glowT: 0.5, spinT: REDUCED ? 0 : 0.07, amb: REDUCED ? 0 : 0.3, edgeT: 0.6, fps: REDUCED ? 2 : 30 });
-    if (DPR !== Math.min(DPR0, 1.25)) { DPR = Math.min(DPR0, 1.25); resize(); }
-  };
-  function resize() {
-    const w = innerWidth, h = innerHeight;
-    renderer.setPixelRatio(DPR); renderer.setSize(w, h, false);
-    composer.setPixelRatio(DPR); composer.setSize(w, h);
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    U.uScale.value = h * DPR * 0.5 / Math.tan(camera.fov * Math.PI / 360);
-    if (REDUCED) draw(0);
-  }
-  addEventListener('resize', resize);
-
-  const ecol = edgeGeo.attributes.color.array, spos = spGeo.attributes.position.array, tmp = new THREE.Vector3();
-  const ease = (x, t, rate, dt) => x + (t - x) * (1 - Math.exp(-dt * rate));
-  function draw(dt) {
-    if (!REDUCED) U.uTime.value += dt;
-    if (U.uIntro.value < 1) { introT += dt; U.uIntro.value = Math.min(1, introT / 3.2); }
-    const intro = U.uIntro.value, edgeIn = Math.min(1, Math.max(0, (intro - 0.45) / 0.5));
-    R.dim = ease(R.dim, R.dimT, 3, dt); R.glow = ease(R.glow, R.glowT, 2.5, dt); R.spin = ease(R.spin, R.spinT, 2, dt);
-    R.dolly = ease(R.dolly, R.dollyT, stage === 'intro' ? 1.1 : 2.2, dt); R.boost = ease(R.boost, R.boostT, 3, dt); R.edge = ease(R.edge, R.edgeT, 3, dt);
-    shellMat.uniforms.uDim.value = R.dim; bloom.strength = R.glow; U.uBoost.value = R.boost;
-    brain.rotation.y += R.spin * dt;
-    camera.position.copy(dir).multiplyScalar(homeDist() * R.dolly); camera.lookAt(0, 4, 0);
-
-    const kv = 1 - Math.exp(-dt * 6);
-    for (let i = 0; i < N; i++) nodeVis[i] += (nodeT[i] - nodeVis[i]) * kv;
-    nodeGeo.attributes.aVis.needsUpdate = true;
-    const ek = R.edge * edgeIn;
-    for (let e = 0; e < E; e++) {
-      const c = edgeCol[e], k = edgeBase[e] * ek, o = e * 6;
-      ecol[o] = ecol[o + 3] = c.r * k; ecol[o + 1] = ecol[o + 4] = c.g * k; ecol[o + 2] = ecol[o + 5] = c.b * k;
-    }
-    edgeGeo.attributes.color.needsUpdate = true;
-
-    let amb = 0;
-    for (let i = 0; i < P; i++) {
-      if (!sp.on[i]) { spos[i * 3 + 1] = 1e6; continue; }
-      sp.t[i] += sp.v[i] * dt;
-      if (sp.t[i] >= 1) { sp.on[i] = 0; spos[i * 3 + 1] = 1e6; continue; }
-      if (sp.amb[i]) amb++;
-      if (sp.t[i] < 0) { spos[i * 3 + 1] = 1e6; continue; }
-      tmp.lerpVectors(sp.a[i], sp.b[i], sp.t[i]).toArray(spos, i * 3);
-    }
-    const want = intro < 0.9 ? 0 : Math.round((SMALL ? 80 : 140) * R.amb);
-    for (let k = amb; k < want && k < amb + 4; k++) {
-      const l = links[ambientLinks[(Math.random() * ambientLinks.length) | 0]];
-      const fwd = Math.random() < 0.5, a = nodes[fwd ? l.s : l.d], b = nodes[fwd ? l.d : l.s];
-      spark(a.v, b.v, COL[b.t === 'core' ? a.t : b.t], 4.4, 0.35 + Math.random() * 0.5, true);
-    }
-    spGeo.attributes.position.needsUpdate = true;
-
-    if (stream.visible) {
-      sU.uT.value = (performance.now() - streamT0) / 1000;
-      sU.uFade.value = ease(sU.uFade.value, fadeT, 3.2, dt);
-    }
-    composer.render();
-  }
-  let last = performance.now(), raf = 0;
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    if (now - last < 1000 / R.fps - 3) return;
-    const dt = Math.min((now - last) / 1000, 0.1);
-    last = now;
-    draw(dt);
-  }
-  if (Brain.wantLow || stage === 'work') Brain.low();
-  else if (stage === 'card') settle();
-  resize();
-  draw(0.016);
-  raf = requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-    else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
-  });
-}
-
-/* ---------- the 2D fallback: same brain, flat canvas ---------- */
+/* ---------- the brain, drawn on paper ----------
+   A flat 2D canvas and no 3D library: most visitors open this page in Instagram's browser on an Android phone.
+   Links are thin warm-grey lines, the bigger kinds of page are white stops ringed in their colour, the smaller ones
+   solid dots, sources small grey dots, and the core is the coral North Star. It turns slowly and small dots travel
+   its links. Tapped, the signals rush to the star and a stream of dots flies out to draw the card's outline. */
 function init2D(G) {
   const cv = $('#c2'), ctx = cv.getContext('2d');
   if (!ctx) throw new Error('no 2d');
   cv.hidden = false;
-  const pts = G.nodes.map(n => { const [x, y, z] = placeArr(n.p); return { x, y, z, t: n.t, c: css('--' + n.t), r: n.t === 'core' ? 10 : n.t === 'source' ? 2 : n.t === 'lecture' ? 4.5 : 3.4 }; });
+  const pts = G.nodes.map(n => {
+    const [x, y, z] = placeArr(n.p);
+    return { x, y, z, t: n.t, c: KIND[n.t] || KIND.source, ring: !!RINGED[n.t], r: n.t === 'source' ? 1.5 : n.t === 'lecture' ? 4.6 : RINGED[n.t] ? 4 : 2.8 };
+  });
   const L = G.links.filter(l => l[2] !== 'i').map(l => [l[0], l[1]]);
   const IN = G.links.filter(l => l[2] === 'i').map(l => l[1]);
   const CORE = Math.max(0, G.nodes.findIndex(n => n.t === 'core'));
-  const sprites = {};
-  const sprite = c => {
-    if (sprites[c]) return sprites[c];
-    const s = document.createElement('canvas'); s.width = s.height = 64;
-    const g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.12, c); gr.addColorStop(0.4, c + '55'); gr.addColorStop(1, c + '00');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    return (sprites[c] = s);
-  };
-  let dpr = Math.min(devicePixelRatio || 1, 1.5), W = 0, H = 0, ang = 1.2, spin = REDUCED ? 0 : 0.16, dim = 1, dimT = 1, fps = REDUCED ? 2 : 40;
+  const star = new Path2D(STAR_PATH), order = pts.map((_, i) => i);
+  let dpr = Math.min(devicePixelRatio || 1, 2), W = 0, H = 0, ang = 1.2, spin = REDUCED ? 0 : 0.16, dim = 1, dimT = 1, fps = REDUCED ? 2 : SMALL ? 30 : 40;
   const sig = [], stream = [];
-  let streamOn = false, streamT0 = 0, fade = 1, fadeT = 1;
+  let streamOn = false, streamT0 = 0, fade = 1, fadeT = 1, beat = 0;
   function resize() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   resize(); addEventListener('resize', resize);
   const proj = p => {
     const c = Math.cos(ang), s = Math.sin(ang);
     const x = p.x * c + p.z * s, z = -p.x * s + p.z * c, y = p.y;
     const D = 300 * Math.max(1, 1.0 / (W / H)), f = (H / 2) / Math.tan(21 * Math.PI / 180), k = f / (D - z);
-    return [W / 2 + x * k, H / 2 - y * k + 6, k];
+    return [W / 2 + x * k, H / 2 - y * k + 6, k, z];
   };
+  const dot = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); };
   function frame2(dt) {
-    ang += spin * dt; dim += (dimT - dim) * Math.min(1, dt * 3); fade += (fadeT - fade) * Math.min(1, dt * 3);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#04060A'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    const P2 = pts.map(proj);
-    ctx.strokeStyle = `rgba(79,150,220,${0.07 * dim})`; ctx.lineWidth = 0.7; ctx.beginPath();
-    for (const [a, b] of L) { ctx.moveTo(P2[a][0], P2[a][1]); ctx.lineTo(P2[b][0], P2[b][1]); }
+    ang += spin * dt; dim += (dimT - dim) * Math.min(1, dt * 3); fade += (fadeT - fade) * Math.min(1, dt * 3); beat = Math.max(0, beat - dt * 1.4);
+    ctx.clearRect(0, 0, W, H);
+    const P2 = pts.map(proj), a = Math.min(1, dim), grow = 0.75 + 0.25 * dim;
+    ctx.globalAlpha = 0.55 * a; ctx.strokeStyle = '#C9C5BB'; ctx.lineWidth = 0.7; ctx.beginPath();
+    for (const [p, q] of L) { ctx.moveTo(P2[p][0], P2[p][1]); ctx.lineTo(P2[q][0], P2[q][1]); }
     ctx.stroke();
-    pts.forEach((p, i) => { const [x, y, k] = P2[i], s = p.r * k * 9 * (0.6 + 0.4 * dim); ctx.globalAlpha = Math.min(1, (p.t === 'source' ? 0.5 : 0.95) * dim); ctx.drawImage(sprite(p.c), x - s / 2, y - s / 2, s, s); });
-    ctx.globalAlpha = 1;
-    if (!REDUCED) while (sig.filter(s => s.amb).length < 40 * dim) { const l = L[(Math.random() * L.length) | 0]; sig.push({ a: l[0], b: l[1], t: 0, v: 0.4 + Math.random() * 0.5, amb: 1 }); }
+    if (!REDUCED) while (sig.filter(s => s.amb).length < 40 * a) { const l = L[(Math.random() * L.length) | 0]; sig.push({ a: l[0], b: l[1], t: 0, v: 0.4 + Math.random() * 0.5, amb: 1 }); }
     for (let i = sig.length - 1; i >= 0; i--) {
       const s = sig[i]; s.t += s.v * dt; if (s.t >= 1) { sig.splice(i, 1); continue; } if (s.t < 0) continue;
-      const A = P2[s.a], B = P2[s.b], x = A[0] + (B[0] - A[0]) * s.t, y = A[1] + (B[1] - A[1]) * s.t, z = s.big ? 18 : 9;
-      ctx.drawImage(sprite(pts[s.b].c), x - z / 2, y - z / 2, z, z);
+      const A = P2[s.a], B = P2[s.b];
+      ctx.globalAlpha = (s.big ? 1 : 0.8) * a; ctx.fillStyle = pts[s.b].c;
+      dot(A[0] + (B[0] - A[0]) * s.t, A[1] + (B[1] - A[1]) * s.t, s.big ? 3.2 : 2.1); ctx.fill();
     }
+    order.sort((i, j) => P2[i][3] - P2[j][3]);                   // far first, so a near stop sits on top
+    for (const i of order) {
+      if (i === CORE) continue;
+      const p = pts[i], [x, y, k, z] = P2[i], r = Math.max(p.r * 0.75, p.r * k * 0.33) * grow;
+      ctx.globalAlpha = a * (0.55 + 0.45 * Math.min(1, Math.max(0, (z + 106) / 212)));
+      dot(x, y, r);
+      if (p.ring) { ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = p.c; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else { ctx.fillStyle = p.c; ctx.fill(); }
+    }
+    const [cx, cy, ck] = P2[CORE], R = Math.max(11, 12 * ck * 0.33) * grow;
+    ctx.globalAlpha = Math.min(1, a + 0.2) * (0.16 + 0.12 * beat); ctx.fillStyle = KIND.core; dot(cx, cy, R + 8 + 14 * beat); ctx.fill();
+    ctx.globalAlpha = Math.min(1, a + 0.2); dot(cx, cy, R); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); const sc = R * 1.05 / 26; ctx.scale(sc, sc); ctx.translate(-404, -19.6); ctx.fillStyle = '#fff'; ctx.fill(star); ctx.restore();
     if (streamOn) {
-      const T = (performance.now() - streamT0) / 1000, [cx, cy] = P2[CORE];
+      const T = (performance.now() - streamT0) / 1000;
       ctx.globalAlpha = fade;
       for (const q of stream) {
-        const p = clamp((T - q.d) / q.u, 0, 1); if (!p) continue;
-        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        const x = (1 - e) * (1 - e) * cx + 2 * (1 - e) * e * q.cx + e * e * q.ex, y = (1 - e) * (1 - e) * cy + 2 * (1 - e) * e * q.cy + e * e * q.ey, z = q.s * (0.4 + 1.2 * e);
-        ctx.drawImage(sprite(q.c), x - z / 2, y - z / 2, z, z);
+        const t = clamp((T - q.d) / q.u, 0, 1); if (!t) continue;
+        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const x = (1 - e) * (1 - e) * cx + 2 * (1 - e) * e * q.cx + e * e * q.ex, y = (1 - e) * (1 - e) * cy + 2 * (1 - e) * e * q.cy + e * e * q.ey;
+        ctx.fillStyle = q.c; dot(x, y, q.s * (0.35 + 0.65 * e)); ctx.fill();
       }
-      ctx.globalAlpha = 1;
     }
+    ctx.globalAlpha = 1;
   }
   let last = performance.now(), raf = 0;
   const loop = now => { raf = requestAnimationFrame(loop); if (now - last < 1000 / fps - 3) return; const dt = Math.min((now - last) / 1000, 0.1); last = now; frame2(dt); };
@@ -1187,27 +840,26 @@ function init2D(G) {
   Brain.mode = '2d';
   Brain.reveal = rect => new Promise(res => {
     if (REDUCED) { res(); return; }
-    dimT = 2; spin = 1;
+    dimT = 1.25; spin = 1;
     IN.forEach(j => sig.push({ a: j, b: CORE, t: -Math.random() * 0.5, v: 1.5, big: 1 }));
-    setTimeout(() => { flashScreen(0.5, 700); }, 800);
+    setTimeout(() => { beat = 1; }, 800);
     setTimeout(() => {
       stream.length = 0;
-      const cols = PALETTE;
-      for (let i = 0; i < 520; i++) {
+      for (let i = 0; i < (SMALL ? 340 : 480); i++) {
         let ex, ey; const u = Math.random();
         if (u < 0.6) { const per = Math.random() * 2 * (rect.width + rect.height); if (per < rect.width) { ex = rect.left + per; ey = rect.top; } else if (per < rect.width + rect.height) { ex = rect.right; ey = rect.top + per - rect.width; } else if (per < 2 * rect.width + rect.height) { ex = rect.right - (per - rect.width - rect.height); ey = rect.bottom; } else { ex = rect.left; ey = rect.bottom - (per - 2 * rect.width - rect.height); } }
         else { ex = rect.left + Math.random() * rect.width; ey = rect.top + Math.random() * rect.height; }
-        const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 140;
-        stream.push({ ex, ey, cx: W / 2 + Math.cos(a) * r, cy: H / 2 + Math.sin(a) * r, d: Math.pow(Math.random(), 1.4) * 0.7, u: 0.7 + Math.random() * 0.4, s: 6 + Math.random() * 10, c: cols[i % cols.length] });
+        const an = Math.random() * Math.PI * 2, r = 40 + Math.random() * 140;
+        stream.push({ ex, ey, cx: W / 2 + Math.cos(an) * r, cy: H / 2 + Math.sin(an) * r, d: Math.pow(Math.random(), 1.4) * 0.7, u: 0.7 + Math.random() * 0.4, s: 1.6 + Math.random() * 2.4, c: PALETTE[i % PALETTE.length] });
       }
       streamOn = true; fade = fadeT = 1; streamT0 = performance.now();
     }, 880);
     setTimeout(res, 1900);
     setTimeout(() => { dimT = 0.6; spin = 0.1; fadeT = 0; setTimeout(() => { streamOn = false; }, 1400); }, 2400);
   });
-  Brain.pulse = () => { for (let k = 0; k < 30; k++) sig.push({ a: CORE, b: IN[(Math.random() * IN.length) | 0], t: 0, v: 1.4, big: 1 }); };
-  Brain.celebrate = () => { IN.forEach(j => sig.push({ a: CORE, b: j, t: -Math.random() * 0.4, v: 1.3, big: 1 })); };
-  Brain.low = () => { dimT = 0.42; spin = REDUCED ? 0 : 0.07; fps = REDUCED ? 2 : 24; };
+  Brain.pulse = () => { beat = 1; for (let k = 0; k < 30; k++) sig.push({ a: CORE, b: IN[(Math.random() * IN.length) | 0], t: 0, v: 1.4, big: 1 }); };
+  Brain.celebrate = () => { beat = 1; IN.forEach(j => sig.push({ a: CORE, b: j, t: -Math.random() * 0.4, v: 1.3, big: 1 })); };
+  Brain.low = () => { dimT = 0.3; spin = REDUCED ? 0 : 0.06; fps = REDUCED ? 2 : 20; };
   if (Brain.wantLow || stage === 'work') Brain.low();
   else if (stage === 'card') { dimT = 0.6; spin = REDUCED ? 0 : 0.1; }
 }
@@ -1233,22 +885,20 @@ function buildSigils(G) {
   }
   const colour = t => `var(--${t})`;
   const edges = Lk.map(([a, b]) => `<line x1="${P[a].x.toFixed(1)}" y1="${P[a].y.toFixed(1)}" x2="${P[b].x.toFixed(1)}" y2="${P[b].y.toFixed(1)}" stroke="${colour(P[b].t === 'core' ? P[a].t : P[b].t)}"/>`).join('');
-  const rad = t => (t === 'core' ? 5 : t === 'lecture' ? 2.6 : t === 'thread' || t === 'chapter' ? 2.3 : 1.6);
-  const dots = (cls, k) => P.map((p, i) => `<circle class="${cls}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(rad(p.t) * k).toFixed(2)}" fill="${colour(p.t)}" style="animation-delay:${((i * 0.37) % 2.6).toFixed(2)}s"/>`).join('');
-  const ticks = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, r1 = i % 6 ? 86 : 82; return `<line x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * 90).toFixed(1)}" y2="${(Math.sin(a) * 90).toFixed(1)}"/>`; }).join('');
+  const rad = t => (t === 'lecture' ? 2.6 : t === 'thread' || t === 'chapter' ? 2.3 : 1.6);
+  const dots = (k, w) => P.filter(p => p.t !== 'core').map(p => RINGED[p.t]
+    ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(rad(p.t) * k).toFixed(2)}" fill="#1B1B1B" stroke="${colour(p.t)}" stroke-width="${w}"/>`
+    : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(rad(p.t) * k).toFixed(2)}" fill="${colour(p.t)}"/>`).join('');
+  const c0 = P.find(p => p.t === 'core') || { x: 0, y: 0 };
+  const core = (r, halo) => `<g transform="translate(${c0.x.toFixed(1)} ${c0.y.toFixed(1)})">` + (halo ? `<circle class="sig-ring" r="${r}"/><circle r="${r + 6}" fill="var(--coral)" opacity=".2"/>` : '') +
+    `<circle r="${r}" fill="var(--coral)"/><path d="${STAR_PATH}" fill="#fff" transform="scale(${(r * 1.05 / 26).toFixed(3)}) translate(-404 -19.6)"/></g>`;
   const big = $('#sigil');
   if (big) big.innerHTML = `
-    <defs><filter id="sgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.7"/></filter>
-      <radialGradient id="sgCore"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="var(--core)" stop-opacity=".6"/><stop offset="1" stop-color="var(--core)" stop-opacity="0"/></radialGradient></defs>
-    <circle r="78" fill="rgba(79,216,255,.04)" stroke="rgba(160,210,250,.22)" stroke-width=".6"/>
-    <g class="sig-rot" stroke="rgba(160,210,250,.45)" stroke-width=".8">${ticks}</g>
-    <g class="sig-rot2"><circle r="95" fill="none" stroke="rgba(169,139,255,.5)" stroke-width=".7" stroke-dasharray="1 4.5"/>
-      <circle r="95" fill="none" stroke="var(--idea)" stroke-width="1.4" stroke-dasharray="18 580" stroke-linecap="round"/></g>
-    <g stroke-width=".5" opacity=".55">${edges}</g>
-    <g filter="url(#sgGlow)" opacity=".8">${dots('', 1.8)}</g>
-    <g>${dots('sig-dot', 1)}</g>
-    <circle r="16" fill="url(#sgCore)"/>`;
-  $$('.bsig').forEach(sv => { sv.innerHTML = `<g stroke-width=".9" opacity=".55">${edges}</g><g>${dots('', 2.2)}</g><circle r="9" fill="var(--core)" opacity=".9"/>`; });
+    <circle r="94" fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".7" stroke-dasharray="1 4.5"/>
+    <g stroke-width=".6" opacity=".42">${edges}</g>
+    <g>${dots(1.2, 1)}</g>
+    ${core(10, true)}`;
+  $$('.bsig').forEach(sv => { sv.innerHTML = `<g stroke-width="1.8" opacity=".45">${edges}</g><g>${dots(2.4, 2)}</g>${core(24, false)}`; });
 }
 
 /* =====================================================================

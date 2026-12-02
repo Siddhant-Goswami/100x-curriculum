@@ -12,31 +12,24 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="The 100x brain has a task for you">
 <meta name="twitter:description" content="The 100x brain has a task for you">
-<meta name="theme-color" content="#04060A">
+<meta name="theme-color" content="#F4F3EF">
 <script src="/analytics.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- The look is the Cohort 9 page's: paper, Inter, mono labels, coral for the one action. Most visitors open this in
+     Instagram's in-app browser on a phone, so the page asks only this site for files: the two fonts are its own
+     (/fonts, swapped in when they arrive) and the brain is drawn on a plain 2D canvas, no 3D library. -->
 <link rel="stylesheet" href="/me-md/style.css">
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
 <script type="module" src="/me-md/app.js"></script>
 </head>
 <body class="at-intro">
-<div id="sky" aria-hidden="true"><div class="orb"></div></div>
-<canvas id="gl" aria-hidden="true"></canvas>
+<div id="sky" aria-hidden="true"><div class="orb"><svg viewBox="391 7 26 24.5"><path d="M404 8l3.5 7.6 8.2.9-6.1 5.6 1.7 8.1-7.3-4.2-7.3 4.2 1.7-8.1-6.1-5.6 8.2-.9z"/></svg></div></div>
 <canvas id="c2" aria-hidden="true" hidden></canvas>
-<div id="veil" aria-hidden="true"></div>
-<div id="flash" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 
 <!-- Stage 1: the brain -->
 <section id="intro" aria-labelledby="introTitle">
   <h1 id="introTitle">The <i>100x</i> brain has a task for you.</h1>
   <button id="tap" type="button">
-    <span class="tapcue"><span class="ring" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span><span class="tapword">Tap the brain</span></span>
+    <span class="tapcue"><span class="ring" aria-hidden="true"></span><span class="tapword">Tap the brain</span></span>
   </button>
 </section>
 
@@ -44,30 +37,19 @@
 <section id="cardStage" aria-label="Your task card" hidden>
   <div class="fit" id="fit">
     <div class="cw" id="cw">
-      <div class="aura" aria-hidden="true"></div>
       <div class="float">
         <div class="tilt" id="tilt">
           <div class="flip" id="flip">
             <button class="face down" id="faceDown" type="button" aria-label="Turn the card over">
-              <span class="holo" aria-hidden="true"></span>
-              <span class="foil" aria-hidden="true"></span>
-              <span class="glare" aria-hidden="true"></span>
-              <span class="rim" aria-hidden="true"></span>
-              <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-              <span class="mark" aria-hidden="true"><i>100x</i></span>
+              <span class="mark" aria-hidden="true">100<b>x</b></span>
               <svg id="sigil" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
               <span class="taskword" aria-hidden="true">TASK</span>
               <span class="serial mono" data-id aria-hidden="true"></span>
             </button>
             <div class="face up" id="faceUp" inert>
-              <span class="holo" aria-hidden="true"></span>
-              <span class="foil" aria-hidden="true"></span>
-              <span class="glare" aria-hidden="true"></span>
-              <span class="rim" aria-hidden="true"></span>
-              <span class="burnin" aria-hidden="true"></span>
               <div class="content">
                 <p class="kicker"><span class="dot" aria-hidden="true"></span>Task from the 100x brain</p>
-                <h2 id="cardTitle">Write your <span class="grad">me.md</span></h2>
+                <h2 id="cardTitle">Write your <span class="co">me.md</span></h2>
                 <p class="lede">Teach an AI how you judge what is worth your time.</p>
                 <ol class="items">
                   <li><b aria-hidden="true">01</b><span>Your North Star: one sentence</span></li>
@@ -92,13 +74,12 @@
 <main id="work" hidden>
   <header id="badge">
     <div class="bcard">
-      <span class="bholo" aria-hidden="true"></span>
       <svg class="bsig" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
       <span class="btext"><b>Write your me.md</b><span class="mono" data-id></span></span>
       <span class="bcount mono" id="bcount">0 of 5</span>
     </div>
     <div class="bprog" id="bprog" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
-      <i style="--c:var(--chapter)"></i><i style="--c:var(--idea)"></i><i style="--c:var(--howto)"></i><i style="--c:var(--lecture)"></i><i style="--c:var(--thread)"></i>
+      <i></i><i></i><i></i><i></i><i></i>
     </div>
   </header>
 
@@ -106,7 +87,7 @@
 
   <ol id="steps">
     <!-- 1 -->
-    <li class="step" data-step="1" style="--c:var(--chapter)">
+    <li class="step" data-step="1">
       <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s1">
         <span class="num" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
         <span class="hl">Write your North Star</span>
@@ -130,7 +111,7 @@
     </li>
 
     <!-- 2 -->
-    <li class="step" data-step="2" style="--c:var(--idea)">
+    <li class="step" data-step="2">
       <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s2">
         <span class="num" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
         <span class="hl">List ten things you saved a month ago</span>
@@ -163,7 +144,7 @@
     </li>
 
     <!-- 3 -->
-    <li class="step" data-step="3" style="--c:var(--howto)">
+    <li class="step" data-step="3">
       <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s3">
         <span class="num" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
         <span class="hl">Mark what you really used</span>
@@ -181,7 +162,7 @@
     </li>
 
     <!-- 4 -->
-    <li class="step" data-step="4" style="--c:var(--lecture)">
+    <li class="step" data-step="4">
       <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s4">
         <span class="num" aria-hidden="true"><span>4</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
         <span class="hl">Round 1: let an AI guess</span>
@@ -213,7 +194,7 @@
     </li>
 
     <!-- 5 -->
-    <li class="step" data-step="5" style="--c:var(--thread)">
+    <li class="step" data-step="5">
       <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s5">
         <span class="num" aria-hidden="true"><span>5</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
         <span class="hl">Ask it why</span>
@@ -239,7 +220,7 @@
   </ol>
 
   <section id="file" aria-labelledby="fileTitle">
-    <h2 id="fileTitle">Your <span class="grad">me.md</span></h2>
+    <h2 id="fileTitle">Your <span class="co">me.md</span></h2>
     <p class="sub">It builds itself as you go.</p>
     <div class="filewin" id="filewin">
       <div class="fbar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">me.md</span><span class="mono fchars" id="fchars"></span></div>

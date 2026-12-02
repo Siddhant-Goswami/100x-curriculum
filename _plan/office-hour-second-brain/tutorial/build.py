@@ -168,6 +168,23 @@ fills = {
 }
 for k, v in GEN.items():
     fills["{{p_" + k + "}}"] = esc(v)
+# the first screen's road walks the steps below; the last screen is the same task on both pages
+fills["{{hero}}"] = shell.hero(
+    kick="Tutorial · real saves, real AI replies",
+    h1='Teach an AI your judgment in <span class="grad">three rounds.</span>',
+    dek="Same AI. One file. It went from <b>−2 of 25</b> to <b>9 of 10</b>, because only the file changed.",
+    stops=[("#t1", "tick", "Round 1", "Guess what I used", ""),
+           ("#t2", "flag", "Step 1", "Check the North Star", ""),
+           ("#t3", "why", "Step 2", "Ask why", ""),
+           ("#t4", "loop", "Rounds 2 and 3", "Watch the file learn", ""),
+           ("#t5", "eye", "Step 3", "Blind test", ""),
+           ("#t6", "spark", "Step 4", "Use it once", "")],
+    star=("#t7", "The result", "My me.md"),
+    start=("#t1", "Play round 1"), note="7 steps, about 5 minutes", skip_ev="tut-hero", label="The tutorial, in six stops")
+fills["{{closer}}"] = shell.closer(
+    sid="t8", ev="tut-end",
+    lede="Write your me.md and send it by Saturday 5 December. You get my feedback, and access to the 100x second brain.",
+    other=(f"{shell.BASE}/", "Read the office hour notes →", "tut-end-notes"))
 t = (HERE / "page.html").read_text()
 for k, v in fills.items():
     assert k in t, k
