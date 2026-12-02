@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A task from the 100x brain | 100xEngineers</title>
+<meta name="description" content="The 100x brain has a task for you">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="100xEngineers">
+<meta property="og:title" content="The 100x brain has a task for you">
+<meta property="og:description" content="The 100x brain has a task for you">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The 100x brain has a task for you">
+<meta name="twitter:description" content="The 100x brain has a task for you">
+<meta name="theme-color" content="#04060A">
+<script src="/analytics.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/me-md/style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="/me-md/app.js"></script>
+</head>
+<body class="at-intro">
+<div id="sky" aria-hidden="true"><div class="orb"></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="c2" aria-hidden="true" hidden></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<!-- Stage 1: the brain -->
+<section id="intro" aria-labelledby="introTitle">
+  <h1 id="introTitle">The <i>100x</i> brain has a task for you.</h1>
+  <button id="tap" type="button">
+    <span class="tapcue"><span class="ring" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span><span class="tapword">Tap the brain</span></span>
+  </button>
+</section>
+
+<!-- Stage 2: the card -->
+<section id="cardStage" aria-label="Your task card" hidden>
+  <div class="fit" id="fit">
+    <div class="cw" id="cw">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="float">
+        <div class="tilt" id="tilt">
+          <div class="flip" id="flip">
+            <button class="face down" id="faceDown" type="button" aria-label="Turn the card over">
+              <span class="holo" aria-hidden="true"></span>
+              <span class="foil" aria-hidden="true"></span>
+              <span class="glare" aria-hidden="true"></span>
+              <span class="rim" aria-hidden="true"></span>
+              <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+              <span class="mark" aria-hidden="true"><i>100x</i></span>
+              <svg id="sigil" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+              <span class="taskword" aria-hidden="true">TASK</span>
+              <span class="serial mono" data-id aria-hidden="true"></span>
+            </button>
+            <div class="face up" id="faceUp" inert>
+              <span class="holo" aria-hidden="true"></span>
+              <span class="foil" aria-hidden="true"></span>
+              <span class="glare" aria-hidden="true"></span>
+              <span class="rim" aria-hidden="true"></span>
+              <span class="burnin" aria-hidden="true"></span>
+              <div class="content">
+                <p class="kicker"><span class="dot" aria-hidden="true"></span>Task from the 100x brain</p>
+                <h2 id="cardTitle">Write your <span class="grad">me.md</span></h2>
+                <p class="lede">Teach an AI how you judge what is worth your time.</p>
+                <ol class="items">
+                  <li><b aria-hidden="true">01</b><span>Your North Star: one sentence</span></li>
+                  <li><b aria-hidden="true">02</b><span>Ten things you saved a month ago, marked</span></li>
+                  <li><b aria-hidden="true">03</b><span>One round: let an AI guess, then ask it why</span></li>
+                </ol>
+                <p class="due"><span class="lab">Due</span> Saturday 5 December</p>
+                <p class="get"><span class="lab">You get:</span> my feedback on your me.md, and access to the 100x second brain</p>
+                <p class="serialrow"><span class="bars" aria-hidden="true"></span><span class="serial mono"><span class="sr">Task ID </span><span data-id></span></span></p>
+                <button id="accept" class="btn-accept" type="button"><span>Accept the task</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p id="cardHint" aria-hidden="true">Tap to turn it over</p>
+</section>
+
+<!-- Stage 3: the workbench -->
+<main id="work" hidden>
+  <header id="badge">
+    <div class="bcard">
+      <span class="bholo" aria-hidden="true"></span>
+      <svg class="bsig" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <span class="btext"><b>Write your me.md</b><span class="mono" data-id></span></span>
+      <span class="bcount mono" id="bcount">0 of 5</span>
+    </div>
+    <div class="bprog" id="bprog" role="progressbar" aria-label="Steps done" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+      <i style="--c:var(--chapter)"></i><i style="--c:var(--idea)"></i><i style="--c:var(--howto)"></i><i style="--c:var(--lecture)"></i><i style="--c:var(--thread)"></i>
+    </div>
+  </header>
+
+  <p class="worklede">Five steps. It saves as you go, so you can come back later.</p>
+
+  <ol id="steps">
+    <!-- 1 -->
+    <li class="step" data-step="1" style="--c:var(--chapter)">
+      <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s1">
+        <span class="num" aria-hidden="true"><span>1</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span class="hl">Write your North Star</span>
+        <span class="st" data-st></span>
+      </button></h2>
+      <div class="step-body" id="s1"><div class="inner">
+        <p class="sub">Six months from now. Fill the four gaps.</p>
+        <p class="ns" id="ns">
+          By <span class="nw"><label class="slot"><span class="sr">Month and year</span><input id="nsWhen" data-k="when" type="text" placeholder="month and year" autocomplete="off" enterkeyhint="next"></label>,</span>
+          I am <label class="slot"><span class="sr">What you become</span><input id="nsBecome" data-k="become" type="text" placeholder="what you become" autocomplete="off" enterkeyhint="next"></label>
+          doing <label class="slot"><span class="sr">What you will be doing</span><input id="nsDoing" data-k="doing" type="text" placeholder="what you will be doing" autocomplete="off" enterkeyhint="next"></label>
+          at <span class="nw"><label class="slot"><span class="sr">A number someone else can check</span><input id="nsNumber" data-k="number" type="text" placeholder="a number someone else can check" autocomplete="off" enterkeyhint="done"></label>.</span>
+        </p>
+        <p class="eg">Like: By June 2027, I am a freelance designer doing AI websites for local shops at 10 paying clients.</p>
+        <div class="actions">
+          <button class="btn ghost" type="button" data-copy="1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Check it with AI</button>
+          <button class="btn primary" type="button" data-done="1">Lock it in</button>
+        </div>
+        <div class="say" data-say="1" role="status"></div>
+      </div></div>
+    </li>
+
+    <!-- 2 -->
+    <li class="step" data-step="2" style="--c:var(--idea)">
+      <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s2">
+        <span class="num" aria-hidden="true"><span>2</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span class="hl">List ten things you saved a month ago</span>
+        <span class="st" data-st></span>
+      </button></h2>
+      <div class="step-body" id="s2"><div class="inner">
+        <p class="sub">Look where you save things:</p>
+        <ul class="where">
+          <li>X bookmarks</li><li>LinkedIn saved posts</li><li>Instagram saved</li><li>YouTube Watch later</li><li>Browser history</li>
+        </ul>
+        <div class="how">
+          <p><b class="n">a</b>Copy this prompt into a new chat. Paste your ten saves under it.</p>
+          <button class="btn ghost" type="button" data-copy="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy the prompt</button>
+          <div class="say" data-say="2c" role="status"></div>
+        </div>
+        <div class="how">
+          <p><b class="n">b</b><label for="paste">Paste the AI's lines here.</label></p>
+          <textarea id="paste" class="ph-no-capture" rows="3" placeholder="One line per thing you saved"></textarea>
+          <button class="btn ghost small" type="button" id="toRows" hidden>Turn into rows</button>
+        </div>
+        <div id="rows" class="rows ph-no-capture" aria-label="Your saved things"></div>
+        <button class="btn add" type="button" id="addRow">+ Add a line</button>
+        <label class="dates"><span>When did you save them? <em>Optional</em></span><input id="dates" type="text" placeholder="like 1 to 5 November" autocomplete="off"></label>
+        <div class="actions">
+          <span class="count mono" id="rowCount">0 of 10</span>
+          <button class="btn primary" type="button" data-done="2">Next: mark them</button>
+        </div>
+        <div class="say" data-say="2" role="status"></div>
+      </div></div>
+    </li>
+
+    <!-- 3 -->
+    <li class="step" data-step="3" style="--c:var(--howto)">
+      <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s3">
+        <span class="num" aria-hidden="true"><span>3</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span class="hl">Mark what you really used</span>
+        <span class="st" data-st></span>
+      </button></h2>
+      <div class="step-body" id="s3"><div class="inner">
+        <p class="callout">Do this before any AI sees the list.</p>
+        <div id="marks" class="marks ph-no-capture"></div>
+        <p class="maxline">This round can score up to <b class="mono" id="maxN">0</b></p>
+        <div class="actions">
+          <button class="btn primary" type="button" data-done="3">Next: round 1</button>
+        </div>
+        <div class="say" data-say="3" role="status"></div>
+      </div></div>
+    </li>
+
+    <!-- 4 -->
+    <li class="step" data-step="4" style="--c:var(--lecture)">
+      <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s4">
+        <span class="num" aria-hidden="true"><span>4</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span class="hl">Round 1: let an AI guess</span>
+        <span class="st" data-st></span>
+      </button></h2>
+      <div class="step-body" id="s4"><div class="inner">
+        <div class="how">
+          <p><b class="n">a</b>Copy this into a new chat. It sees your North Star and your list, not your marks.</p>
+          <button class="btn ghost" type="button" data-copy="4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy the round 1 prompt</button>
+          <div class="say" data-say="4c" role="status"></div>
+        </div>
+        <div class="how">
+          <p><b class="n">b</b>It replies with numbers. Tap the ones it picked.</p>
+          <div id="picks" class="picks ph-no-capture" role="group" aria-label="What the AI picked"></div>
+          <div class="pickmore">
+            <button class="btn chipbtn" type="button" id="none" aria-pressed="false">It picked none</button>
+            <label class="pp"><span>Or paste its reply</span><input id="pickPaste" type="text" inputmode="numeric" placeholder="like 2, 5, 7" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="score" id="score">
+          <p class="big" aria-live="polite">It scored <b class="mono" id="sNum">0</b> of <b class="mono" id="sMax">0</b></p>
+          <p class="rule">Each pick earns its mark. A pick you never used costs 1 point.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-done="4">Lock the score</button>
+        </div>
+        <div class="say" data-say="4" role="status"></div>
+      </div></div>
+    </li>
+
+    <!-- 5 -->
+    <li class="step" data-step="5" style="--c:var(--thread)">
+      <h2 class="step-h"><button class="step-head" type="button" aria-expanded="false" aria-controls="s5">
+        <span class="num" aria-hidden="true"><span>5</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span class="hl">Ask it why</span>
+        <span class="st" data-st></span>
+      </button></h2>
+      <div class="step-body" id="s5"><div class="inner">
+        <div class="how">
+          <p><b class="n">a</b>Copy this into a new chat. It reads your round and says how you judge.</p>
+          <button class="btn ghost" type="button" data-copy="5"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy the prompt</button>
+          <div class="say" data-say="5c" role="status"></div>
+        </div>
+        <div class="how">
+          <p><b class="n">b</b><label for="judge">Paste its lines here. This is how you judge.</label></p>
+          <textarea id="judge" class="ph-no-capture" rows="4" placeholder="One line each"></textarea>
+          <p class="note">Correct anything that is not you.</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-done="5">Done</button>
+        </div>
+        <div class="say" data-say="5" role="status"></div>
+      </div></div>
+    </li>
+  </ol>
+
+  <section id="file" aria-labelledby="fileTitle">
+    <h2 id="fileTitle">Your <span class="grad">me.md</span></h2>
+    <p class="sub">It builds itself as you go.</p>
+    <div class="filewin" id="filewin">
+      <div class="fbar" aria-hidden="true"><i></i><i></i><i></i><span class="mono">me.md</span><span class="mono fchars" id="fchars"></span></div>
+      <pre id="md" class="ph-no-capture" tabindex="0" aria-label="Your me.md"></pre>
+    </div>
+    <div class="actions left">
+      <button class="btn ghost" type="button" id="copyMd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copy</button>
+      <button class="btn ghost" type="button" id="dlMd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>Download me.md</button>
+    </div>
+    <div class="say" data-say="file" role="status"></div>
+    <p class="seeone">Want to see a finished one? <a href="/office-hour/second-brain/tutorial">See how I did mine</a></p>
+  </section>
+
+  <section id="sendBox" aria-label="Send">
+    <button class="btn-send" type="button" id="send"><span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path d="M8.9 8.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.2.3 0 .6.5.9 1.3 1.7 2.3 2.2.3.1.4.1.6-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .5-.2 1.2-.9 1.5-.6.3-1.4.4-3.3-.4-2-.9-3.5-2.9-3.8-3.4-.3-.4-.9-1.4-.9-2.4 0-.9.4-1.4.6-1.6z"/></svg></span><span>Send to 100x on WhatsApp</span></button>
+    <p class="sendnote mono">Task ID <span data-id></span></p>
+    <div class="say big" data-say="send" role="status"></div>
+    <div id="sent" hidden>
+      <div class="sentmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div>
+      <p class="sentt">Task sent.</p>
+      <p>Your feedback comes back on WhatsApp.</p>
+      <p class="small">WhatsApp did not open? Tap the button again.</p>
+    </div>
+  </section>
+
+  <footer id="foot">
+    <button type="button" id="reset" class="linkbtn">Start over</button>
+  </footer>
+</main>
+
+<noscript><p class="nojs">This page needs JavaScript to hand you the task.</p></noscript>
+</body>
+</html>
