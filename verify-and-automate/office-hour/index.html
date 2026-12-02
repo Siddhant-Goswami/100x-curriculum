@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start your second brain: office hour notes | 100xEngineers</title>
+<meta name="description" content="Notes and a tutorial from the office hour after the Verify and Automate Your Work masterclass, 2 December 2026: a minimum viable brain, your me.md file, records scored from -1 to 10, and how to send your me.md for feedback by Saturday 5 December.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+
+/* the tutorial chapter, and the me.md box at the end */
+body.read .chap{margin:72px 0 30px;padding-top:30px;border-top:1px solid var(--line)}
+body.read .chap .cl{font-size:15px;font-weight:500;color:var(--coral-ink);margin:0 0 6px}
+body.read .chap .ct{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:0 0 10px}
+body.read .chap .cs{color:var(--ink3);margin:0}
+@media (max-width:640px){body.read .chap .ct{font-size:27px}}
+/* prompts wrap instead of scrolling sideways, and each one has a copy button */
+body.read pre.code{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;margin:0 0 18px;padding:14px 16px 14px;font:13.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+body.read pre.code code{background:none;padding:0;border:0;color:inherit;font:inherit;white-space:inherit}
+body.read pre.code .cp{float:right;margin:-4px -6px 6px 10px;border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--code-ink);border-radius:7px;padding:3px 10px;font:500 12px var(--sans);cursor:pointer}
+body.read pre.code .cp:hover{background:rgba(255,255,255,.1)}
+body.read table.dials td:first-child{white-space:normal}
+.mebox{margin:14px 0 18px}
+.mebox label{display:block;font-size:14px;color:var(--ink2);margin:0 0 6px}
+.mebox textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:12px 14px;font:13.5px/1.55 var(--mono);resize:vertical;min-height:300px}
+.mebox textarea:focus{outline:none;border-color:var(--line2)}
+.mebox .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:8px 14px;font:500 14px var(--sans);cursor:pointer}
+.gbtn:hover{border-color:var(--line2)}
+.mebox .msg{font-size:14px;color:var(--ink3);min-height:1.3em;margin:8px 0 0}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="w16-office-hour" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/verify-and-automate/">100x<b>·</b><span>Masterclass</span></a>
+  <nav aria-label="Session pages"><a href="/verify-and-automate/">Masterclass</a><a href="/verify-and-automate/office-hour/" aria-current="page">Office hour</a><a href="#tutorial">Tutorial</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Office hour notes · After the masterclass · 2 December 2026</p>
+  <h1>Start your second brain with one file.</h1>
+  <p class="dek">We counted what we saved against what we used, then wrote me.md live: a North Star, and real examples scored from minus one to ten.</p>
+</div>
+
+<p>On Sunday, at the masterclass, we sorted our tasks by who can check them (<a href="/verify-and-automate/">the notes</a>). This office hour was smaller, and hands-on. On my screen the whole time: the 100x brain, four years of lectures linked into one map I can ask questions. My bet: someone who works with two brains, their own and one an LLM can read, will beat someone who works with one. Today we started yours.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>Start from one task</h2>
+<p>How much of your week can AI do? Sunday's answer still holds. Every job is a bundle of tasks, so write each one small and specific. Not "I lead marketing", but "review weekly revenue and spending" or "run the weekly leadership meeting".</p>
+<p>Then ask of each task: how would I check it was done well?</p>
+<ul class="pt">
+  <li><b>By a rule.</b> A rule can say yes or no.</li>
+  <li><b>By criteria.</b> No single rule, but you can list what a good one has. What makes an email good? A short video?</li>
+  <li><b>By judgment.</b> Only a person can say.</li>
+</ul>
+<p>Sunday's map page sorts them for you, free: write your tasks on <a href="/w16" target="_blank" rel="noopener">your map</a> and press <b>Sort my week</b>. Then pick one task. That one task is where your plan starts.</p>
+<p class="pull">Everything starts from the task.</p>
+<p>I picked one of mine.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>109 saved, 15 used</h2>
+<p>My task: find the signal in the noise. For every batch I teach, I read what is new in AI and pick the few updates worth teaching. In 2022 that was easy. Now anyone can automate a newsletter, so there is far more to read and less of it is worth reading.</p>
+<p>So I asked the room:</p>
+<blockquote class="q9">"Out of 109 posts I saved last month, how many did I actually use?"</blockquote>
+<p>The chat guessed 4, 5, 10 and 15. The answer was 15. Of the 109, 22 still mattered a month later, and 15 I actually used, in a lecture or somewhere else. Then I asked for your number. Most of the chat was under one in ten.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 210" role="img" aria-label="Three bars, getting shorter. 109 posts saved in one month. 22 that mattered. 15 used in a lecture or somewhere else.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-card" x="200" y="34" width="520" height="40" rx="8"/>
+    <rect class="f-prob" x="200" y="94" width="105" height="40" rx="8"/>
+    <rect class="f-act" x="200" y="154" width="72" height="40" rx="8"/>
+  </g>
+  <g class="tx">
+    <text x="180" y="60" class="m r">109 saved</text>
+    <text x="180" y="120" class="m r">22 mattered</text>
+    <text x="180" y="180" class="m r">15 used</text>
+    <text x="460" y="60" class="xxs c-mute">in one month</text>
+    <text x="325" y="120" class="xxs c-mute l">looked back at them a month later</text>
+    <text x="292" y="180" class="xxs c-mute l">in a lecture, or somewhere else</text>
+  </g>
+</svg>
+<figcaption>The chat's own numbers looked the same: most of what we save, we never use.</figcaption>
+</figure>
+<p>Then I scrolled my live bookmarks. An interview with the head of Anthropic: useful, and I will probably never use it. Far down, one research paper on LLM memory that I did use, for a whole lecture.</p>
+<p>Why does this happen? When you save a post, you cannot see the future, so you cannot know if you will use it. But a month later, you can look at the past. Your saved posts, watch-later videos and browser history are all there. Count how many you used.</p>
+<p>So how do you find the signal, when every creator tells you everything is worth saving?</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>Start with a minimum viable brain</h2>
+<p>My answer: write down how you judge, so an LLM can filter for you. The 100x brain is exactly that. It is a <b>second brain</b>: what I know, written down so an LLM can judge the way I do.</p>
+<p>It took me four years, so do not start there. Founders in the room knew the word MVP: minimum viable product. It is the smallest product that is still useful, built to test the idea before you spend your savings. Start with a <b>minimum viable brain</b>: the smallest second brain that is still useful. It is three files: me.md, now.md and told.md.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 250" role="img" aria-label="Three files side by side. me.md is highlighted and holds two lines: my North Star, and how I judge what is worth my time. now.md holds what I am working on this week. told.md holds what it must always follow.">
+  <g class="ln" filter="url(#wob)">
+    <path class="f-act" d="M40 30 H218 L250 62 V220 H40 Z"/>
+    <path class="f-det" d="M300 30 H478 L510 62 V220 H300 Z"/>
+    <path class="f-det" d="M560 30 H688 L720 62 V220 H560 Z"/>
+  </g>
+  <g class="tx">
+    <text x="145" y="80" class="m c-act">me.md</text>
+    <text x="145" y="128" class="xxs">my North Star</text>
+    <text x="145" y="160" class="xxs">how I judge what</text>
+    <text x="145" y="182" class="xxs">is worth my time</text>
+    <text x="405" y="80" class="m c-det">now.md</text>
+    <text x="405" y="128" class="xxs c-mute">what I am working on</text>
+    <text x="405" y="150" class="xxs c-mute">this week</text>
+    <text x="640" y="80" class="m c-det">told.md</text>
+    <text x="640" y="128" class="xxs c-mute">what it must</text>
+    <text x="640" y="150" class="xxs c-mute">always follow</text>
+  </g>
+</svg>
+<figcaption>Three files. Today we wrote only the first one.</figcaption>
+</figure>
+<p>The <b>.md</b> stands for Markdown: a plain text file. LLMs read it well. Notepad, TextEdit or any notes app can write one, and the box at the end of this page writes the file for you.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Line one of me.md: your North Star</h2>
+<p>We built the first file live. me.md holds two things: your North Star, and how you judge what is worth your time. The North Star comes first.</p>
+<p>It is your goal for the next six months, in one sentence. It has a date, what you will become, what you will do, and a number someone else can check. Mine, typed live:</p>
+<blockquote class="q9">"By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now."</blockquote>
+<p>In June 2027, anyone can count the students.</p>
+<p>Why start here? Because your North Star decides what is signal. A post about a company that helps others train an LLM on their own data: is it worth my time? Yes, because I teach people to apply AI. An LLM that reads my North Star can make the same call.</p>
+<p class="pull">Your North Star is the filter.</p>
+<p>The second line is harder. How do you judge what is worth your time?</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>In the hot seat: reaching wealthy clients</h2>
+<p>One person volunteered to work through theirs live. They work in sales at a bank. Their goal: find new wealthy clients without the field team doing all the legwork. These are high net worth individuals (HNIs), people worth more than ₹50 crore. Later, they want the same clients for their own real estate business, in the luxury segment.</p>
+<p>We wrote the steps on the board.</p>
+<ol>
+  <li><b>Who.</b> HNIs worth more than ₹50 crore.</li>
+  <li><b>How to reach them.</b> An email with a phone number. HNIs rarely answer calls, so the email goes first.</li>
+  <li><b>The pitch.</b> How we would manage and grow their money.</li>
+</ol>
+<p>My first question: where did your current customers come from, and which pitch made them say yes? I wanted the first line that made someone curious enough to talk.</p>
+<p>The answer so far: a contact tool on LinkedIn gave names and emails, but many were out of date. The few that worked came through referrals. The pitch itself had not been tried yet.</p>
+<p>My advice: at this level, cold will not work; warm will. Referrals, and the groups where such people already meet, like YPO (the Young Presidents' Organization). Get one or two real meetings. Then capture what happens. What exactly do you capture?</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>One record: pitch, meeting, verdict</h2>
+<p>For every meeting, keep three things.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 250" role="img" aria-label="Three boxes in a row joined by arrows. The pitch, what you sent. The meeting, its transcript. The verdict: yes, maybe or no. A bracket under all three says: one record.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-card" x="30" y="40" width="190" height="110" rx="10"/>
+    <rect class="f-card" x="285" y="40" width="190" height="110" rx="10"/>
+    <rect class="f-act" x="540" y="40" width="190" height="110" rx="10"/>
+    <path class="arw" d="M226 95 H277" marker-end="url(#ah)"/>
+    <path class="arw" d="M481 95 H532" marker-end="url(#ah)"/>
+    <path class="dash ink" d="M40 184 V198 H720 V184"/>
+  </g>
+  <g class="tx">
+    <text x="125" y="88" class="m">the pitch</text>
+    <text x="125" y="120" class="xxs c-mute">what you sent</text>
+    <text x="380" y="88" class="m">the meeting</text>
+    <text x="380" y="120" class="xxs c-mute">its transcript</text>
+    <text x="635" y="88" class="m c-act">the verdict</text>
+    <text x="635" y="120" class="xxs">yes · maybe · no</text>
+    <text x="380" y="232" class="m">one record</text>
+  </g>
+</svg>
+<figcaption>What you sent, what was said, and how it ended.</figcaption>
+</figure>
+<p>The verdict is yes, no, or maybe. "I like it, but I am travelling; let's meet next quarter" is a maybe. Together, the three are one <b>record</b>.</p>
+<p>The more records you have, the better an LLM can judge from them. Five is a good start.</p>
+<p>Notice the shape. It is my saved posts again. A post, and whether I used it. A pitch, and whether they said yes. What you did, and what happened later.</p>
+<p>But how does an LLM learn anything from five records?</p>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Score it, from minus one to ten</h2>
+<p>How do you write judgment down? With a number. I opened the session by asking how you feel, from 1 to 10. Same move. A feeling is hard to teach. A number is easy.</p>
+<p>For my saved posts, each post gets a number for what happened to it.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 220" role="img" aria-label="A number line from minus 1 to 10. Minus 1: AI slop or a rumour. 0: harmless, never used. 5: I will use it someday. 10: I used it.">
+  <g class="ln" filter="url(#wob)">
+    <path class="arw" d="M50 100 H730" marker-end="url(#ah)"/>
+    <circle class="badge act" cx="70" cy="100" r="9"/>
+    <circle class="badge" cx="130" cy="100" r="9"/>
+    <circle class="badge" cx="400" cy="100" r="9"/>
+    <circle class="badge" cx="670" cy="100" r="9"/>
+  </g>
+  <g class="tx">
+    <text x="70" y="70" class="m c-act">−1</text>
+    <text x="130" y="70" class="m">0</text>
+    <text x="400" y="70" class="m">5</text>
+    <text x="670" y="70" class="m">10</text>
+    <text x="70" y="144" class="xs c-act">AI slop,</text>
+    <text x="70" y="170" class="xs c-act">a rumour</text>
+    <text x="160" y="144" class="xs c-mute l">harmless,</text>
+    <text x="160" y="170" class="xs c-mute l">never used</text>
+    <text x="400" y="144" class="xs">I will use it</text>
+    <text x="400" y="170" class="xs">someday</text>
+    <text x="670" y="144" class="xs">I used it</text>
+  </g>
+</svg>
+<figcaption>Each post gets a number for what happened to it. The worst gets less than zero.</figcaption>
+</figure>
+<p>Then the test, the exercise I gave my students this week. An LLM reads my me.md and ten saved posts, without my numbers, and picks the ones I would use. Each pick earns that post's number. It picks one I used: +10. It picks slop: −1. The total says how close its judgment is to mine.</p>
+<p>The big AI labs train their LLMs on scores like these; this is the smallest version. I have read research on LLM memory for four years. One idea held up: an LLM learns well from anything you can check and score. What is usually missing is good examples.</p>
+<p>The pitch works the same way.</p>
+<table class="dials">
+  <tr><th></th><th>My saved posts</th><th>The pitch</th></tr>
+  <tr><td>Gets a number</td><td>Each post</td><td>Each pitch</td></tr>
+  <tr><td>The number says</td><td>Did I use it?</td><td>Did they say yes?</td></tr>
+  <tr><td>The scale</td><td>−1 to 10</td><td>0 to 10. A yes is 10; a maybe who loved it, 8.</td></tr>
+</table>
+<p>You pick the scale, and it gets sharper over time. Score every record yourself: no LLM does this step. The scored records go into me.md, under your North Star. The LLM does not remember you from one chat to the next. It judges from what you paste, so the file is the memory. Five scored pitches is enough to start. Then what?</p>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>Ask before the next meeting</h2>
+<p>Now the sixth pitch: a new HNI, a draft pitch, a meeting next week. Before the meeting:</p>
+<ol>
+  <li>Open any LLM chat. Paste your me.md and say: this is my second brain, use it to judge.</li>
+  <li>Paste the draft pitch, and who the client is, so it can compare them with your five records.</li>
+  <li>Ask: going by my records, how will this pitch likely land? Score it out of 10.</li>
+</ol>
+<p>It answers from your records: say, 8 out of 10. That is a <b>simulation</b>: the meeting played out on paper, before the real one.</p>
+<p>Is 8 good enough?</p>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>Keep going until 10 out of 10</h2>
+<p>You could rewrite the pitch and ask again, by hand, ten times. Or you set the goal once:</p>
+<blockquote class="q9">"Don't stop until this pitch scores 10 out of 10."</blockquote>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="me.md and a draft pitch go into the LLM. The LLM scores the pitch, 8 out of 10, rewrites it, and scores it again, round and round. When the score is 10 out of 10, the pitch comes out and you send it.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-det" x="20" y="40" width="150" height="60" rx="10"/>
+    <rect class="f-card" x="20" y="130" width="150" height="60" rx="10"/>
+    <path class="arw" d="M176 70 L262 108" marker-end="url(#ah)"/>
+    <path class="arw" d="M176 160 L262 128" marker-end="url(#ah)"/>
+    <rect class="f-prob" x="270" y="80" width="200" height="80" rx="12"/>
+    <path class="arw c-prob" d="M420 166 C420 240 320 240 320 172" marker-end="url(#ahv)"/>
+    <path class="arw c-act" d="M478 120 H590" marker-end="url(#ahc)"/>
+    <rect class="f-act" x="598" y="90" width="140" height="60" rx="10"/>
+  </g>
+  <g class="tx">
+    <text x="95" y="77" class="m c-det">me.md</text>
+    <text x="95" y="167" class="m">draft pitch</text>
+    <text x="370" y="114" class="m c-prob">LLM</text>
+    <text x="370" y="142" class="xs c-prob">scores it: 8 / 10</text>
+    <text x="370" y="258" class="xs c-prob">rewrite, score again</text>
+    <text x="534" y="108" class="xs c-act">10 / 10</text>
+    <text x="668" y="126" class="m c-act">you send it</text>
+  </g>
+</svg>
+<figcaption>You stop rewriting by hand. You write the goal and the score.</figcaption>
+</figure>
+<p>A goal, a score, and the LLM trying again until it reaches the goal: that is a <b>loop</b>. You stop doing the work. You design the goal. In a free chat, you keep it going: paste the rewrite back and ask again. Some AI tools can keep going on their own for hours.</p>
+<ul class="pt">
+  <li><b>Give it time.</b> For a client worth ₹50 crore, I would let it run for 24 hours. Long runs cost money, and here it is worth it.</li>
+  <li><b>Give it tools.</b> Claude has <b>connectors</b>: links to other apps, so it can send an email or make a doc or a deck. LinkedIn and your contact tool can be linked the same way.</li>
+  <li><b>Give it your brain.</b> As me.md grows, turn it into a <b>skill</b>: a set of files Claude or ChatGPT keeps and opens only when the task needs it. Type "Create a skill for my second brain", then paste me.md.</li>
+</ul>
+<p>My own skills grow the same way. One is built from The Mom Test, a book on asking better questions in customer conversations. It holds my rules and examples of good and bad questions, and every conversation I have adds to it. Before a call, I practise my questions against it.</p>
+<p>The real meeting is still the final check. Its result becomes your next record.</p>
+<p class="pull">Once it judges a little like you, collect more records.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>"What about finding the leads?"</h2>
+<p>Then the hot seat pushed back:</p>
+<blockquote class="q9">"You started from step three. Step one and step two, finding leads without referrals and getting the right contacts, are not covered."</blockquote>
+<p>Fair. Finding leads is a different job from pitching, with a different goal, so it needs its own records. The method stays the same, and it needs the same raw material: real examples of what good looks like.</p>
+<p>I picked the pitch because I have scored pitches like these before. For finding leads, there were no examples yet, and I will not make them up. An LLM that learns from made-up examples gives you made-up judgment.</p>
+<p class="pull">The task is not the bottleneck. The data is.</p>
+<p>Bring real examples of good from your own past. Then this works in any field, with any tool.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>Sell your judgment, or keep it</h2>
+<p>Why does this matter beyond one task? Look at what AI companies pay for now.</p>
+<p>Mercor, founded in 2023, finds experts: people who can judge a sales call, a legal document or a piece of code. It helps them write down how they judge, and sells that to the labs that build LLMs. By its own figures, its yearly revenue went from about $1 million to more than $2 billion in a little over two years.</p>
+<p>So you have two choices.</p>
+<table class="dials">
+  <tr><th>Sell it</th><th>Keep it</th></tr>
+  <tr><td>Join a lab, or a company like Mercor. Your judgment makes their LLMs better.</td><td>Build your own second brain and your own tools on it.</td></tr>
+</table>
+<p>At 100xEngineers we chose to keep it, and build. Either way, the raw material is the same: your judgment, written down and scored. Take ownership of your data.</p>
+</section>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Questions from the room</h2>
+<details class="acc"><summary>"Can it read my WhatsApp chats?"</summary><div class="b"><p>Yes. WhatsApp can export a chat as a file, and you can give that file to an LLM, with no live link at all. A live link is possible too. If no connector exists for an app, an LLM can write one: they are very good at writing code.</p></div></details>
+<details class="acc"><summary>"How do you build trust? Do you use sandboxes?"</summary><div class="b"><p>A sandbox is a separate, locked-down computer for an AI tool to work in. I rarely use them, because they are hard to look inside when something goes wrong. I run long jobs on computers I own, switched on all the time. Each one has its own email account, so it never touches my personal data.</p></div></details>
+<details class="acc"><summary>"Are connectors only on Claude's paid plan?"</summary><div class="b"><p>No, the free plan has connectors too. And the tutorial below needs none: any free chat will do.</p></div></details>
+<p><b>Check yourself.</b> Answer each one aloud before you open it.</p>
+<details class="acc"><summary>You score your last five pitches: three yeses, one maybe, one no. The LLM scores your next draft 8 out of 10. What do you do before the meeting?</summary><div class="b"><p>Set the goal: "Don't stop until this pitch scores 10 out of 10." In a free chat, paste each rewrite back and ask again. Then go to the meeting: its result becomes record six.</p></div></details>
+<details class="acc"><summary>A friend has no past pitches, so they ask an LLM to write twenty, and score those. What is wrong with that?</summary><div class="b"><p>Made-up examples teach made-up judgment. The data is the bottleneck, not the task. Five real pitches, scored by what really happened, beat twenty invented ones.</p></div></details>
+<details class="acc"><summary>Your job includes shortlisting resumes. What is one record, and what decides its score?</summary><div class="b"><p>One record is a resume, your call on it, and what happened later: was the person hired, and did they do well? What happened later decides the score. You never learn what happened to people you turned down, so start with the ones you shortlisted.</p></div></details>
+<details class="words"><summary>Words from this session</summary>
+<dl>
+  <dt>Second brain</dt><dd>What you know, written down so an LLM can read it and judge the way you do.</dd>
+  <dt>Minimum viable brain</dt><dd>The smallest second brain that is still useful: three files, starting with me.md.</dd>
+  <dt>Markdown (.md)</dt><dd>A plain text file. LLMs read it well; any notes app can write one.</dd>
+  <dt>Record</dt><dd>One past example: what you did, what was said, and how it ended, with your score.</dd>
+  <dt>Simulation</dt><dd>Asking an LLM, from your records, how your next attempt will likely land, before you try it for real.</dd>
+  <dt>Loop</dt><dd>A goal and a score, with the LLM trying again until it reaches the goal.</dd>
+  <dt>Connector</dt><dd>A link that lets Claude act in another app, like email or docs.</dd>
+  <dt>Skill</dt><dd>A set of files Claude or ChatGPT keeps and opens only when the task needs it.</dd>
+</dl>
+</details>
+</section>
+
+<div class="call"><p class="kick">Keep this</p><p>A second brain starts as one file, me.md. It holds your North Star and how you judge: real examples from your past, each with a score. An LLM that reads it can tell you how your next attempt will likely land, and keep improving it until it scores 10. The task is not the bottleneck; your data is.</p></div>
+
+<div class="chap" id="tutorial"><p class="cl">Tutorial</p><p class="ct">Write your me.md, then send it to me</p><p class="cs">About an hour, with any free AI chat. Five steps, then send it by Saturday 5 December.</p></div>
+
+<section class="s" id="s13"><h2><span class="n">13</span>See where you are going</h2>
+<p>By the end, you will have one file in three parts. This is mine, for my saved posts.</p>
+<pre class="code"><code># Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what is worth my time
+- Worth it: a real step forward in AI that I can teach people to use at work.
+- Not worth it: hype, and companies marketing their product.
+
+## My records, scored
+Task: pick the saved posts worth my time
+10 = I used it in a lecture or a webinar
+5 = I will use it someday, or it saved me a little time
+0 = harmless, I never used it
+-1 = AI slop, hype or a rumour
+
+1. A research paper on LLM memory · I taught a whole lecture from it · 10
+2. An interview with the head of Anthropic · useful, never used · 0
+3. ...
+4. ...
+5. ...</code></pre>
+<p>The North Star (step 15) and five scored records (step 16) are what I need to see. The lines on how you judge (step 17) make it better.</p>
+</section>
+
+<section class="s" id="s14"><h2><span class="n">14</span>Pick one task you have a past for</h2>
+<p>Pick one task, from <a href="/w16" target="_blank" rel="noopener">your map</a> or from your week. You need its past: things you did, and what happened later. Saved posts are the easiest start, because everyone has them.</p>
+<table class="dials">
+  <tr><th>What you did</th><th>What happened later</th></tr>
+  <tr><td>Saved posts</td><td>Did you use it?</td></tr>
+  <tr><td>Pitches, cold emails</td><td>Did they reply? Did they say yes?</td></tr>
+  <tr><td>Resumes you shortlisted</td><td>Who was hired, and did well?</td></tr>
+  <tr><td>Proposals</td><td>Which were signed?</td></tr>
+  <tr><td>Work you shipped</td><td>What got praised, or used?</td></tr>
+</table>
+<p>Pick one where you can find five examples today. No past for it yet? Pick another task for now. Made-up examples will not work.</p>
+</section>
+
+<section class="s" id="s15"><h2><span class="n">15</span>Write your North Star</h2>
+<p>One sentence, about six months out. "I am" or "I want to become": either works, as long as a stranger could check it on the date.</p>
+<p class="pull">By [month and year], I am [what you become] doing [what you will be doing] at [a number someone else can check].</p>
+<p>Stuck? Paste this into any AI chat with your draft. It finds what is missing and asks you questions; you write the sentence.</p>
+<pre class="code"><code>I am writing my North Star: one sentence, about six months out, in this shape:
+"By [month and year], I am [what I become] doing [what I will be doing] at [a number someone else can check]."
+
+My draft: [paste your draft]
+
+Do not write it for me. Tell me which part is missing or vague: the date, what I become, what I will be doing, or the number. Then ask me one question at a time until all four are clear. I write the final sentence myself.</code></pre>
+</section>
+
+<section class="s" id="s16"><h2><span class="n">16</span>Collect five records and score them</h2>
+<p>Write your scale first, in words: what a 10 is, what a 0 is, and what earns a −1. Then five records from your past, one line each: what you did, what happened later, your score. Any separator works.</p>
+<p>For a pitch, a line looks like this: [what I pitched, and to whom] · "I like it, but let's meet next quarter" · 8. No transcript? Write what they said in two or three lines, right after the meeting.</p>
+<p>Score every record yourself. An LLM knows what is good in general. Only you know what worked for you.</p>
+</section>
+
+<section class="s" id="s17"><h2><span class="n">17</span>Write how you judge, then test it</h2>
+<p>Now the middle part of me.md, under "How I judge". Let an LLM ask you why, then correct what it writes.</p>
+<pre class="code"><code>Below are my North Star and five records I scored myself.
+
+Ask me one short question at a time about why the high scores worked and the low ones did not. Four questions at most. Then write three lines or fewer on how I judge, in my own words from my answers. I will correct them.
+
+[paste your North Star and your records]</code></pre>
+<p>Then test it, the way I test mine. Open a new chat. Paste your me.md with one record taken out. Give it that record without its score, and ask it to guess the score.</p>
+<ul class="pt">
+  <li><b>Within two points of yours?</b> It is starting to judge the way you do.</li>
+  <li><b>Further off?</b> Ask yourself why you scored it that way. Add that reason, in a few words, under "How I judge". Try again.</li>
+</ul>
+<p>Then use it once, for real. Paste the text of the next thing. A link alone may not work: a chat may not open it.</p>
+<pre class="code"><code>Here is my me.md, my second brain. Use it to judge.
+
+[paste your me.md]
+
+Here is my next one: [paste the pitch, the draft, or the post]
+
+Going by my records, how will this likely land? Score it out of 10 and name the record that decided it. If it is my own work, improve it and score it again, until it scores 10 out of 10. If my records cannot tell you, say what is missing from them.</code></pre>
+<p>When the real result comes in, it becomes your next record.</p>
+</section>
+
+<section class="s" id="s18"><h2><span class="n">18</span>Send me your me.md by Saturday</h2>
+<p>Send your me.md by <b>Saturday 5 December</b>, and I will read every one. You get:</p>
+<ul class="pt">
+  <li><b>Feedback on your me.md,</b> from me.</li>
+  <li><b>Access to the 100x second brain:</b> four years of lectures, which you can ask anything.</li>
+</ul>
+<p>Write or paste it below. It stays in this browser until you press send. The button opens WhatsApp to the 100xEngineers team, with your file already typed in. Very long file? Download it and attach it in the same chat instead.</p>
+<div class="mebox">
+  <label for="meText">Your me.md</label>
+  <textarea id="meText" rows="16" spellcheck="false"></textarea>
+  <div class="row">
+    <button class="gbtn" type="button" id="meCopy">Copy</button>
+    <button class="gbtn" type="button" id="meSave">Download me.md</button>
+    <button class="gbtn" type="button" id="meReset">Start again</button>
+  </div>
+  <p class="msg" id="meMsg" aria-live="polite"></p>
+</div>
+<p><a class="btn" id="meSend" href="#tutorial">Send my me.md on WhatsApp</a></p>
+<p>Your feedback and the access come back to you on WhatsApp. Stuck on a step? Ask there too.</p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/verify-and-automate/">Sunday's masterclass notes: your North Star, your tasks, three kinds of check</a></li>
+  <li><a href="/w16" target="_blank" rel="noopener">Your map: write your tasks and sort your week</a></li>
+  <li><a href="/signal" target="_blank" rel="noopener">The signal-from-noise demo, with my real month of saves</a></li>
+</ul></nav>
+
+<p class="sig">You can outsource your thinking, but you cannot outsource your understanding.</p>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Masterclass office hour · Start your second brain</span><a href="/verify-and-automate/">Masterclass notes</a><a href="/w16">Your map</a></div></footer>
+<script>
+(function () {
+  var WA = '919880036079', KEY = 'w16oh.me';
+  function ev(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, p || {}); }
+  var BLANK = '# Me\n\n## My North Star\nBy [month and year], I am [what I become] doing [what I will be doing] at [a number someone else can check].\n\n## How I judge what is worth my time\n- \n\n## My records, scored\nTask: \n10 = \n0 = \n-1 = \n\n1. [what I did] · [what happened later] · [score]\n2. \n3. \n4. \n5. \n';
+  /* a copy button on every prompt */
+  [].forEach.call(document.querySelectorAll('pre.code'), function (pre) {
+    var code = pre.querySelector('code'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'cp'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var t = code.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2000);
+        ev('w16oh_prompt_copy', { at: pre.closest('section') ? pre.closest('section').id : '' });
+      }, function () { var r = document.createRange(); r.selectNodeContents(code); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
+    });
+    pre.insertBefore(b, pre.firstChild);
+  });
+  var ta = document.getElementById('meText'), msg = document.getElementById('meMsg'), send = document.getElementById('meSend');
+  if (!ta) return;
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  ta.value = saved || BLANK;
+  function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ''; }, 5000); }
+  function ready() {
+    var t = ta.value.trim();
+    if (!t || t === BLANK.trim()) return 'Write your me.md first: your North Star and a few scored records.';
+    if (/\[month and year\]|\[what I become\]/.test(t)) return 'Your North Star still has the blanks in it. Fill them in, then send.';
+    return '';
+  }
+  ta.addEventListener('input', function () { try { localStorage.setItem(KEY, ta.value); } catch (e) {} });
+  document.getElementById('meCopy').addEventListener('click', function () {
+    var done = function () { say('Copied.'); ev('w16oh_me_copy'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); });
+    else { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); }
+  });
+  document.getElementById('meSave').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/markdown' }));
+    a.download = 'me.md'; a.click(); ev('w16oh_me_download');
+  });
+  document.getElementById('meReset').addEventListener('click', function () {
+    if (ta.value !== BLANK && !window.confirm('Clear your me.md and start again?')) return;
+    ta.value = BLANK; try { localStorage.removeItem(KEY); } catch (e) {} say('Cleared.');
+  });
+  send.addEventListener('click', function (e) {
+    e.preventDefault();
+    var why = ready();
+    if (why) { say(why); ta.focus(); return; }
+    ev('w16oh_me_send', { chars: ta.value.length });
+    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('ME.MD\n\n' + ta.value.trim()), '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>
