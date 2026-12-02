@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Builds /verify-and-automate/office-hour/index.html: notes and a tutorial from the office hour
-after Webinar 16 (2 Dec 2026). The C8 notes template with the lecture chrome swapped for the
-masterclass pages, plus the me.md box at the end (copy, download, send on WhatsApp).
-Run from the repo root: python3 _plan/webinar-16/office-hour-notes/build.py"""
+"""Builds /office-hour/second-brain/index.html: notes and a tutorial from the 2 Dec 2026 office hour.
+A standalone page with its own audience: it links to no masterclass page, and its menu holds only
+Office hour and Tutorial. The C8 notes template with the lecture chrome swapped out, plus the me.md
+box at the end (copy, download, send on WhatsApp).
+Run from the repo root: python3 _plan/office-hour-second-brain/build.py"""
 import subprocess, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = HERE.parents[1]
 raw = HERE / "raw.html"
 r = subprocess.run([sys.executable, str(ROOT / ".claude/skills/100x-postread-notes/scripts/build_notes.py"),
                     str(HERE / "meta.json"), str(HERE / "body.html"), "--out", str(raw), "--force"],
@@ -14,7 +15,7 @@ r = subprocess.run([sys.executable, str(ROOT / ".claude/skills/100x-postread-not
 print(r.stdout[-4000:], r.stderr[-2000:])
 s = raw.read_text()
 
-# The WhatsApp number behind the chat bubble on 100xengineers.com, the same one /w16 sends CHECK to.
+# The WhatsApp number behind the chat bubble on 100xengineers.com.
 WA = "919880036079"
 
 CSS = """
@@ -42,7 +43,7 @@ body.read table.dials td:first-child{white-space:normal}
 
 JS = """<script>
 (function () {
-  var WA = '%s', KEY = 'w16oh.me';
+  var WA = '%s', KEY = 'oh.sb.me';
   function ev(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, p || {}); }
   var BLANK = '# Me\\n\\n## My North Star\\nBy [month and year], I am [what I become] doing [what I will be doing] at [a number someone else can check].\\n\\n## How I judge what is worth my time\\n- \\n\\n## My records, scored\\nTask: \\n10 = \\n0 = \\n-1 = \\n\\n1. [what I did] · [what happened later] · [score]\\n2. \\n3. \\n4. \\n5. \\n';
   /* a copy button on every prompt */
@@ -53,14 +54,14 @@ JS = """<script>
       var t = code.textContent;
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
         b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 2000);
-        ev('w16oh_prompt_copy', { at: pre.closest('section') ? pre.closest('section').id : '' });
+        ev('office_hour_prompt_copy', { at: pre.closest('section') ? pre.closest('section').id : '' });
       }, function () { var r = document.createRange(); r.selectNodeContents(code); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
     });
     pre.insertBefore(b, pre.firstChild);
   });
   var ta = document.getElementById('meText'), msg = document.getElementById('meMsg'), send = document.getElementById('meSend');
   if (!ta) return;
-  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var saved = null; try { saved = localStorage.getItem(KEY) || localStorage.getItem('w16oh.me'); } catch (e) {}
   ta.value = saved || BLANK;
   function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ''; }, 5000); }
   function ready() {
@@ -71,14 +72,14 @@ JS = """<script>
   }
   ta.addEventListener('input', function () { try { localStorage.setItem(KEY, ta.value); } catch (e) {} });
   document.getElementById('meCopy').addEventListener('click', function () {
-    var done = function () { say('Copied.'); ev('w16oh_me_copy'); };
+    var done = function () { say('Copied.'); ev('office_hour_me_copy'); };
     if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); });
     else { ta.select(); say('Press Ctrl+C or Cmd+C to copy.'); }
   });
   document.getElementById('meSave').addEventListener('click', function () {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/markdown' }));
-    a.download = 'me.md'; a.click(); ev('w16oh_me_download');
+    a.download = 'me.md'; a.click(); ev('office_hour_me_download');
   });
   document.getElementById('meReset').addEventListener('click', function () {
     if (ta.value !== BLANK && !window.confirm('Clear your me.md and start again?')) return;
@@ -88,7 +89,7 @@ JS = """<script>
     e.preventDefault();
     var why = ready();
     if (why) { say(why); ta.focus(); return; }
-    ev('w16oh_me_send', { chars: ta.value.length });
+    ev('office_hour_me_send', { chars: ta.value.length });
     window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('ME.MD\\n\\n' + ta.value.trim()), '_blank', 'noopener');
   });
 })();
@@ -98,17 +99,16 @@ JS = """<script>
 swaps = [
     ("<title>Lecture Notes: Start your second brain | 100xEngineers</title>",
      "<title>Start your second brain: office hour notes | 100xEngineers</title>"),
-    ('data-page="l01-notes"', 'data-page="w16-office-hour"'),
+    ('data-page="l01-notes"', 'data-page="office-hour-second-brain"'),
     ('<a class="brand" href="/#L1">100x<b>·</b><span>C8 Module 2</span></a>',
-     '<a class="brand" href="/verify-and-automate/">100x<b>·</b><span>Masterclass</span></a>'),
+     '<a class="brand" href="/office-hour/second-brain/">100x<b>·</b><span>Second brain</span></a>'),
     ('<nav aria-label="Lecture 1 pages"><a href="/c8/module-2/x/">Overview</a><a href="/c8/module-2/x/notes">Notes</a></nav>',
-     '<nav aria-label="Session pages"><a href="/verify-and-automate/">Masterclass</a>'
-     '<a href="/verify-and-automate/office-hour/" aria-current="page">Office hour</a>'
+     '<nav aria-label="Page parts"><a href="/office-hour/second-brain/" aria-current="page">Office hour</a>'
      '<a href="#tutorial">Tutorial</a></nav>'),
     ("Lecture notes · Lecture 1 · 2 December 2026 · Office hour",
-     "Office hour notes · After the masterclass · 2 December 2026"),
+     "Office hour notes · 2 December 2026"),
     ('<span>100xEngineers · Cohort 8 · Module 2 · Lecture 1: Start your second brain · Office hour</span><a href="/#L1">Curriculum map</a><a href="/c8/module-2/x/">All Lecture 1 pages</a>',
-     '<span>100xEngineers · Masterclass office hour · Start your second brain</span><a href="/verify-and-automate/">Masterclass notes</a><a href="/w16">Your map</a>'),
+     '<span>100xEngineers · Office hour · 2 December 2026 · Start your second brain</span>'),
 ]
 for old, new in swaps:
     assert old in s, old
@@ -116,7 +116,7 @@ for old, new in swaps:
 assert s.count("</style>") >= 1 and "</body>" in s
 s = s.replace("</style>", CSS + "</style>", 1)
 s = s.replace("</body>", JS + "</body>", 1)
-out = ROOT / "verify-and-automate" / "office-hour" / "index.html"
+out = ROOT / "office-hour" / "second-brain" / "index.html"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(s)
 raw.unlink()
