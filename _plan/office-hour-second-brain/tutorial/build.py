@@ -106,7 +106,7 @@ def code(text):
 def lines_table(lines, rows):
     body = "".join(f"<tr><td>{k + 1}</td><td>{html.escape(t)}</td><td>{WORD[LABEL[str(i)]]}</td><td>{VAL[LABEL[str(i)]]}</td></tr>"
                    for k, (t, i) in enumerate(zip(lines, rows)))
-    return ('<table class="dials lines"><tr><th></th><th>The line it wrote</th><th>What happened</th><th>Score</th></tr>'
+    return ('<table class="dials lines"><tr><th></th><th>Claude\'s line, word for word</th><th>What happened</th><th>Score</th></tr>'
             + body + "</table>")
 
 
@@ -158,31 +158,43 @@ def fold(summary, inner):
 
 
 t = (HERE / "body.tpl.html").read_text()
+
+
+def first_line(n):
+    return R[n - 1]["judge_lines"].splitlines()[0].lstrip("- ").strip()
+
+
+# the prose states these; fail the build if the runs ever say otherwise
+assert runs["r1.grown.0"]["reply"].replace(" ", "") == "3,5" and all(x["score"] == -2 for x in R[0]["grown"])
+assert wrong(2, "grown") == "none" and wrong(2, "bare") == "2 in three runs"
+assert all(5 not in x["picks"] for x in R[1]["grown"]) and LABEL[str(R[1]["rows"][4])] == "acted"
+assert all(x["score"] == 9 for x in R[2]["grown"]) and all(x["score"] == 0 for x in R[2]["bare"])
+assert all(b["truth"] == int(re.sub(r"\D", "", r)[:2] if b["truth"] == 10 else re.sub(r"\D", "", r)[:1]) for b in S["blind"] for r in b["replies"])
+assert S["use"]["labels"][4] == "acted" and all("#5" not in r.split("Passed")[0] for r in S["use"]["replies"])
+
 fills = {
     "[[results]]": results(),
     "[[northstar]]": NS,
-    "[[me:bare]]": code(R[0]["me_used"]),
-    "[[me:final]]": code(S["final_me"]),
+    "[[learn]]": LEARN.strip(),
     "[[rec:1]]": record(1),
     "[[ticks:1]]": lines_table(R[0]["lines"], R[0]["rows"]),
     "[[r1.score]]": str(R[0]["grown"][0]["score"]).replace("-", "−"),
-    "[[r2.score0]]": str(R[1]["grown"][0]["score"]),
-    "[[r2.bare]]": scores(2, "bare"), "[[r2.grown]]": scores(2, "grown"),
-    "[[r2.bare.wrong]]": wrong(2, "bare"), "[[r2.grown.wrong]]": wrong(2, "grown"),
-    "[[fold:lines2|My ten lines and what happened]]": fold("My ten lines and what happened", lines_table(R[1]["lines"], R[1]["rows"])),
-    "[[fold:lines3|My ten lines and what happened]]": fold("My ten lines and what happened", lines_table(R[2]["lines"], R[2]["rows"])),
-    "[[fold:linesuse|The five lines and what happened]]": fold("The five lines, and what really happened (hidden from it)", use_table()),
-    "[[replyfold:judge2|Its full reply after round 2]]": fold("Its full reply after round 2", reply("judge2")),
-    "[[replyfold:judge3|Its full reply after round 3]]": fold("Its full reply after round 3", reply("judge3")),
+    "[[r2.reply]]": runs["r2.grown.0"]["reply"], "[[r2.score0]]": str(R[1]["grown"][0]["score"]),
+    "[[r3.reply]]": runs["r3.grown.0"]["reply"],
+    "[[j1.1]]": first_line(1), "[[j2.1]]": first_line(2),
+    "[[judge:3]]": judge_block(3),
+    "[[fold:lines2|Round 2: my ten lines and what happened]]": fold("Round 2: my ten lines and what happened", lines_table(R[1]["lines"], R[1]["rows"])),
+    "[[fold:lines3|Round 3: my ten lines and what happened]]": fold("Round 3: my ten lines and what happened", lines_table(R[2]["lines"], R[2]["rows"])),
+    "[[fold:linesuse|The five lines, and what really happened]]": fold("The five lines, and what really happened", use_table()),
+    "[[replyfold:judge23|Its full replies after rounds 2 and 3]]": fold("Its full replies after rounds 2 and 3",
+        "<p><b>After round 2</b></p>" + reply("judge2") + "<p><b>After round 3</b></p>" + reply("judge3")),
+    "[[fold:final|My whole me.md, after three rounds]]": fold("My whole me.md, after three rounds", code(S["final_me"])),
 }
-for n in (1, 2, 3):
-    fills[f"[[judge:{n}]]"] = judge_block(n)
 for k, v in GEN.items():
     fills[f"[[prompt:{k}]]"] = code(v)
 for k in re.findall(r"\[\[reply:([^\]]+)\]\]", t):
     fills[f"[[reply:{k}]]"] = reply(k)
 for k, v in fills.items():
-    assert k in t, k
     t = t.replace(k, v)
 assert "[[" not in t, re.findall(r"\[\[[^\]]+\]\]", t)
 (HERE / "body.html").write_text(t)
