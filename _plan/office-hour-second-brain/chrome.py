@@ -117,7 +117,7 @@ def build(meta, body, out, kicker, title, here):
         ('<nav aria-label="Lecture 1 pages"><a href="/c8/module-2/x/">Overview</a><a href="/c8/module-2/x/notes">Notes</a></nav>', nav),
         (f"Lecture notes · Lecture 1 · {m['date']} · {m['track']}", kicker),
         (f'<span>100xEngineers · Cohort 8 · Module 2 · Lecture 1: {m["title_sentence"]} · {m["track"]}</span><a href="/#L1">Curriculum map</a><a href="/c8/module-2/x/">All Lecture 1 pages</a>',
-         f'<span>100xEngineers · Office hour · 2 December 2026 · Start your second brain</span><a href="{BASE}/">Office hour</a><a href="{BASE}/tutorial">Tutorial</a>'),
+         f'<span>100xEngineers · Office hour · 2 December 2026 · Second brain</span><a href="{BASE}/">Office hour</a><a href="{BASE}/tutorial">Tutorial</a>'),
     ]
     for old, new in swaps:
         assert old in s, old

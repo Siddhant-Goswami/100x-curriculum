@@ -201,4 +201,4 @@ assert "[[" not in t, re.findall(r"\[\[[^\]]+\]\]", t)
 
 chrome.build(HERE / "meta.json", HERE / "body.html", chrome.ROOT / "office-hour/second-brain/tutorial.html",
              kicker="Tutorial · From the office hour on 2 December 2026",
-             title="Write your me.md: a worked example", here=HERE)
+             title="Teach an AI your judgment in three rounds", here=HERE)

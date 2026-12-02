@@ -7,4 +7,4 @@ import chrome
 
 HERE = Path(__file__).resolve().parent
 chrome.build(HERE / "meta.json", HERE / "body.html", chrome.ROOT / "office-hour/second-brain/index.html",
-             kicker="Office hour notes · 2 December 2026", title="Start your second brain: office hour notes", here=HERE)
+             kicker="Office hour notes · 2 December 2026", title="Your judgment is the asset: office hour notes", here=HERE)
