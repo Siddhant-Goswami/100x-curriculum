@@ -40,19 +40,21 @@ function readChecks(file) {
     const l = raw.trim(); let m;
     if (l.startsWith("```")) { fence = !fence; return; }
     if (fence || !l) return;
-    if ((m = l.match(/^##\s+(.+)/))) { out.checks.push(c = { name: m[1], steps: [] }); return; }
+    if ((m = l.match(/^##\s+(.+)/))) { out.checks.push(c = { name: m[1], steps: [], you: 0 }); return; }
+    const t = l.replace(/^([-*•]|\d+[.)])\s+/, ""), s = STEPS.find(([re]) => re.test(t));
     if (!c) {
       if ((m = l.match(/^link:\s*(\S+)/i))) out.link = m[1];
       else if ((m = l.match(/^leave alone:\s*(.+)/i))) out.leave = m[1].split(",").map((s) => s.trim()).filter(Boolean);
       else if ((m = l.match(/^screens:\s*(.+)/i))) out.screens = m[1].split(",").map((s) => s.trim().toLowerCase());
+      else if (s) bad.push(`line ${i + 1}: "${t}" needs a name above it, like   ## A stranger can book`);
       return;
     }
-    if (!/^[-*]\s/.test(l)) return;
-    const t = l.replace(/^[-*]\s+/, ""), s = STEPS.find(([re]) => re.test(t));
+    if (!s && t === l) return; /* a note */
     if (!s) { bad.push(`line ${i + 1}: "${t}"`); return; }
     const a = t.match(s[0]).slice(1);
-    if (s[1] === "you") out.you.push(a[0]); else c.steps.push({ do: s[1], a, t });
+    if (s[1] === "you") { out.you.push(a[0]); c.you++; } else c.steps.push({ do: s[1], a, t });
   });
+  for (const k of out.checks) if (!k.steps.length && !k.you) bad.push(`"${k.name}" has no steps under it`);
   out.checks = out.checks.filter((k) => k.steps.length);
   for (const k of out.checks) if (!k.steps.some((s) => /^(see|gone|goes|judge)$/.test(s.do))) bad.push(`"${k.name}" never looks at the result: add a line like   - see "Saved"`);
   for (const s of out.screens) if (!/^(phone|computer)$/.test(s)) bad.push(`screens: "${s}" is not phone or computer`);
@@ -62,6 +64,7 @@ function readChecks(file) {
 const isFile = target && !/^https?:/i.test(target);
 if (isFile && !fs.existsSync(target)) stop(`There is no file called ${target}`);
 const spec = isFile ? readChecks(target) : { link: target || "", leave: [], screens: ["phone", "computer"], checks: [], you: [] };
+if (!spec.checks.length && (noPages || (isFile && !spec.you.length))) stop(`${isFile ? `${target} has no checks in it` : "There is nothing to check"}. A check is a name and its steps:\n  ## The app opens\n  - open /\n  - see "Welcome"`);
 const PROOF = path.join(isFile ? path.dirname(path.resolve(target)) : process.cwd(), "proof");
 
 /* ---------- a folder of pages, served the way Vercel serves it ---------- */

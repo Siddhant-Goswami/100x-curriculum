@@ -59,5 +59,9 @@ for (const [f, code, re] of CASES) { if (process.argv[2] && process.argv[2] !== 
 if (!process.argv[2]) { fault = "";
   let r = await go(GOOD.replace('- press "Book"', "- tap Book")); tell(r.code === 2 && /line 8: "tap Book"/.test(r.o), "a line it can't run stops it, and is named", r.o);
   r = await go(`link: ${at}\n\n## Opens\n- open /\n`); tell(r.code === 2 && /never looks at the result/.test(r.o), "a check that looks at nothing is refused", r.o);
+  r = await go(`link: ${at}\n\n# Opens\nopen /\nsee "zzz"\n`); tell(r.code === 2 && /needs a name above it/.test(r.o), "steps with no ## name are refused", r.o);
+  r = await go(`link: ${at}\n`, "--no-pages"); tell(r.code === 2 && /no checks in it/.test(r.o), "a file with no checks is refused", r.o);
+  r = await go(`link: ${at}\n\n## Opens\nSee below.\n`); tell(r.code === 2 && /has no steps under it/.test(r.o), "a check with no steps is refused", r.o);
+  for (const [n, f] of [["numbered", (x, i) => `${i + 1}. ${x}`], ["plain", (x) => x]]) { r = await go(`link: ${at}\n\n## Opens\n${["open /", 'see "not on this page"'].map(f).join("\n")}\n`, "--no-pages"); tell(r.code === 1 && /not on this page" never showed up/.test(r.o), `${n} steps are run`, r.o); }
   srv.close(); srv.closeAllConnections(); r = await go(GOOD); tell(r.code === 2 && /does not answer/.test(r.o), "an app that is off is not called passing", r.o); }
 fs.rmSync(dir, { recursive: true, force: true }); console.log(bad ? `\n${bad} failed` : "\nall good"); process.exit(bad ? 1 : 0);
