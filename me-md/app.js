@@ -393,7 +393,7 @@ function renderSteps() {
     const b = $('[data-done]', li); if (b) b.setAttribute('aria-disabled', String(!valid[k - 1]()));
   });
   const n = [1, 2, 3, 4, 5].filter(isDone).length;
-  $$('#bprog i').forEach((el, i) => el.classList.toggle('on', isDone(i + 1)));
+  $$('#bprog i').forEach((el, i) => { el.classList.toggle('on', isDone(i + 1)); el.classList.toggle('cur', S.open === i + 1); });
   $('#bprog').setAttribute('aria-valuenow', n);
   $('#bcount').textContent = `${n} of 5`;
 }
@@ -405,7 +405,7 @@ function openStep(k, scroll = true) {
   if (k && scroll) {
     const li = $(`.step[data-step="${k}"]`);
     requestAnimationFrame(() => {
-      const top = li.getBoundingClientRect().top + scrollY - $('#badge').offsetHeight - 6;
+      const top = li.getBoundingClientRect().top + scrollY - $('.top').offsetHeight - 10;
       scrollTo({ top, behavior: REDUCED ? 'auto' : 'smooth' });
     });
   }
@@ -427,7 +427,7 @@ $$('[data-done]').forEach(b => b.addEventListener('click', () => {
   if (fresh) ev('memd_step_done', { step: k });
   li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop');
   const [x, y] = centre($('.num', li));
-  burst(x, y, { n: 18, colors: [css('--' + ['det', 'diff', 'hum', 'coral', 'prob'][k - 1]), '#1B1B1B'], spread: 64 });
+  burst(x, y, { n: 18, colors: [css('--hum'), '#1B1B1B'], spread: 64 });   /* done is green, as in the tutorial */
   renderSteps();
   let next = 0;
   for (let j = k + 1; j <= 5 && !next; j++) if (!isDone(j)) next = j;
@@ -437,7 +437,7 @@ $$('[data-done]').forEach(b => b.addEventListener('click', () => {
     else {
       openStep(0, false);
       const f = $('#file');
-      scrollTo({ top: f.getBoundingClientRect().top + scrollY - $('#badge').offsetHeight - 6, behavior: REDUCED ? 'auto' : 'smooth' });
+      scrollTo({ top: f.getBoundingClientRect().top + scrollY - $('.top').offsetHeight - 10, behavior: REDUCED ? 'auto' : 'smooth' });
       $('#filewin').classList.add('glow'); setTimeout(() => $('#filewin').classList.remove('glow'), 2200);
     }
   }, REDUCED ? 0 : 420);

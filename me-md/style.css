@@ -1,7 +1,8 @@
 /* me.md task card: the 100x brain hands you a task.
-   The look is the Cohort 9 page's (100x-c9-upgrade/style.css): a paper surface, Inter 500 headings, mono labels,
-   white cards, and coral for the one action on a screen and for the star. Amber, blue, green, coral and violet name
-   the five steps, in that order; a colour's -soft is its tint and its -ink is its text on paper. */
+   The brain and the card are the moment; the workbench after them looks like the second brain tutorial
+   (office-hour/second-brain/tut.css), with the same top bar: paper, Inter 600 headings, white cards, ink buttons
+   with 10px corners. Colours mean what they mean in the tutorial: green = used or done, amber = wished I had,
+   violet = the AI, coral = the task itself and sending it. Steps have no colours of their own. */
 /* The two typefaces are this site's own files (/fonts, latin only, one variable file each): a phone on a slow line
    then asks one server, and the text shows at once in the phone's own font until they arrive. */
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/inter.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -18,7 +19,7 @@
   --sans:'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono','SFMono-Regular',Menlo,monospace;
   --e-out:cubic-bezier(.16,1,.3,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);
   --float:0 1px 2px rgba(0,0,0,.06),0 6px 20px rgba(0,0,0,.08);
-  --ring:0 0 0 4px color-mix(in srgb,var(--coral) 18%,transparent);
+  --ring:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent);
   /* the brain's kinds of page, in the map's colours (app.js draws the canvas with the same ones) */
   --lecture:var(--coral);--idea:var(--diff);--howto:var(--hum);--thread:var(--prob);--chapter:var(--det);--source:var(--onb);--core:var(--coral);
 }
@@ -29,15 +30,15 @@ html.scroll,html.scroll body{height:auto;overflow-x:hidden;overflow-y:auto}
 body{overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:var(--coral-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{color:var(--coral)}
-b{font-weight:500}
+a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--coral-ink)}
+b{font-weight:600}
 .mono{font-family:var(--mono)}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 :focus{outline:none}
-:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
 [hidden]{display:none!important}
-.co{color:var(--coral-ink)}
+.co{color:inherit}
 
 /* ---------- backdrop: paper, a field of dots behind the brain, and the brain's star until the canvas draws it ---------- */
 #sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg)}
@@ -58,7 +59,7 @@ body.c2-on #c2{opacity:1}
 /* ---------- stage 1: the brain ---------- */
 #intro{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 #intro h1{margin:0;padding:calc(max(26px,env(safe-area-inset-top)) + 4vh) 24px 0;max-width:15ch;text-align:center;
-  font:500 clamp(32px,9.6vw,44px)/1.05 var(--sans);letter-spacing:-.04em;text-wrap:balance;animation:rise .6s var(--e-out) .1s both}
+  font:600 clamp(32px,9.6vw,44px)/1.08 var(--sans);letter-spacing:-.03em;text-wrap:balance;animation:rise .6s var(--e-out) .1s both}
 #intro h1 i{font-style:normal;color:var(--coral-ink)}
 @media (min-width:821px){#intro h1{max-width:none;padding-top:7vh;font-size:clamp(34px,4.4vw,56px)}}
 #tap{position:fixed;inset:0;z-index:4;width:100%;height:100%;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;
@@ -67,7 +68,7 @@ body.c2-on #c2{opacity:1}
 #tap:focus-visible .tapcue{outline:2px solid var(--coral);outline-offset:4px}
 /* the way on is an ink pill, as on the Cohort 9 page; its coral dot sends out one ring every few seconds */
 .tapcue{position:relative;margin-bottom:calc(max(26px,env(safe-area-inset-bottom)) + 5vh);display:inline-flex;align-items:center;gap:11px;
-  padding:14px 26px 14px 22px;border-radius:999px;background:var(--ink);color:#fff;font:500 16.5px/1.2 var(--sans);letter-spacing:-.005em;
+  padding:14px 24px 14px 20px;border-radius:12px;background:var(--ink);color:#fff;font:500 16.5px/1.2 var(--sans);letter-spacing:-.005em;
   box-shadow:0 10px 24px -10px rgba(27,27,27,.45);transition:transform .16s var(--e-out),background-color .15s ease,box-shadow .2s ease;animation:rise .5s var(--e-out) .6s both}
 @media (hover:hover) and (pointer:fine){#tap:hover .tapcue{background:#000;transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(27,27,27,.5)}}
 #tap:active .tapcue{transform:scale(.97)}
@@ -113,75 +114,74 @@ body.revealing .tapcue{animation:out .3s ease forwards}
 .face.up{transform:rotateY(180deg);background:var(--card);color:var(--ink);
   box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.05),0 26px 56px -18px rgba(0,0,0,.24)}
 .face.up .content{padding:26px 24px 22px;display:flex;flex-direction:column}
-.kicker{margin:0;display:flex;align-items:center;gap:8px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
-.kicker .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--coral)}
-#cardTitle{margin:14px 0 8px;font:500 clamp(30px,8.6vw,36px)/1.08 var(--sans);letter-spacing:-.035em}
+.kicker{margin:0;font:500 13px var(--sans);color:var(--ink3)}
+#cardTitle{margin:6px 0 8px;font:600 clamp(28px,8vw,34px)/1.1 var(--sans);letter-spacing:-.03em}
 .lede{margin:0 0 16px;font-size:16px;line-height:1.5;color:var(--ink2)}
 .items{list-style:none;margin:0 0 16px;padding:0;border-bottom:1px solid var(--line)}
 .items li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
-.items b{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--l);background:var(--ls);color:var(--li);display:grid;place-items:center;font:600 12px/1 var(--mono);letter-spacing:-.02em}
-.items li:nth-child(1) b{--l:var(--det);--ls:var(--det-soft);--li:var(--det-ink)}
-.items li:nth-child(2) b{--l:var(--diff);--ls:var(--diff-soft);--li:var(--diff-ink)}
-.items li:nth-child(3) b{--l:var(--prob);--ls:var(--prob-soft);--li:var(--prob-ink)}
-.due{margin:0 0 8px;font-size:15px;font-weight:500}
-.lab{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-right:8px}
-.due .lab{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--coral-soft);color:var(--coral-ink)}
-.get{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--ink2)}
-.get .lab{color:var(--hum-ink);margin-right:4px}
-.serialrow{margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.bars{flex:1;height:12px;opacity:.5;background:repeating-linear-gradient(90deg,var(--line2) 0 1px,transparent 1px 3px,var(--line2) 3px 5px,transparent 5px 6px,var(--line2) 6px 7px,transparent 7px 10px);
-  -webkit-mask:linear-gradient(90deg,#000 60%,transparent);mask:linear-gradient(90deg,#000 60%,transparent)}
-/* the one action on the card: the coral pill */
-.btn-accept{position:relative;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--coral);color:#fff;font:500 17px var(--sans);letter-spacing:-.005em;
-  box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 26px color-mix(in srgb,var(--coral) 34%,transparent);transition:background-color .15s ease,transform .16s var(--ease-out),box-shadow .2s ease}
-@media (hover:hover) and (pointer:fine){.btn-accept:hover{background:var(--coral-ink);box-shadow:0 1px 2px rgba(0,0,0,.14),0 14px 32px color-mix(in srgb,var(--coral) 46%,transparent)}}
+.items b{flex:none;width:24px;height:24px;border-radius:7px;background:var(--bg2);color:var(--ink2);display:grid;place-items:center;font:600 11.5px/1 var(--mono)}
+.due{margin:0 0 6px;font-size:15px}
+.lab{font-weight:600;color:var(--ink);margin-right:6px}
+.get{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.serialrow{margin:0 0 16px;font-size:13px;color:var(--ink3)}
+/* the one action on the card: coral, the task's colour on every page */
+.btn-accept{position:relative;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--coral);color:#fff;font:500 17px var(--sans);letter-spacing:-.005em;
+  transition:background-color .15s ease,transform .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.btn-accept:hover{background:var(--coral-ink)}}
 .btn-accept:active{transform:scale(.97)}
-.btn-accept:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:999px}
+.btn-accept:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:12px}
 #cardHint{position:relative;z-index:2;margin:0;font:500 14px var(--sans);color:var(--ink2);opacity:0;transition:opacity .5s ease}
 #cardHint.on{opacity:1}
 
 /* ---------- stage 3: the workbench ---------- */
 body.at-work #intro,body.at-work #tap{display:none}
-#work{position:relative;z-index:5;max-width:640px;margin:0 auto;padding:0 16px calc(60px + env(safe-area-inset-bottom))}
-/* the five steps and their colours: amber, blue, green, coral, violet */
-.step[data-step="1"],.bprog i:nth-child(1){--c:var(--det);--soft:var(--det-soft);--ci:var(--det-ink)}
-.step[data-step="2"],.bprog i:nth-child(2){--c:var(--diff);--soft:var(--diff-soft);--ci:var(--diff-ink)}
-.step[data-step="3"],.bprog i:nth-child(3){--c:var(--hum);--soft:var(--hum-soft);--ci:var(--hum-ink)}
-.step[data-step="4"],.bprog i:nth-child(4){--c:var(--coral);--soft:var(--coral-soft);--ci:var(--coral-ink)}
-.step[data-step="5"],.bprog i:nth-child(5){--c:var(--prob);--soft:var(--prob-soft);--ci:var(--prob-ink)}
-/* the bar that stays: the task as a small white pill, and one segment a step */
-#badge{position:sticky;top:0;z-index:8;padding:max(10px,env(safe-area-inset-top)) 0 12px}
-#badge::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
-  background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bcard{position:relative;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.bsig{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);overflow:hidden}
-.btext{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.btext b{font:500 15.5px var(--sans);letter-spacing:-.01em}
-.btext .mono{font-size:12px;color:var(--ink3);letter-spacing:.1em}
-.bcount{font:500 12px var(--mono);color:var(--ink2);white-space:nowrap}
-.bprog{display:flex;gap:4px;margin-top:10px;padding:0 4px}
-.bprog i{flex:1;height:6px;border-radius:3px;background:var(--soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent);position:relative;overflow:hidden}
-.bprog i::after{content:"";position:absolute;inset:0;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease-out)}
-.bprog i.on::after{transform:scaleX(1)}
-.worklede{margin:16px 4px 14px;color:var(--ink2);font-size:15px}
+body.at-work #c2{opacity:0}   /* plain paper behind the work, as in the tutorial */
+.top{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body:not(.at-work) .top{display:none}
+.top .in{max-width:980px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px}
+.brand{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.brand b{color:var(--coral);font-weight:600}
+.crumb{font:500 13px var(--sans);color:var(--ink2);padding-left:12px;border-left:1px solid var(--line2);white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tabs a{padding:6px 10px;border-radius:8px;color:var(--ink2);text-decoration:none;font:500 13.5px var(--sans);white-space:nowrap}
+.tabs a:hover{color:var(--ink);background:var(--bg2)}
+.gettask{display:inline-flex;align-items:center;border-radius:10px;background:var(--coral);color:#fff;text-decoration:none;font:500 13.5px/1 var(--sans);padding:8px 12px;white-space:nowrap}
+.gettask:hover{color:#fff;background:var(--coral-ink)}
+@media (max-width:700px){.crumb{display:none}}
+@media (max-width:420px){.top .in{padding:0 12px;gap:6px}.tabs a{padding:6px 7px}}
+#work{position:relative;z-index:5;max-width:660px;margin:0 auto;padding:0 20px calc(60px + env(safe-area-inset-bottom))}
+/* the head: the task, its ID and a bar with one segment a step (ink = open, green = done), as in the tutorial */
+#badge{padding:24px 0 0}
+.bcard{display:flex;align-items:center;gap:13px}
+.bsig{flex:none;width:46px;height:46px;border-radius:12px;background:var(--ink);overflow:hidden}
+.btext{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.btext b{font:600 clamp(25px,5.4vw,30px)/1.12 var(--sans);letter-spacing:-.025em}
+.btext .mono{margin-top:5px;font-size:12.5px;color:var(--ink3);letter-spacing:.06em}
+.bcount{align-self:flex-start;margin-top:6px;font:500 13.5px var(--sans);color:var(--ink3);white-space:nowrap}
+.bprog{display:flex;gap:4px;margin-top:18px}
+.bprog i{flex:1;height:4px;border-radius:2px;background:var(--line2);transition:background .3s}
+.bprog i.cur{background:var(--ink)}
+.bprog i.on{background:var(--hum)}
+.worklede{margin:14px 0 18px;color:var(--ink2);font-size:15px}
 
-#steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-/* a step is a white card; the open one takes its colour on its border and its top edge */
-.step{position:relative;border-radius:20px;background:var(--card);border:1px solid var(--line);transition:border-color .3s ease,box-shadow .3s ease}
-.step.open{border-color:color-mix(in srgb,var(--c) 40%,transparent);border-top:5px solid var(--c);box-shadow:var(--float)}
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+/* a step is a white card, like the tutorial's "Try it" card; the open one has a darker edge */
+.step{position:relative;border-radius:14px;background:var(--card);border:1px solid var(--line);transition:border-color .3s ease}
+.step.open{border-color:var(--line2);box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .step-h{margin:0;font:inherit}
-.step-head{display:flex;align-items:center;gap:13px;width:100%;min-height:66px;padding:12px 16px;border:0;background:none;text-align:left;border-radius:20px}
-.step-head:focus-visible{border-radius:20px}
-.num{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--c);background:var(--soft);
-  font:600 14px var(--mono);color:var(--ci);transition:background-color .3s ease}
-.num svg{position:absolute;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
-.step.done .num{background:var(--c)}
+.step-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px;border:0;background:none;text-align:left;border-radius:14px}
+.step-head:focus-visible{border-radius:14px}
+.num{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--bg2);
+  font:600 12.5px var(--mono);color:var(--ink2);transition:background-color .3s ease,color .3s ease}
+.step.open .num{background:var(--ink);color:#fff}
+.num svg{position:absolute;width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.step.done .num{background:var(--hum)}
 .step.done .num span{opacity:0}
 .step.done .num svg{stroke-dashoffset:0;transition:stroke-dashoffset .4s .1s ease-out}
-.hl{flex:1;font:500 18px/1.25 var(--sans);letter-spacing:-.015em}
+.hl{flex:1;font:600 17px/1.3 var(--sans);letter-spacing:-.01em}
 .step:not(.open):not(.done) .hl{color:var(--ink2)}
-.st{flex:none;font:500 12px var(--mono);color:var(--ink3);white-space:nowrap}
-.step.done .st{color:var(--ci)}
+.st{flex:none;font:500 13px var(--sans);color:var(--ink3);white-space:nowrap}
+.step.done .st{color:var(--hum-ink)}
 .step-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e-out)}
 .step.open .step-body{grid-template-rows:1fr}
 .step-body>.inner{overflow:hidden;min-height:0;padding:0 16px}
@@ -195,48 +195,47 @@ body.at-work #intro,body.at-work #tap{display:none}
 .step.pop{animation:pop .5s var(--e-out)}
 @keyframes pop{30%{transform:scale(1.012)}}
 
-/* step 1: the sentence, with four gaps drawn like the North Star at the end of the Cohort 9 road */
+/* step 1: the sentence, with four gaps to fill */
 .ns{margin:0 0 12px;font:500 19px/2.3 var(--sans);letter-spacing:-.015em}
 .slot{display:inline}
 .nw{white-space:nowrap}
 .nw .slot input{max-width:calc(100% - .6em)}
 .slot input{display:inline-block;max-width:100%;min-width:5ch;height:40px;padding:0 12px;margin:2px 0;vertical-align:middle;
-  border:1.5px dashed rgba(242,96,60,.6);border-radius:12px;background:rgba(253,233,226,.55);
-  font:500 17px var(--sans);letter-spacing:-.01em;color:var(--ink);caret-color:var(--coral);transition:border-color .2s,background-color .2s,box-shadow .2s}
-.slot input::placeholder{color:var(--coral-ink);opacity:.78}
-.slot input:focus{outline:none;border-style:solid;border-color:var(--coral);background:#fff;box-shadow:var(--ring)}
-.slot input.filled{border-style:solid;border-color:var(--coral)}
+  border:1.5px dashed var(--line2);border-radius:9px;background:var(--bg);
+  font:500 17px var(--sans);letter-spacing:-.01em;color:var(--ink);caret-color:var(--ink);transition:border-color .2s,background-color .2s,box-shadow .2s}
+.slot input::placeholder{color:var(--ink3);opacity:1}
+.slot input:focus{outline:none;border-style:solid;border-color:var(--ink);background:#fff;box-shadow:var(--ring)}
+.slot input.filled{border-style:solid;border-color:var(--line2);background:var(--card)}
 .slot input.nudge{animation:nudge .45s}
 @keyframes nudge{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .eg{margin:0 0 14px;font-size:14px;color:var(--ink2);line-height:1.5}
 
-/* buttons: an ink pill takes you to the next step, a white pill does something on the side, coral is kept for sending */
+/* buttons, as in the tutorial: ink takes you to the next step, white does something on the side, coral is kept for sending */
 .actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:16px}
 .actions.left{justify-content:flex-start}
 .actions .count{margin-right:auto;font-size:13px;color:var(--ink2)}
 .actions .btn{flex:1 1 auto}
 .actions.left .btn{flex:0 1 auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line2);
-  background:var(--card);font:500 15px var(--sans);color:var(--ink2);transition:transform .16s var(--ease-out),background-color .15s,border-color .15s,color .15s,box-shadow .2s,opacity .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--card);font:500 15px var(--sans);color:var(--ink);transition:transform .16s var(--ease-out),background-color .15s,border-color .15s,color .15s,box-shadow .2s,opacity .2s}
 .btn svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){.btn.ghost:hover,.chipbtn:hover{border-color:var(--ink);color:var(--ink)}}
+@media (hover:hover) and (pointer:fine){.btn.ghost:hover,.chipbtn:hover{border-color:var(--ink3)}}
 .btn.small{min-height:44px;font-size:14px;padding:0 16px;margin-top:8px}
-.btn.primary{border-color:var(--ink);color:#fff;background:var(--ink);box-shadow:0 10px 24px -10px rgba(27,27,27,.45);min-width:140px}
-@media (hover:hover) and (pointer:fine){.btn.primary:hover{background:#000;border-color:#000;transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(27,27,27,.5)}}
+.btn.primary{border-color:var(--ink);color:var(--bg);background:var(--ink);min-width:140px}
+@media (hover:hover) and (pointer:fine){.btn.primary:hover{opacity:.88}}
 .btn.primary:active{transform:scale(.97)}
-.btn.primary[aria-disabled="true"]{opacity:.38;box-shadow:none}
-.btn.copied{border-color:var(--hum);color:var(--hum-ink);background:var(--hum-soft)}
-.btn.add{width:100%;margin-top:8px;border-style:dashed;border-radius:14px;color:var(--ink2);background:none;min-height:46px}
+.btn.primary[aria-disabled="true"]{opacity:.35}
+.btn.copied{border-color:var(--hum);color:#fff;background:var(--hum)}
+.btn.add{width:100%;margin-top:8px;border-style:dashed;border-radius:10px;color:var(--ink2);background:none;min-height:46px}
 @media (hover:hover) and (pointer:fine){.btn.add:hover{color:var(--ink);border-color:var(--ink)}}
 .linkbtn{border:0;background:none;color:var(--ink2);font:13px var(--sans);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding:10px;min-height:44px}
-.say{font-size:14.5px;line-height:1.5;color:var(--ink2)}
+/* what the page says back: the tutorial's note, grey for "not yet", green for "done" */
+.say{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--bg2);font:500 15px/1.45 var(--sans);color:var(--ink)}
 .say:empty{display:none}
-.say{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.say.warn{border-color:color-mix(in srgb,var(--det) 45%,transparent);background:var(--det-soft);color:var(--ink)}
-.say.ok{border-color:color-mix(in srgb,var(--hum) 40%,transparent);background:var(--hum-soft);color:var(--ink)}
+.say.ok{background:var(--hum-soft);color:var(--hum-ink)}
 .say .ais{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.say .ais a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--sans)}
+.say .ais a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none;font:500 14px var(--sans)}
 @media (hover:hover) and (pointer:fine){.say .ais a:hover{border-color:var(--ink)}}
 .say textarea{width:100%;margin-top:8px;min-height:120px;font:13px/1.5 var(--mono)}
 .say.big{font-size:15px}
@@ -244,17 +243,17 @@ body.at-work #intro,body.at-work #tap{display:none}
 
 /* step 2 */
 .where{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.where li{padding:5px 12px;border-radius:999px;background:var(--soft);font:500 13px var(--sans);color:var(--ci)}
+.where li{padding:5px 10px;border-radius:7px;background:var(--bg2);font:500 13.5px var(--sans);color:var(--ink2)}
 .how{margin:0 0 16px}
 .how>p{margin:0 0 9px;font-size:15px;line-height:1.5;display:flex;gap:10px;align-items:baseline}
-.how .n{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--ci);font:600 12px var(--mono);transform:translateY(-1px)}
-textarea{display:block;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--card);resize:vertical;font:15px/1.5 var(--sans);caret-color:var(--coral);transition:border-color .2s,box-shadow .2s}
+.how .n{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--bg2);color:var(--ink2);font:600 11.5px var(--mono);transform:translateY(-1px)}
+textarea{display:block;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);resize:vertical;font:15px/1.5 var(--sans);caret-color:var(--ink);transition:border-color .2s,box-shadow .2s}
 textarea::placeholder,input::placeholder{color:var(--ink3);opacity:1}
-textarea:focus,.dates input:focus,.pp input:focus,.row textarea:focus{outline:none;border-color:var(--coral);box-shadow:var(--ring)}
+textarea:focus,.dates input:focus,.pp input:focus,.row textarea:focus{outline:none;border-color:var(--ink);box-shadow:var(--ring)}
 .rows{display:grid;gap:7px}
-.row{display:flex;align-items:flex-start;gap:8px;padding:5px 5px 5px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);animation:rowin .4s var(--e-out) both}
+.row{display:flex;align-items:flex-start;gap:8px;padding:5px 5px 5px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);animation:rowin .4s var(--e-out) both}
 @keyframes rowin{from{opacity:0;transform:translateY(8px)}}
-.row .ix{flex:none;width:20px;padding-top:11px;font:500 12px var(--mono);color:var(--ci)}
+.row .ix{flex:none;width:20px;padding-top:11px;font:500 12px var(--mono);color:var(--ink3)}
 .row textarea{flex:1;min-width:0;min-height:40px;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:15px;line-height:1.4;resize:none;overflow:hidden;field-sizing:content}
 @media (hover:hover) and (pointer:fine){.row textarea:hover{border-color:var(--line2)}}
 .row textarea:focus{background:var(--card)}
@@ -262,24 +261,24 @@ textarea:focus,.dates input:focus,.pp input:focus,.row textarea:focus{outline:no
 @media (hover:hover) and (pointer:fine){.row .del:hover{color:var(--coral-ink);background:var(--coral-soft)}}
 .dates{display:grid;gap:6px;margin-top:16px;font-size:14.5px;color:var(--ink2)}
 .dates em{font-style:normal;font:500 12px var(--mono);color:var(--ink3);margin-left:4px}
-.dates input,.pp input{height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:15px;caret-color:var(--coral);transition:border-color .2s,box-shadow .2s}
+.dates input,.pp input{height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:15px;caret-color:var(--ink);transition:border-color .2s,box-shadow .2s}
 
 /* step 3 */
-.callout{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:var(--soft);color:var(--ci);font-weight:500;font-size:15px}
+.callout{margin:0 0 14px;padding:10px 12px;border-radius:9px;background:var(--bg2);color:var(--ink);font-weight:500;font-size:15px}
 .marks{display:grid;gap:10px}
-.mrow{padding:12px;margin:0;min-width:0;border-radius:14px;background:var(--bg);border:1px solid var(--line);transition:border-color .3s}
+.mrow{padding:12px;margin:0;min-width:0;border-radius:10px;background:var(--bg);border:1px solid var(--line);transition:border-color .3s}
 .mrow.m10{border-color:color-mix(in srgb,var(--hum) 55%,transparent)}
 .mrow.m5{border-color:color-mix(in srgb,var(--det) 55%,transparent)}
-.mrow.m0{border-color:color-mix(in srgb,var(--onb) 55%,transparent)}
+.mrow.m0{border-color:var(--ink3)}
 .mrow legend{float:left;width:100%;padding:0;margin:0 0 9px;font-size:15px;line-height:1.4}
-.mrow legend .ix{font:500 12px var(--mono);color:var(--ci);margin-right:6px}
+.mrow legend .ix{font:500 12px var(--mono);color:var(--ink3);margin-right:6px}
 .mopts{clear:both;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mopt{position:relative}
 .mopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.mopt span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border-radius:14px;border:1px solid var(--line2);background:var(--card);
+.mopt span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border-radius:9px;border:1px solid var(--line2);background:var(--card);
   text-align:center;font-size:13px;line-height:1.2;color:var(--ink2);transition:background-color .15s,border-color .15s,color .15s;pointer-events:none}
 .mopt span b{font:500 19px var(--sans);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
-.mopt input:focus-visible+span{outline:2px solid var(--coral);outline-offset:2px}
+.mopt input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .mopt input:checked+span{color:#fff;border-color:transparent;animation:chip .3s var(--e-out)}
 .mopt input:checked+span b{color:#fff}
 /* a chosen mark is filled with its colour's ink shade, so the small white words on it stay easy to read */
@@ -290,41 +289,42 @@ textarea:focus,.dates input:focus,.pp input:focus,.row textarea:focus{outline:no
 .maxline{margin:14px 0 0;font-size:15px;color:var(--ink2)}
 .maxline b{display:inline-block;font-size:17px;color:var(--hum-ink);font-variant-numeric:tabular-nums}
 
-/* step 4 */
+/* step 4: what the AI picked is violet, the AI's colour in the tutorial */
 .picks{display:grid;gap:7px}
-.pick{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);text-align:left;font-size:15px;line-height:1.4;transition:border-color .15s,background-color .15s}
-.pick .ix{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);background:var(--card);font:600 12px var(--mono);color:var(--ink2);transition:background-color .15s,border-color .15s,color .15s}
-.pick[aria-pressed="true"]{border-color:var(--ink);background:var(--card)}
-.pick[aria-pressed="true"] .ix{background:var(--ink);border-color:var(--ink);color:#fff}
+.pick{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:left;font-size:15px;line-height:1.4;transition:border-color .15s,background-color .15s}
+.pick .ix{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;border:1px solid var(--line2);background:var(--card);font:600 12px var(--mono);color:var(--ink2);transition:background-color .15s,border-color .15s,color .15s}
+.pick[aria-pressed="true"]{border-color:var(--prob);background:var(--prob-soft)}
+.pick[aria-pressed="true"] .ix{background:var(--prob);border-color:var(--prob);color:#fff}
 .pick .t{flex:1;min-width:0}
 .pickmore{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}
 .chipbtn{min-height:46px}
-.chipbtn[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.chipbtn[aria-pressed="true"]{border-color:var(--prob);background:var(--prob);color:#fff}
 .pp{flex:1;min-width:170px;display:grid;gap:5px;font-size:13.5px;color:var(--ink2)}
-.score{margin:16px 0 0;padding:16px;border-radius:16px;text-align:center;background:var(--coral-soft)}
-.score .big{margin:0;font:500 20px var(--sans);letter-spacing:-.015em}
-.score .big b{display:inline-block;min-width:1.4ch;font:500 36px var(--sans);letter-spacing:-.03em;color:var(--coral-ink);vertical-align:-4px;font-variant-numeric:tabular-nums}
+.score{margin:16px 0 0;padding:14px 16px;border-radius:11px;text-align:center;background:var(--prob-soft)}
+.score .big{margin:0;font:500 19px var(--sans);letter-spacing:-.015em;color:var(--prob-ink)}
+.score .big b{display:inline-block;min-width:1.4ch;font:600 34px var(--sans);letter-spacing:-.03em;color:var(--prob-ink);vertical-align:-4px;font-variant-numeric:tabular-nums}
 .score .big b#sMax{color:var(--ink);font-size:26px;vertical-align:-1px}
 .score .rule{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}
 .score.bump .big b#sNum{animation:bump .45s var(--e-out)}
 @keyframes bump{40%{transform:scale(1.2)}}
-.note{margin:8px 0 0;font-size:14.5px;color:var(--ci);font-weight:500}
+.note{margin:8px 0 0;font-size:14.5px;color:var(--ink2);font-weight:500}
 
 /* the file */
 #file{margin-top:44px}
-#file h2,#sendBox h2{margin:0 0 4px;font:500 30px/1.12 var(--sans);letter-spacing:-.03em}
-.filewin{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--float);transition:border-color .4s ease,box-shadow .4s ease}
-.filewin.glow{border-color:var(--coral);box-shadow:var(--ring),var(--float)}
-.fbar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}
-.fbar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
-.fbar span{margin-left:8px;font-size:12.5px;color:var(--ink2)}
+#file h2,#sendBox h2{margin:0 0 4px;font:600 clamp(25px,5.4vw,30px)/1.15 var(--sans);letter-spacing:-.025em}
+/* the file, drawn as in the tutorial: a file icon and its name, then the text */
+.filewin{position:relative;margin-top:14px;border-radius:11px;overflow:hidden;background:var(--bg);border:1px solid var(--line);transition:border-color .4s ease,box-shadow .4s ease}
+.filewin.glow{border-color:var(--hum);box-shadow:0 0 0 3px var(--hum-soft)}
+.fbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.fbar::before{content:"";flex:none;width:12px;height:14px;border:1.5px solid var(--ink3);border-radius:2px}
+.fbar span{font-size:12.5px;color:var(--ink2)}
 .fbar .fchars{margin-left:auto;color:var(--ink3);font-size:12px}
-#md{margin:0;padding:16px 16px 18px;max-height:60vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.65 var(--mono);color:var(--ink2)}
-#md:focus-visible{outline-offset:-2px;border-radius:0 0 18px 18px}
-#md .h1{color:var(--ink);font-weight:600}
-#md .h2{color:var(--coral-ink);font-weight:600}
+#md{margin:0;padding:12px 14px 16px;max-height:60vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 var(--mono);color:var(--ink)}
+#md:focus-visible{outline-offset:-2px;border-radius:0 0 11px 11px}
+#md .h1{color:var(--ink);font-weight:700}
+#md .h2{color:var(--ink);font-weight:700}
 #md .nil{color:var(--ink3);font-style:italic}
-#md .k10{color:var(--hum-ink)}#md .k5{color:var(--det-ink)}#md .k0{color:var(--onb-ink)}
+#md .k10{color:var(--hum-ink)}#md .k5{color:var(--det-ink)}#md .k0{color:var(--ink2)}
 #md .rd{color:var(--ink);font-weight:500}
 #md .lg{color:var(--ink3)}
 #md .ln{display:block;animation:mdln 1.4s ease-out both}
@@ -332,24 +332,23 @@ textarea:focus,.dates input:focus,.pp input:focus,.row textarea:focus{outline:no
 @keyframes mdln{from{background:var(--hum-soft)}}
 .seeone{margin:14px 2px 0;font-size:15px;color:var(--ink2)}
 
-/* send: the one coral button on the page */
+/* send: coral, the task's colour */
 #sendBox{margin-top:36px;text-align:center}
-.btn-send{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:60px;padding:0 24px;border:0;border-radius:999px;
-  background:var(--coral);color:#fff;font:500 18px var(--sans);letter-spacing:-.01em;
-  box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 26px color-mix(in srgb,var(--coral) 34%,transparent);transition:background-color .15s ease,transform .16s var(--ease-out),box-shadow .2s ease}
-@media (hover:hover) and (pointer:fine){.btn-send:hover{background:var(--coral-ink);box-shadow:0 1px 2px rgba(0,0,0,.14),0 14px 32px color-mix(in srgb,var(--coral) 46%,transparent)}}
+.btn-send{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:11px;width:100%;min-height:56px;padding:0 24px;border:0;border-radius:12px;
+  background:var(--coral);color:#fff;font:500 17px var(--sans);letter-spacing:-.01em;transition:background-color .15s ease,transform .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.btn-send:hover{background:var(--coral-ink)}}
 .btn-send:active{transform:scale(.97)}
-.btn-send:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:999px}
+.btn-send:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:12px}
 .btn-send .wa svg{width:24px;height:24px;fill:#fff;display:block}
 .btn-send .wa svg path:first-child{fill:none;stroke:#fff;stroke-width:1.8}
-.sendnote{margin:12px 0 0;font-size:12px;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase}
+.sendnote{margin:10px 0 0;font-size:13px;color:var(--ink3)}
 #sendBox .say{text-align:left}
-#sent{margin-top:18px;padding:24px 18px;border-radius:20px;background:var(--hum-soft);animation:rise .5s var(--e-out) both}
+#sent{margin-top:18px;padding:22px 18px;border-radius:14px;background:var(--hum-soft);animation:rise .5s var(--e-out) both}
 #sent p{margin:0;color:var(--ink2)}
 .sentmark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:var(--hum)}
 .sentmark svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s .2s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-#sent .sentt{font:500 24px/1.2 var(--sans);letter-spacing:-.025em;color:var(--ink);margin-bottom:4px}
+#sent .sentt{font:600 22px/1.2 var(--sans);letter-spacing:-.025em;color:var(--ink);margin-bottom:4px}
 #sent .small{margin-top:10px;font-size:13.5px}
 #foot{margin-top:34px;text-align:center}
 .nojs{position:fixed;inset:0;display:grid;place-items:center;z-index:30;color:var(--ink2);padding:30px;text-align:center}
@@ -361,8 +360,7 @@ body.at-work.entering #work>*:nth-child(3){animation-delay:.14s}
 body.at-work.entering #work>*:nth-child(4){animation-delay:.2s}
 
 @media (min-width:720px){
-  #work{padding-left:20px;padding-right:20px}
-  .hl{font-size:19px}
+  .hl{font-size:17.5px}
   .ns{font-size:21px}
   .step-head{padding:14px 20px}
   .step-body>.inner{padding:0 20px}
