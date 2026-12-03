@@ -118,7 +118,9 @@ def closer(*, sid, lede, ev, other):
 </section>"""
 
 
-def page(*, title, desc, data_page, active, body, out):
+def page(*, title, desc, data_page, active, body, out, css="sb.css", js="sb.js", head="", prog=True):
+    """css and js name this folder's look and behaviour files: the notes use sb.css and sb.js, the tutorial its own.
+    head: extra lines for <head>. prog: the thin scroll bar along the top (the notes page only)."""
     tabs = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if key == active else ""}>{label}</a>'
         for key, href, label in (("notes", f"{BASE}/", "Office hour"), ("tutorial", f"{BASE}/tutorial", "Tutorial")))
@@ -136,11 +138,11 @@ def page(*, title, desc, data_page, active, body, out):
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#F4F3EF">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{BASE}/sb.css?v={V}">
+<link rel="stylesheet" href="{BASE}/{css}?v={V}">{head}
 <script src="/analytics.js"></script>
 </head>
 <body data-page="{data_page}">
-<div class="prog" aria-hidden="true"></div>
+{'<div class="prog" aria-hidden="true"></div>' if prog else ''}
 <header class="top"><div class="in">
   <a class="brand" href="{BASE}/">100x<b>E</b></a>
   <span class="crumb">Second brain</span>
@@ -151,7 +153,7 @@ def page(*, title, desc, data_page, active, body, out):
 {body}
 </main>
 <footer class="foot"><span>100xEngineers · Office hour · 2 December 2026 · Second brain</span><a href="{BASE}/">Office hour</a><a href="{BASE}/tutorial">Tutorial</a><a href="{TASK}">Your task</a></footer>
-<script src="{BASE}/sb.js?v={V}"></script>
+<script src="{BASE}/{js}?v={V}"></script>
 </body>
 </html>
 """

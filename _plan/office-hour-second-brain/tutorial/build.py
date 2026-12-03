@@ -2,6 +2,7 @@
 """Builds /office-hour/second-brain/tutorial.html: the worked example as a game, from the recorded runs
 (runs.json, summary.json, written by run.py). Every Claude reply on the page is word for word; every prompt
 shown is checked against the prompt that was really sent; every fact the copy states is asserted here.
+The page is a lesson, one step at a time (office-hour/second-brain/tut.css + tut.js), not the notes page's look.
 Edit page.html, then run from the repo root: python3 _plan/office-hour-second-brain/tutorial/build.py"""
 import html, json, re, sys
 from pathlib import Path
@@ -112,6 +113,20 @@ assert all(5 not in x["picks"] for x in R[1]["grown"]) and labels(1)[4] == "acte
 assert all(x["score"] == 9 for x in R[2]["grown"]) and all(x["score"] == 0 for x in R[2]["bare"])
 assert S["use"]["labels"].index("acted") == 4 and all("#5" not in r.split("Passed")[0] for r in S["use"]["replies"])
 
+# step 3: "I used two, wished I had used one, and never used seven"; step 4: "in all three runs" it picked 3 and 5
+assert sorted(labels(0)) == sorted(["acted"] * 2 + ["should have"] + ["noise"] * 7)
+assert all(x["picks"] == [3, 5] for x in R[0]["grown"])
+assert labels(0)[2] == labels(0)[4] == "noise" and "Greg Isenberg" in R[0]["lines"][2] and "Elaya" in R[0]["lines"][4]
+# step 2: the raw save and the line Claude made of it, word for word
+RAW1 = "totally agree minimizing human attention is the key unlock now and moving forward"
+assert "Posted by Kun Chen (@kunchenguid) on 2026-10-23\n\n" + RAW1 in runs["list1"]["prompt"]
+assert runs["list1"]["reply"].strip().splitlines()[0] == R[0]["lines"][0] and R[0]["lines"][0].startswith("Kun Chen")
+# step 5: the file before "ask why" has an empty "How I judge"
+EMPTY_JUDGE = "## How I judge what is worth my time\n(nothing yet)"
+assert EMPTY_JUDGE in ME1 and "it scored -2 of 25" in ME1
+# step 4: the round as Claude got it held only the North Star
+assert R[0]["me_used"].count("(nothing yet)") == 2 and NS in R[0]["me_used"]
+
 # the North Star reply: its table, row by row, word for word
 north = runs["north"]["reply"]
 KEY = {"Date": "date", "What I become": "become", "What I will be doing": "doing", "Number": "number"}
@@ -123,6 +138,10 @@ north_q = [l for l in north.splitlines() if l.strip()][-1]
 assert north_q.startswith("**") and north_q.rstrip().endswith("**")
 
 
+# step 7: "right in all six runs"
+assert all(int(re.search(r"\d+", r).group()) == b["truth"] for b in S["blind"] for r in b["replies"]) and len(S["blind"]) * 3 == 6
+
+
 def blind(b, j):
     rep = b["replies"][j].strip()
     first, rest = rep.split("\n", 1)
@@ -130,6 +149,13 @@ def blind(b, j):
     assert ai == b["truth"]
     return {"line": b["line"], "truth": b["truth"], "ai": ai, "reason": inline(rest.strip())}
 
+
+# step 4's example of a round written into me.md: three lines of the real file
+fin = S["final_me"].splitlines()
+REC_EX = "\n".join([next(l for l in fin if l.startswith("Round 1 ·")),
+                    next(l for l in fin if l.startswith("- 10 · Harrison Chase")),
+                    next(l for l in fin if l.startswith("- 0 · Greg Isenberg"))])
+assert REC_EX.endswith("· it picked this")
 
 use_reply = S["use"]["replies"][1]
 use_ai = int(re.search(r"#(\d)", use_reply).group(1))
@@ -151,10 +177,13 @@ data = {
     "blind": [blind(S["blind"][0], 1), blind(S["blind"][1], 0)],
     "use": {"lines": S["use"]["lines"], "labels": S["use"]["labels"], "ai": use_ai},
     "final": S["final_me"],
+    "meR1": R[0]["me_used"].strip(),
+    "emptyJudge": EMPTY_JUDGE,
+    "recEx": REC_EX,
 }
 esc = lambda s: html.escape(s.strip(), quote=False)
 fills = {
-    "{{r1max}}": str(data["r1"]["max"]),
+
     "{{r1reply}}": md(runs["r1.grown.0"]["reply"]),
     "{{north_q}}": "<p>" + inline(north_q) + "</p>",
     "{{north_reply}}": md(north),
@@ -165,26 +194,11 @@ fills = {
     "{{use_reply}}": md(use_reply),
     "{{final_attr}}": html.escape(S["final_me"].strip(), quote=True),
     "{{data}}": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+    "{{raw1}}": html.escape(RAW1, quote=False),
+    "{{line1}}": html.escape(R[0]["lines"][0], quote=False),
 }
 for k, v in GEN.items():
     fills["{{p_" + k + "}}"] = esc(v)
-# the first screen's road walks the steps below; the last screen is the same task on both pages
-fills["{{hero}}"] = shell.hero(
-    kick="Tutorial · real saves, real AI replies",
-    h1='Teach an AI your judgment in <span class="grad">three rounds.</span>',
-    dek="Same AI. One file. It went from <b>−2 of 25</b> to <b>9 of 10</b>, because only the file changed.",
-    stops=[("#t1", "tick", "Round 1", "Guess what I used", ""),
-           ("#t2", "flag", "Step 1", "Check the North Star", ""),
-           ("#t3", "why", "Step 2", "Ask why", ""),
-           ("#t4", "loop", "Rounds 2 and 3", "Watch the file learn", ""),
-           ("#t5", "eye", "Step 3", "Blind test", ""),
-           ("#t6", "spark", "Step 4", "Use it once", "")],
-    star=("#t7", "The result", "My me.md"),
-    start=("#t1", "Play round 1"), note="7 steps, about 5 minutes", skip_ev="tut-hero", label="The tutorial, in six stops")
-fills["{{closer}}"] = shell.closer(
-    sid="t8", ev="tut-end",
-    lede="Write your me.md and send it by Saturday 5 December. You get my feedback, and access to the 100x second brain.",
-    other=(f"{shell.BASE}/", "Read the office hour notes →", "tut-end-notes"))
 t = (HERE / "page.html").read_text()
 for k, v in fills.items():
     assert k in t, k
@@ -193,4 +207,7 @@ assert "{{" not in t, re.findall(r"\{\{[^}]+\}\}", t)
 shell.page(title="Teach an AI your judgment in three rounds",
            desc="A worked example you can play: my real saved posts, real Claude replies word for word, and a me.md that took the same AI from -2 of 25 to 9 of 10 in three rounds.",
            data_page="office-hour-second-brain-tutorial", active="tutorial", body=t,
-           out=shell.ROOT / "office-hour/second-brain/tutorial.html")
+           out=shell.ROOT / "office-hour/second-brain/tutorial.html",
+           css="tut.css", js="tut.js", prog=False,
+           head='\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                '\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" media="print" onload="this.media=\'all\'">')
