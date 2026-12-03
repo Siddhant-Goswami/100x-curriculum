@@ -208,6 +208,6 @@ shell.page(title="Teach an AI your judgment in three rounds",
            desc="A worked example you can play: my real saved posts, real Claude replies word for word, and a me.md that took the same AI from -2 of 25 to 9 of 10 in three rounds.",
            data_page="office-hour-second-brain-tutorial", active="tutorial", body=t,
            out=shell.ROOT / "office-hour/second-brain/tutorial.html",
-           css="tut.css", js="tut.js", prog=False,
+           css="tut.css", js="tut.js", prog=False, foot=False,
            head='\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
                 '\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" media="print" onload="this.media=\'all\'">')

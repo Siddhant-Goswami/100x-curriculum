@@ -118,9 +118,12 @@ def closer(*, sid, lede, ev, other):
 </section>"""
 
 
-def page(*, title, desc, data_page, active, body, out, css="sb.css", js="sb.js", head="", prog=True):
+FOOT = f'<footer class="foot"><span>100xEngineers · Office hour · 2 December 2026 · Second brain</span><a href="{BASE}/">Office hour</a><a href="{BASE}/tutorial">Tutorial</a><a href="{TASK}">Your task</a></footer>'
+
+def page(*, title, desc, data_page, active, body, out, css="sb.css", js="sb.js", head="", prog=True, foot=True):
     """css and js name this folder's look and behaviour files: the notes use sb.css and sb.js, the tutorial its own.
-    head: extra lines for <head>. prog: the thin scroll bar along the top (the notes page only)."""
+    head: extra lines for <head>. prog: the thin scroll bar along the top (the notes page only).
+    foot: the page footer; the tutorial has its own Back/Next bar instead."""
     tabs = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if key == active else ""}>{label}</a>'
         for key, href, label in (("notes", f"{BASE}/", "Office hour"), ("tutorial", f"{BASE}/tutorial", "Tutorial")))
@@ -152,7 +155,7 @@ def page(*, title, desc, data_page, active, body, out, css="sb.css", js="sb.js",
 <main>
 {body}
 </main>
-<footer class="foot"><span>100xEngineers · Office hour · 2 December 2026 · Second brain</span><a href="{BASE}/">Office hour</a><a href="{BASE}/tutorial">Tutorial</a><a href="{TASK}">Your task</a></footer>
+{FOOT if foot else ""}
 <script src="{BASE}/{js}?v={V}"></script>
 </body>
 </html>
