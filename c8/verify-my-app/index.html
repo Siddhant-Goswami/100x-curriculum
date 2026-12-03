@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify My App | 100xEngineers</title>
+<meta name="description" content="One prompt that checks your app the way a stranger would use it, and shows you what breaks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read pre.cmd{font:13px/1.7 var(--mono);margin:.6em 0;background:var(--bg2);color:var(--ink);padding:14px 16px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+body.read .hero{padding:48px 0 4px}
+body.read .hero h1{font-size:clamp(34px,5vw,46px);margin:6px 0 10px}
+body.read .hero .dek{max-width:34em}
+body.read .start{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;margin:26px 0 8px;box-shadow:var(--float)}
+body.read .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+body.read .steps::before{content:"";position:absolute;top:13px;left:14px;right:calc(33.33% - 14px);height:1px;background:var(--line2)}
+body.read .steps li{position:relative;margin:0;padding:0;font-size:15px;line-height:1.45}
+body.read .steps .no{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--card);border:1px solid var(--line2);font:600 12.5px var(--mono);color:var(--ink2);position:relative;margin-bottom:10px}
+body.read .steps li:first-child .no{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.read .steps b{display:block;font-weight:600}
+body.read .steps span{color:var(--ink2);font-size:14px}
+body.read .steps .btn{margin-top:8px}
+/* the checks file: each line wears the colour of who decides it */
+body.read .file{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:1.2em 0 .8em;padding:16px 18px;font:13.5px/1.5 var(--mono)}
+body.read .file p{margin:0 0 8px;font-weight:600;max-width:none}
+body.read section.s .file ul{list-style:none;margin:0;padding:0}
+body.read section.s .file li{margin:0;padding:5px 0 5px 12px;border-left:3px solid var(--det)}
+body.read section.s .file li.j{border-color:var(--prob)}
+body.read section.s .file li.h{border-color:var(--hum)}
+body.read .key{display:flex;flex-wrap:wrap;gap:8px}
+body.read .key span{font:500 12px var(--mono);padding:3px 9px;border-radius:6px}
+body.read .key .det{background:var(--det-soft);color:var(--det-ink)}
+body.read .key .prob{background:var(--prob-soft);color:var(--prob-ink)}
+body.read .key .hum{background:var(--hum-soft);color:var(--hum-ink)}
+@media (max-width:640px){
+  body.read .steps{grid-template-columns:1fr;gap:16px}
+  body.read .steps .btn{justify-self:start}
+  body.read .steps::before{display:none}
+  body.read .steps li{display:grid;grid-template-columns:34px 1fr;column-gap:10px}
+  body.read .steps .no{grid-row:span 4;margin:0}
+}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="verify-my-app" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 2</span></a>
+  <nav aria-label="Curriculum"><a href="/">Map</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Build tool · Both tracks</p>
+  <h1>Verify My App</h1>
+  <p class="dek">Find what breaks in your app before your users do.</p>
+</div>
+
+<div class="start">
+  <ol class="steps">
+    <li><span class="no">1</span><b>Copy the checker</b><button class="btn" id="copy-skill" type="button">Copy</button></li>
+    <li><span class="no">2</span><b>Paste it where you build</b><span>Antigravity, Claude Code, Cursor. Or any free chat, with your app's link.</span></li>
+    <li><span class="no">3</span><b>Say what must work</b><span>It asks you one question, then checks.</span></li>
+  </ol>
+</div>
+
+<section class="s" id="s01"><h2><span class="n">01</span>What must a stranger be able to do?</h2>
+<p>That is the one question only you can answer. Your answer becomes a list you can read, run, or hand to a classmate.</p>
+<div class="file" role="img" aria-label="An example list of checks for a salon booking app: type a name, press Book, see You're booked, refresh, see the name again. A fresh reader judges whether a visitor knows what happens next. You say whether it feels like your salon.">
+  <p>A stranger can book, and it stays booked</p>
+  <ul>
+    <li>type "TEST Riya" in "Your name"</li>
+    <li>press "Book"</li>
+    <li>see "You're booked"</li>
+    <li>refresh</li>
+    <li>see "TEST Riya"</li>
+    <li class="j">judge: a visitor knows what happens next</li>
+    <li class="h">you: does it feel like your salon?</li>
+  </ul>
+</div>
+<div class="key"><span class="det">Rule</span><span class="prob">Judgment</span><span class="hum">Human (you)</span></div>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Why refresh?</h2>
+<p>A screen that says "You're booked" has saved nothing until a refresh says so too.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>What it looks for on its own</h2>
+<ul>
+  <li>Dead links and missing pictures</li>
+  <li>Text nobody can read, in light and dark mode</li>
+  <li>Pages that slide sideways on a phone</li>
+  <li>API keys anyone can see</li>
+</ul>
+<p>In a free chat it can't open your app, so it gives you each check to do on your phone.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>A user found a bug?</h2>
+<p>Add a line that shows the bug, and watch it fail. Fix the app, and watch it pass. Keep the line.</p>
+<details>
+  <summary>Save it as a skill</summary>
+  <pre class="cmd">curl -o SKILL.md https://100x-curriculum.vercel.app/c8/verify-my-app/SKILL.md</pre>
+  <p>Put the file in your tool's skills folder, in a folder named <code>verify-my-app</code>. Then say "verify my app".</p>
+</details>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-2/lecture-08-end-to-end-mvp/notes">Lecture 8 notes</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes</a></li>
+  <li><a href="/">Curriculum map</a></li>
+</ul></nav>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Verify My App</span><a href="/">Curriculum map</a></div></footer>
+<script>
+(function(){
+  var OPENER='\n\nStart now: verify my app.';
+  var btn=document.getElementById('copy-skill'), text=null;
+  fetch('/c8/verify-my-app/SKILL.md').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    text=t.replace(/^---[\s\S]*?---\s*/,'').trim()+OPENER;
+  }).catch(function(){});
+  btn.addEventListener('click',function(){
+    if(text&&window.c8copy){window.c8copy(btn,text);}
+    else{location.href='/c8/verify-my-app/SKILL.md';}
+  });
+})();
+</script>
+</body>
+</html>

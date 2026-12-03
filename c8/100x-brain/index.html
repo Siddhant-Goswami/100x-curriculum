@@ -188,7 +188,7 @@ const SMALL = Math.min(innerWidth, innerHeight) < 600;
 const place = p => new THREE.Vector3(p[0] * AX.x, (p[1] < 0 ? p[1] * 0.8 : p[1]) * AX.y, p[2] * AX.z);
 
 let G;
-try { G = await (await fetch('graph.json')).json(); }
+try { G = await (await fetch('/c8/100x-brain/graph.json')).json(); }
 catch (e) { $('#fail').style.display = 'grid'; throw e; }
 const nodes = G.nodes, N = nodes.length;
 const links = G.links.map(([s, d, k, w]) => ({ s, d, k, w }));
