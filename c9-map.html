@@ -816,9 +816,9 @@ var P3_UNLOCKED = false; /* Module 3 opens when Assignment 2 is handed in. It ha
 
 /* ============ Territories ============ */
 var CONTS = {
-  start:{id:'start',name:'Start here',sub:'Day one · First thing',verif:'Your North Star',q:'Where do you want to be in six months?',c:'#1B1B1B',soft:'#EDEBE5',ci:'#1B1B1B',
-    desc:'The first thing you do after the cohort starts. Write where you want to be in six months, as one sentence someone else could check on the date. Every part of Cohort 9 is personalised for it, and it decides your project.',
-    label:[845,1100], extra:[[805,890],[890,975]], r:92, seed:5},
+  start:{id:'start',name:'Start here',sub:'Day one · First thing',verif:'North Star, first build',q:'Where do you want to be in six months?',c:'#1B1B1B',soft:'#EDEBE5',ci:'#1B1B1B',
+    desc:'The first thing you do after the cohort starts. Write where you want to be in six months, as one sentence someone else could check on the date. Every part of Cohort 9 is personalised for it, and it decides your project. Then the 72-hour build challenge: something small, live on a link, before the lectures take over.',
+    label:[850,1170], extra:[[790,960],[905,930]], r:92, seed:5},
   m1:{id:'m1',name:'Images and video',sub:'Module 1 · 8 lectures',verif:'Workflows on Magnific',q:'Can you get the same result twice?',c:'#2F7BD9',soft:'#E3EEFB',ci:'#1F5CA8',
     desc:'Module 1. Eight lectures on Magnific: image and video workflows you can run again or hand to a client, UGC-style ads, audio, 3D blockouts for more control, and running all of it from an AI agent. It ends with a mid-capstone project that uses the whole module.',
     label:[1270,700], extra:[], r:128, seed:17},
@@ -844,7 +844,7 @@ var BRIDGES = {
   cap:{id:'cap',bridge:true,name:'Capstone',verif:'The final bridge to your North Star',c:'#1B1B1B',soft:'#FFF4DA',ci:'#1B1B1B',from:'#1E9B57',to:'#E0A000'}
 };
 var REGIONS = [
-  {id:'start-r',c:'start',name:'North Star',sub:'First thing',stops:['NS0'],desc:'Where you want to be in six months, written so that someone else could check it on the date. You write it first because everything after it is chosen for it.'},
+  {id:'start-r',c:'start',name:'Day one',sub:'Your sentence and a first build',stops:['NS0','FB'],desc:'Where you want to be in six months, written so that someone else could check it on the date. Then the 72-hour build challenge: something small, live on a link. You do both first because everything after them is chosen for your North Star.'},
   {id:'m1-tour',c:'m1',name:'The platform',stops:['D1'],desc:'A tour of Magnific: image generation, video generation and the Spaces canvas, how to choose a model, and how credits work.'},
   {id:'m1-flows',c:'m1',name:'Workflows',stops:['D2','D3','D4'],desc:'Image and video pipelines in Spaces that give the same result when you run them again, then one of them turned into a tool someone else can run.'},
   {id:'m1-craft',c:'m1',name:'Video craft',stops:['D5','D6','D7'],desc:'UGC-style ads with a consistent creator and product, audio that stays in sync, and 3D blockouts for control that prompting alone does not give.'},
@@ -867,9 +867,12 @@ var REGIONS = [
    A lecture with no sheet row yet (all of Module 2, until it has a tab) keeps the title written here and shows "Coming soon". */
 var STOPS = [
   {id:'in',kind:'in',x:280,y:900},
-  {id:'NS0',kind:'first',num:'NS',t:'North Star exercise',type:'Exercise',date:COHORT_START,x:845,y:930,
+  {id:'NS0',kind:'first',num:'A',t:'North Star exercise',type:'Exercise',date:COHORT_START,x:815,y:885,
     can:'Write where you want to be in six months as one sentence someone else could check on the date: by [month and year], I am [role or identity] doing [specific thing] at [level, income or scale].',
     kw:'north star exercise six months goal mom test four elements timeline identity scale specific thing day one first'},
+  {id:'FB',kind:'first',num:'B',t:'First build: the 72-hour build challenge',type:'72-hour challenge',x:900,y:1015,
+    can:'Build something small and put it live within 72 hours of writing your North Star, so you start the cohort with your sentence and something real on a link.',
+    kw:'first build 72 hour hours build challenge live link first page day one'},
   {id:'D1',mod:1,n:1,x:1100,y:800,kw:'magnific image video spaces models credits intro tour'},
   {id:'D2',mod:1,n:2,x:1115,y:650,kw:'magnific image workflow spaces nodes pipeline reference upscale repeatable'},
   {id:'D3',mod:1,n:3,x:1230,y:550,kw:'magnific video workflow text to video image to video start end frames shots sequence'},
@@ -881,10 +884,10 @@ var STOPS = [
   {id:'MID',kind:'bridge',br:'mid',num:'M',t:'Mid-capstone project',type:'Mid-capstone · Bridge',x:1450,y:1175,
     can:'One complete project that uses all of Module 1, presented and critiqued: an agency service, a product or a personal brand system.',
     kw:'mid capstone project module 1 magnific agency service product personal brand presented critiqued'},
-  {id:'b1',kind:'camp',num:'A',t:'Idea to App workshop',type:'Workshop',x:1705,y:1300,
+  {id:'b1',kind:'camp',num:'C',t:'Idea to App workshop',type:'Workshop',x:1705,y:1300,
     can:'Take the North Star you wrote on day one, check that someone else could verify it on the date, and write an observation from your own life with no solution in it.',
     tools:'Launchpad form, whiteboard',kw:'north star mom test observation idea four elements timeline identity scale specific thing aarav'},
-  {id:'b2',kind:'camp',num:'B',t:'Discovery to hypothesis',type:'Self-paced',x:1775,y:1415,
+  {id:'b2',kind:'camp',num:'D',t:'Discovery to hypothesis',type:'Self-paced',x:1775,y:1415,
     can:'Turn your observation into a hypothesis that can fail: subject, problem, cause, intervention, a number, a deadline, and the result that would prove it wrong.',
     tools:'discovery-to-mvp-coach skill',kw:'discovery hypothesis falsifiable causal chain evidence audit subject simulated interview mom test'},
   {id:'b3',kind:'bridge',br:'a1',num:'A1',t:'Assignment 1: First Proof',type:'Assignment 1 · Bridge',x:1965,y:1290,
@@ -1000,6 +1003,7 @@ function variant(s){ if(!s.nocode) return {tools:s.tools,can:s.can,lo:track==='c
 /* ============ Status ============ */
 function status(s){
   if(s.id==='NS0') return sget('c9-northstar') ? {cls:'st-held',txt:'Written'} : {cls:'st-active',txt:'First thing · day one',hot:true};
+  if(s.id==='FB') return {cls:'st-active',txt:'Live in 72 hours',hot:true};
   if(s.kind==='soon') return {cls:'st-up',txt:'Module '+s.mod+' · coming soon'};
   if(s.id==='MID') return {cls:'st-up',txt:'After Lecture 8 · closes Module 1'};
   if(s.id==='HK') return {cls:'st-up',txt:'After Lecture 8 of Module 2'};
@@ -1548,7 +1552,7 @@ function formatLabel(s){
   return t;
 }
 function agendaHTML(s){
-  var when = s.kind==='lec' ? fmt(s.date)+' · Week '+s.w : s.id==='NS0' ? 'First thing after the cohort starts on '+fmt(s.date) : s.self ? 'Self-paced' : s.kind==='camp' ? 'After Module 1' : (s.type||'');
+  var when = s.kind==='lec' ? fmt(s.date)+' · Week '+s.w : s.id==='NS0' ? 'First thing after the cohort starts on '+fmt(s.date) : s.id==='FB' ? 'Right after your North Star · 72 hours' : s.self ? 'Self-paced' : s.kind==='camp' ? 'After Module 1' : (s.type||'');
   var rows = [['When', esc(when)], ['Format', formatLabel(s)]];
   var lead = track==='code' && s.codeOwner ? s.codeOwner : s.owner;
   if(lead) rows.push(['Led by', esc(lead)]);
@@ -1614,6 +1618,7 @@ function stopCard(s, focus){
   }
   if(s.id==='b3') h += '<div class="law"><b>WHY A BRIDGE</b>What to build ends with a process you have run once by hand, with a number attached. Do not automate anything on the card during the 21 days: it is the input to Deterministic, which starts turning it into a system.</div>';
   if(s.id==='NS0') h += '<div class="law"><b>WHY FIRST</b>Every part of Cohort 9 is personalised for your North Star, and it decides your project. It defines the goal. It never explains the route: the route is this map.</div>';
+  if(s.id==='FB') h += '<div class="law"><b>WHY SO EARLY</b>You start the lectures with a North Star and something already live. Small is the point: a link someone else can open, in 72 hours.</div>';
   if(s.id==='MID') h += '<div class="law"><b>WHY A BRIDGE</b>Module 1 ends with one complete project that uses all of it, shown to the room. Then What to build asks a different question: not what you can make, but what is worth building.</div>';
   if(s.id==='HK') h += '<div class="law"><b>WHY A BRIDGE</b>Deterministic ends with Lecture 8 and a deployed MVP. The hackathon comes right after it. Then Lecture 9 opens Probabilistic, where nothing is guaranteed to repeat.</div>';
   if(s.id==='A2') h += '<div class="law"><b>WHY A BRIDGE</b>Released after Lecture 16, in three parts. You build a second brain that knows what is worth your time, then put a harness on it. Handing it in is what unlocks Module 3.</div>';
