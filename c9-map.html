@@ -869,7 +869,7 @@ var STOPS = [
   {id:'in',kind:'in',x:280,y:900},
   {id:'NS0',kind:'first',num:'A',t:'North Star exercise',type:'Exercise',date:COHORT_START,x:815,y:885,
     can:'Write where you want to be in six months as one sentence someone else could check on the date: by [month and year], I am [role or identity] doing [specific thing] at [level, income or scale].',
-    kw:'north star exercise six months goal mom test four elements timeline identity scale specific thing day one first'},
+    kw:'north star exercise six months goal stranger test four elements timeline identity scale specific thing day one first'},
   {id:'FB',kind:'first',num:'B',t:'First build: the 72-hour build challenge',type:'72-hour challenge',x:900,y:1015,
     can:'Build something small and put it live within 72 hours of writing your North Star, so you start the cohort with your sentence and something real on a link.',
     kw:'first build 72 hour hours build challenge live link first page day one'},
@@ -890,7 +890,7 @@ var STOPS = [
     kw:'mid capstone project module 1 magnific agency service product personal brand presented critiqued'},
   {id:'b1',kind:'camp',num:'C',t:'Idea to App workshop',type:'Workshop',x:1705,y:1300,
     can:'Take the North Star you wrote on day one, check that someone else could verify it on the date, and write an observation from your own life with no solution in it.',
-    tools:'Launchpad form, whiteboard',kw:'north star mom test observation idea four elements timeline identity scale specific thing aarav'},
+    tools:'Launchpad form, whiteboard',kw:'north star stranger test observation idea four elements timeline identity scale specific thing aarav'},
   {id:'b2',kind:'camp',num:'D',t:'Discovery to hypothesis',type:'Self-paced',x:1775,y:1415,
     can:'Turn your observation into a hypothesis that can fail: subject, problem, cause, intervention, a number, a deadline, and the result that would prove it wrong.',
     tools:'discovery-to-mvp-coach skill',kw:'discovery hypothesis falsifiable causal chain evidence audit subject simulated interview mom test'},
@@ -1672,7 +1672,7 @@ function starCard(){
   var h = '<h2 id="ptitle">Your North Star</h2><p>A six-month goal with four elements. <b>The North Star defines the goal. It never explains the route.</b> The route is this map.</p>';
   h += '<div class="field"><label class="vh" for="nsIn">Your North Star</label><textarea id="nsIn" data-save="c9-northstar" placeholder="By June 2027, I am a … who … reaching …">'+esc(sget('c9-northstar')||'')+'</textarea><div class="saved"></div></div>';
   h += '<h3>Does it have all four?</h3><div class="elts">'+els.map(function(e,i){ return '<label><input type="checkbox" data-el="'+i+'"'+(sget('c9-ns-el-'+i)==='1'?' checked':'')+'><span><b>'+e[0]+'</b>'+e[1]+'</span></label>'; }).join('')+'</div>';
-  h += '<div class="law"><b>THE MOM TEST FOR A NORTH STAR</b>If your mother cannot verify on the date whether it happened, the North Star is not defined yet. "100x better" with no baseline is a wish.</div>';
+  h += '<div class="law"><b>THE STRANGER TEST FOR A NORTH STAR</b>If a stranger cannot verify on the date whether it happened, the North Star is not defined yet. "100x better" with no baseline is a wish.</div>';
   h += '<h3>One that passed all four</h3><p>Growth marketer or indie maker, marketing the AEO tool already built, growing it to 1K MRR. A bank statement can verify it.</p>';
   openPanel('star', 'Output · Destination', {c:'#1B1B1B',soft:'#FFF4DA',ci:'#1B1B1B'}, h);
 }
@@ -1792,7 +1792,7 @@ TRAVEL.forEach(function(s){
 });
 REGIONS.forEach(function(r){ INDEX.push({label:r.name, sub:'Region · '+CONTS[r.c].name, ic:'◌', c:CONTS[r.c], hay:(r.name+' '+r.desc).toLowerCase(), go:function(){ selectRegion(r.id); }}); });
 Object.keys(CONTS).forEach(function(k){ var C=CONTS[k]; INDEX.push({label:C.name, sub:'Territory · '+C.verif, ic:'◆', c:C, hay:(C.name+' '+C.sub+' '+C.verif).toLowerCase(), go:function(){ selectCont(k); }}); });
-[['North Star','Destination · four elements, the mom test','★','north star goal destination mom test',function(){ act('star'); }],
+[['North Star','Destination · four elements, the stranger test','★','north star goal destination stranger test',function(){ act('star'); }],
  ['Your observation','Start · where you stand','◉','observation input start where i am',function(){ act('in'); }],
  ['Checkpoints','All pass or fail checks','⚑','checkpoints milestones done means flags',function(){ act('checkpoints'); }],
  ['Where am I','Today on the map','●','today now where am i locate',function(){ act('me'); }]].forEach(function(a){ INDEX.push({label:a[0],sub:a[1],ic:a[2],c:NEUTRAL,hay:a[3],go:a[4]}); });
