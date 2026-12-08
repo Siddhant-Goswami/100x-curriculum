@@ -31,3 +31,9 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 ## A bench opens ready to use
 - open /c8/module-2/lecture-13-retrieval-augmented-generation/bench
 - see "Use my key"
+
+## The Cohort 9 map opens, with Module 1 from its sheet (8 Dec)
+- open /c9-map#D1
+- see "Intro to Magnific"
+- see "Led by"
+- don't see "Cohort 8"
