@@ -819,8 +819,8 @@ var CONTS = {
   start:{id:'start',name:'Start here',sub:'Day one · First thing',verif:'North Star, first build',q:'Where do you want to be in six months?',c:'#1B1B1B',soft:'#EDEBE5',ci:'#1B1B1B',
     desc:'The first thing you do after the cohort starts. Write where you want to be in six months, as one sentence someone else could check on the date. Every part of Cohort 9 is personalised for it, and it decides your project. Then the 72-hour build challenge: something small, live on a link, before the lectures take over.',
     label:[850,1170], extra:[[790,960],[905,930]], r:92, seed:5},
-  m1:{id:'m1',name:'Images and video',sub:'Module 1 · 8 lectures',verif:'Workflows on Magnific',q:'Can you get the same result twice?',c:'#2F7BD9',soft:'#E3EEFB',ci:'#1F5CA8',
-    desc:'Module 1. Eight lectures on Magnific: image and video workflows you can run again or hand to a client, UGC-style ads, audio, 3D blockouts for more control, and running all of it from an AI agent. It ends with a mid-capstone project that uses the whole module.',
+  m1:{id:'m1',name:'Images and video',sub:'Module 1 · Orientation and 8 lectures',verif:'Workflows on Magnific',q:'Can you get the same result twice?',c:'#2F7BD9',soft:'#E3EEFB',ci:'#1F5CA8',
+    desc:'Module 1. Orientation, then eight lectures on Magnific: image and video workflows you can run again or hand to a client, UGC-style ads, audio, 3D blockouts for more control, and running all of it from an AI agent. It ends with a mid-capstone project that uses the whole module.',
     label:[1270,700], extra:[], r:128, seed:17},
   camp:{id:'camp',name:'What to build',sub:'After Module 1 · Mandatory, before you build',verif:'Discovery to MVP',q:'What is worth building?',c:'#F2603C',soft:'#FDE9E2',ci:'#B8431F',
     desc:'Mandatory, and before you build anything. Decide what is worth building before learning how: take the North Star you wrote on day one, write one real observation, turn it into a hypothesis that can fail, and deliver the value by hand. Once you know what to build, the rest of the map opens up.',
@@ -845,7 +845,7 @@ var BRIDGES = {
 };
 var REGIONS = [
   {id:'start-r',c:'start',name:'Day one',sub:'Your sentence and a first build',stops:['NS0','FB'],desc:'Where you want to be in six months, written so that someone else could check it on the date. Then the 72-hour build challenge: something small, live on a link. You do both first because everything after them is chosen for your North Star.'},
-  {id:'m1-tour',c:'m1',name:'The platform',stops:['D1'],desc:'A tour of Magnific: image generation, video generation and the Spaces canvas, how to choose a model, and how credits work.'},
+  {id:'m1-tour',c:'m1',name:'Getting started',stops:['D0','D1'],desc:'Orientation on day one, then a tour of Magnific: image generation, video generation and the Spaces canvas, how to choose a model, and how credits work.'},
   {id:'m1-flows',c:'m1',name:'Workflows',stops:['D2','D3','D4'],desc:'Image and video pipelines in Spaces that give the same result when you run them again, then one of them turned into a tool someone else can run.'},
   {id:'m1-craft',c:'m1',name:'Video craft',stops:['D5','D6','D7'],desc:'UGC-style ads with a consistent creator and product, audio that stays in sync, and 3D blockouts for control that prompting alone does not give.'},
   {id:'m1-agent',c:'m1',name:'With an agent',stops:['D8'],desc:'Magnific run from an AI agent through MCP, with plain-language instructions and an eye on the credits.'},
@@ -873,6 +873,10 @@ var STOPS = [
   {id:'FB',kind:'first',num:'B',t:'First build: the 72-hour build challenge',type:'72-hour challenge',x:900,y:1015,
     can:'Build something small and put it live within 72 hours of writing your North Star, so you start the cohort with your sentence and something real on a link.',
     kw:'first build 72 hour hours build challenge live link first page day one'},
+  /* Orientation opens Module 1 on the day the cohort starts. It is not a numbered row in the sheet, so its text lives here. */
+  {id:'D0',mod:1,kind:'lec',num:'O',t:'Orientation',type:'Orientation',date:COHORT_START,w:1,x:1060,y:915,
+    can:'See how Cohort 9 runs: the three modules, this map, and how your North Star decides what you build.',
+    kw:'orientation welcome day one first class how the cohort runs'},
   {id:'D1',mod:1,n:1,x:1100,y:800,kw:'magnific image video spaces models credits intro tour'},
   {id:'D2',mod:1,n:2,x:1115,y:650,kw:'magnific image workflow spaces nodes pipeline reference upscale repeatable'},
   {id:'D3',mod:1,n:3,x:1230,y:550,kw:'magnific video workflow text to video image to video start end frames shots sequence'},
@@ -1313,7 +1317,7 @@ function renderPin(s){
   var st = status(s), el = s.item.el, C = s.cont;
   s.item.plw = 0;
   el.className = 'ov pin k-'+s.kind+' '+(s.item.fl?'flip ':'')+st.cls+(s.item.on?' on':'')+(s.done?' is-cp':'')+(s.done&&cpDone(s)?' cleared':'')+(sget('c9-note-'+s.id)?' has-note':'')+(selected===s.id?' sel':'');
-  var label = s.kind==='lec'||s.kind==='soon' ? 'Module '+s.mod+', lecture '+s.n : s.kind==='first' ? 'Start here' : s.kind==='step' ? (s.self?'Self-paced':'Practice set') : s.kind==='camp' ? 'What to build' : s.kind==='m3' ? 'Module 3' : 'Bridge';
+  var label = s.id==='D0' ? 'Module 1, orientation' : s.kind==='lec'||s.kind==='soon' ? 'Module '+s.mod+', lecture '+s.n : s.kind==='first' ? 'Start here' : s.kind==='step' ? (s.self?'Self-paced':'Practice set') : s.kind==='camp' ? 'What to build' : s.kind==='m3' ? 'Module 3' : 'Bridge';
   var P = workProgress(s), ring = '';
   if(P && P.done){ var rr=16.5, f=P.done/P.total, a=f*2*Math.PI, ex=(19+rr*Math.sin(a)).toFixed(2), ey=(19-rr*Math.cos(a)).toFixed(2);
     ring = '<svg class="ring" viewBox="0 0 38 38" aria-hidden="true"><circle class="bg" cx="19" cy="19" r="'+rr+'"/>'+(f>=1 ? '<circle class="fg" cx="19" cy="19" r="'+rr+'"/>' : '<path class="fg" d="M19 '+(19-rr)+' A'+rr+' '+rr+' 0 '+(f>0.5?1:0)+' 1 '+ex+' '+ey+'"/>')+'</svg>'; }
@@ -1445,7 +1449,7 @@ function updateStatus(){
   var n = CHECKS.filter(cpDone).length;
   document.getElementById('flagN').textContent = n+'/'+CHECKS.length;
   document.getElementById('flags').innerHTML = CHECKS.map(function(s){ return '<i class="'+(cpDone(s)?'on':'')+'"></i>'; }).join('');
-  document.getElementById('chipNext').textContent = NEXT ? (status(NEXT).cls==='st-today'?'Today':'Next')+': Lecture '+NEXT.n : AFTER.t;
+  document.getElementById('chipNext').textContent = NEXT ? (status(NEXT).cls==='st-today'?'Today':'Next')+': '+(NEXT.n?'Lecture '+NEXT.n:NEXT.t) : AFTER.t;
   document.getElementById('epInM').textContent = obsText();
   document.getElementById('epOutM').textContent = nsText();
   if(DRIVE.refresh) DRIVE.refresh();
@@ -1504,7 +1508,7 @@ function toolsHTML(s){
     if(!v) return out + '<p>Pick your track to see the tools for this stop. Theory is shared by both.</p>';
   } else out += '<h3>Tools</h3>';
   var t = v.tools;
-  if(!t) return s.kind==='lec' ? out+'<p>None. This one is theory, shared by both tracks.</p>' : '';
+  if(!t) return s.kind==='lec' && s.id!=='D0' ? out+'<p>None. This one is theory, shared by both tracks.</p>' : '';
   if(/TO NAME|TBD/i.test(t)) return out+'<div class="tools"><span class="tool tbd">Tool to be announced</span></div>';
   return out+'<div class="tools">'+t.split(/,\s*(?![^()]*\))|\s+plus\s+/).map(function(x){ return '<span class="tool">'+esc(x)+'</span>'; }).join('')+'</div>';
 }
@@ -1605,7 +1609,7 @@ function trackBitsHTML(s){
 }
 function stopCard(s, focus){
   var C=s.cont, st=status(s);
-  var kick = s.kind==='lec' ? 'Module '+s.mod+' · Lecture '+s.n+' · Week '+s.w : s.kind==='soon' ? 'Module '+s.mod+' · Lecture '+s.n : s.kind==='first' ? 'Start here · Day one' : s.kind==='step' ? 'Self-paced · before Lecture 11' : s.kind==='camp' ? 'What to build · after Module 1' : s.kind==='m3' ? 'Human · Module 3' : 'Bridge · '+C.name;
+  var kick = s.id==='D0' ? 'Module 1 · Orientation · Week 1' : s.kind==='lec' ? 'Module '+s.mod+' · Lecture '+s.n+' · Week '+s.w : s.kind==='soon' ? 'Module '+s.mod+' · Lecture '+s.n : s.kind==='first' ? 'Start here · Day one' : s.kind==='step' ? 'Self-paced · before Lecture 11' : s.kind==='camp' ? 'What to build · after Module 1' : s.kind==='m3' ? 'Human · Module 3' : 'Bridge · '+C.name;
   var h = '<h2 id="ptitle">'+esc(s.t)+'</h2>';
   h += '<div class="pills"><span class="pill '+(st.hot?'hot':st.cls==='st-held'?'ok':'')+'">'+(st.cls==='st-held'?'✓ ':'')+esc(st.txt)+'</span><span class="pill">'+esc(s.type)+'</span>'+(C.bridge?'<span class="pill terr">'+esc(C.verif)+'</span>':'<button type="button" class="pill terr" data-cont="'+C.id+'">'+esc(C.name)+' · '+esc(C.verif)+'</button>')+tickPillHTML(s)+'</div>';
   if(s.kind==='m3'){
@@ -1783,7 +1787,7 @@ if(track){ $$('.lopt').forEach(function(b){ b.setAttribute('aria-checked', b.dat
 var INDEX = [];
 TRAVEL.forEach(function(s){
   var tools = [s.tools, s.nocode&&s.nocode.tools, s.code&&s.code.tools].filter(Boolean).join(', ').replace(/\[TO NAME\]|TBD/g,'');
-  INDEX.push({stop:s, label:s.t, sub:(s.kind==='lec'||s.kind==='soon'?'Module '+s.mod+', lecture '+s.n+' · ':'')+s.cont.name+' · '+status(s).txt, ic:s.num, c:s.cont, hay:(s.t+' '+(s.tCode||'')+' '+(s.kw||'')+' '+tools+' lecture '+(s.n||'')).toLowerCase(), go:function(){ selectStop(s.id); }});
+  INDEX.push({stop:s, label:s.t, sub:(s.id==='D0'?'Module 1 · ':s.kind==='lec'||s.kind==='soon'?'Module '+s.mod+', lecture '+s.n+' · ':'')+s.cont.name+' · '+status(s).txt, ic:s.num, c:s.cont, hay:(s.t+' '+(s.tCode||'')+' '+(s.kw||'')+' '+tools+' lecture '+(s.n||'')).toLowerCase(), go:function(){ selectStop(s.id); }});
   tools.split(/,\s*(?![^()]*\))/).forEach(function(tl){ tl=tl.trim(); if(tl) INDEX.push({toolOf:s, label:tl, sub:'Tool · '+s.t, ic:'⚙', c:s.cont, hay:tl.toLowerCase(), go:function(){ selectStop(s.id); }}); });
 });
 REGIONS.forEach(function(r){ INDEX.push({label:r.name, sub:'Region · '+CONTS[r.c].name, ic:'◌', c:CONTS[r.c], hay:(r.name+' '+r.desc).toLowerCase(), go:function(){ selectRegion(r.id); }}); });
