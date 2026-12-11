@@ -2,6 +2,54 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/mcp",
+      "has": [
+        {
+          "type": "host",
+          "value": "100xbrain.com"
+        }
+      ],
+      "destination": "https://100x-brain.fastmcp.app/mcp"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "100xbrain.com"
+        },
+        {
+          "type": "query",
+          "key": "q"
+        }
+      ],
+      "destination": "https://100x-brain.fastmcp.app/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "100xbrain.com"
+        },
+        {
+          "type": "query",
+          "key": "page"
+        }
+      ],
+      "destination": "https://100x-brain.fastmcp.app/"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "100xbrain.com"
+        }
+      ],
+      "destination": "/c8/100x-brain/"
+    },
+    {
       "source": "/",
       "destination": "/c8-module2-map"
     },
@@ -23,6 +71,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.100xbrain.com"
+        }
+      ],
+      "destination": "https://100xbrain.com/:path*",
+      "permanent": true
+    },
     {
       "source": "/verify-and-automate/office-hour",
       "destination": "/office-hour/second-brain/",
