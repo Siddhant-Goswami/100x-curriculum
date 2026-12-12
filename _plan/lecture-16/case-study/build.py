@@ -46,8 +46,8 @@ def saved(rows, titles, picks=None, show=True):
 rounds = R["rounds"]; r1, r2, r3 = rounds
 P = [pct(r["me"][0]["score"], r["me"][0]["max"]) for r in rounds]
 B = [None] + [[pct(x["score"], x["max"]) for x in r["bare"]] for r in rounds[1:]]
-assert P == [0, 25, 95] and B[1] == [50, 50, 50] and sorted(B[2]) == [40, 90, 90], (P, B)
-assert [(r["me"][0]["score"], r["me"][0]["max"]) for r in rounds] == [(-2, 10), (10, 40), (19, 20)]
+assert P == [0, 25, 100] and B[1] == [50, 50, 50] and sorted(B[2]) == [95, 95, 100], (P, B)
+assert [(r["me"][0]["score"], r["me"][0]["max"]) for r in rounds] == [(-2, 10), (10, 40), (20, 20)]
 def round_block(r):
     x = r["me"][0]
     return f'<p class="big"><b>{pct(x["score"], x["max"])}%</b> {str(x["score"]).replace("-", "−")} of {x["max"]} · it picked {len(x["picks"])} of 10, {len(x["matched"])} taught</p>' + saved(r["rows"], r["titles"], x["picks"])
@@ -75,13 +75,15 @@ up = use["rows"][use["pick"]]; ut = TAUGHT[up]
 # ---- Part 2
 t1, t1b, (g2a, g2b), week = R2["t1"], R2["t1again"], R2["tests"], R2["week"]
 sc = lambda t: (t["raw"]["score"], t["raw"]["max"])
-assert (sc(t1), sc(t1b), sc(g2a), sc(g2b)) == ((-1, 20), (9, 20), (0, 10), (0, 10))
+assert (sc(t1), sc(t1b), sc(g2a), sc(g2b)) == ((0, 20), (10, 20), (10, 10), (10, 10))
 testp = [p for t in (t1, t1b, g2a, g2b) for p in t["picks"]]
-assert all(p["rule"] and p["judge"] for p in testp) and len(testp) == 9
-assert len(t1["missed"]) == 2 and len(t1b["missed"]) == 1 and len(g2a["missed"]) == 1 and len(g2b["missed"]) == 1
+assert all(p["rule"] for p in testp) and len(testp) == 7
+nos = [p for p in testp + week["picks"] if not p["judge"]]
+assert len(nos) == 2 and all(p["near"] for p in nos) and not any(not p["used"] and not p["near"] for p in testp + week["picks"])
+assert len(t1["missed"]) == 2 and len(t1b["missed"]) == 1 and not g2a["missed"] and not g2b["missed"]
 wp = week["picks"]; assert len(wp) == 2 and wp[0]["used"] and wp[0]["judge"] and wp[1]["near"] and not wp[1]["judge"] and len(week["missed"]) == 1
 wt = TAUGHT[wp[0]["row"]]; wm = week["rows"][week["missed"][0]]; wmt = TAUGHT[wm]
-g2m = g2a["rows"][g2a["missed"][0]]; g2t = TAUGHT[g2m]
+g2hit = next(p for p in g2a["picks"] if p["used"]); g2t = TAUGHT[g2hit["row"]]
 t1m = t1b["rows"][t1b["missed"][0]]; t1mt = TAUGHT[t1m]
 def check_rows(ts):
     out = []
@@ -100,11 +102,10 @@ ME = R2["meV2"].strip() + "\n"
 NOW = "# Now\n\n" + M["now"].strip() + "\n"
 TOLD = "# Told\n\n" + M["told"].strip() + "\n"
 GAPS = "# Gaps\n\nWhat it did · what I would have done · why. Then the fix, and whether it worked.\n\n" + "\n\n".join([
-    "1. " + R2["gapLine"] + "\n   Fix, in me.md: \"" + R2["fixLine"] + "\"\n   Worked? On the fourteen saves it came from: -1 to 9 of 20. On ten saves it had never seen: 0 of 10 before and after.",
-    f'2. It skipped {LINES[str(g2m)].rstrip(".")}, twice · I would have picked it · I taught it on {day(g2t["date"])} in {g2t["session"]}: "{g2t["quote"]}"\n   Fix: open. Nothing in me.md says I teach what can be checked.',
+    "1. " + R2["gapLine"] + "\n   Fix, in me.md: \"" + R2["fixLine"] + "\"\n   Worked? On the fourteen saves it came from: 0 to 10 of 20. Ten saves it had never seen were already at 10 of 10, before and after.",
+    f'2. It skipped {LINES[str(t1m)].rstrip(".")}, even after the fix · I would have picked it · I taught it on {day(t1mt["date"])} in {t1mt["session"]}: "{t1mt["quote"]}"\n   Fix: open.',
     f'3. The weekly digest left out {LINES[str(wm)].rstrip(".")} · I would have led with it · I taught it on {day(wmt["date"])} in {wmt["session"]}: "{wmt["quote"]}"\n   Fix: open.',
-    f'4. It skipped {LINES[str(t1m)].rstrip(".")}, even after the fix · I would have picked it · I taught it on {day(t1mt["date"])} in {t1mt["session"]}.\n   Fix: open.',
-    "5. The second chat said yes to all nine picks in the tests, the wrong one too · I would have stopped that one · it checks whether a pick can be argued, and almost any pick can.\n   Fix, in the check: its yes means nothing. Only its no is a flag. What I missed was never picked, so no check on picks can see it. Those go here instead.",
+    "4. Every point I lost was on a post it never picked · I would have picked them · a check on picks cannot see what was never picked.\n   Fix, in the check: keep it for picks, where its two no's were both right. Misses come here instead.",
 ]) + "\n"
 FILES = {"me.md": ME, "now.md": NOW, "told.md": TOLD, "gaps.md": GAPS}
 def filecard(n, job, text):
@@ -170,7 +171,7 @@ body = f"""
   <li><b>A check you tested.</b><span>On saves where you already know the answer. <a href="#p2c">My check</a></span></li>
   <li><b>One thing it does for you, checked against what you really did.</b><span><a href="#p3">My weekly digest</a></span></li>
 </ol>
-<div class="find">My scores: <b>{P[0]}%, {P[1]}%, {P[2]}%</b>. One fix from gaps.md took it from <b>{minus(sc(t1)[0])} to {sc(t1b)[0]} of {sc(t1b)[1]}</b> on the saves it came from, and changed nothing on new ones. Its first digest found one of the two posts I went on to teach. All of it is on this page, the misses too.</div>
+<div class="find">My scores: <b>{P[0]}%, {P[1]}%, {P[2]}%</b>. One fix from gaps.md took it from <b>{sc(t1)[0]} to {sc(t1b)[0]} of {sc(t1b)[1]}</b> on the saves it came from. New saves were already right. Its first digest found one of the two posts I went on to teach. All of it is on this page, the misses too.</div>
 </section>
 
 <section class="s" id="used"><h2>What "used" means here</h2>
@@ -201,9 +202,9 @@ body = f"""
 
 <section class="s st first" id="s01"><h2><span class="n">1</span>My North Star</h2>
 <p class="mine">{e(R["north_star"])}</p>
-<p>I typed this live in the office hour. Then I ran the check from step 1.</p>
+<p>Then I ran the check from step 1.</p>
 {reply("What the check said about my North Star", R["ns_check"])}
-<div class="find"><b>What to copy:</b> run the check, and answer its questions yourself. Mine says "founder", so round 1 picked startup ideas and landing pages. A vague North Star costs a round.</div>
+<div class="find"><b>What to copy:</b> run the check, and answer its questions yourself. Mine has a date, a role and what I do. It still has no number, so nobody else can check it yet.</div>
 </section>
 
 <section class="s st" id="s02"><h2><span class="n">2</span>Ten things I saved, and what happened to each</h2>
@@ -230,7 +231,7 @@ body = f"""
 <details class="pr"><summary><span><b>Round 2</b>saved {r2["dates"]} · {P[1]}%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{round_block(r2)}<p class="note">The three lines after this round:</p><div class="hcard">{e(r2["lines"])}</div></div></details>
 <details class="pr"><summary><span><b>Round 3</b>saved {r3["dates"]} · {P[2]}%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{round_block(r3)}<p class="note">The three lines after this round:</p><div class="hcard">{e(r3["lines"])}</div></div></details>
 <ol class="bars" aria-label="Score by round">{bars}</ol>
-<div class="find"><b>My finding.</b> The bars climbed: {P[0]}%, {P[1]}%, {P[2]}%. Then I ran the same lists with only my North Star in the file. Round 2: {B[1][0]}%, better than my me.md. Round 3: {sorted(B[2])[1]}% twice and {min(B[2])}% once, against {P[2]}% with my me.md. So the file hurt in round 2 and helped by round 3. Rounds differ in how hard they are, so one bar alone says little.</div>
+<div class="find"><b>My finding.</b> The bars climbed: {P[0]}%, {P[1]}%, {P[2]}%. Then I ran the same lists with only my North Star in the file. Round 2: {B[1][0]}%, better than my me.md. Round 3: {min(B[2])}% twice and {max(B[2])}% once, against {P[2]}% with my me.md. So the rounds in the file hurt in round 2 and added almost nothing in round 3. Most of the climb came from the list getting easier, and from the North Star.</div>
 <p><b>What to copy:</b> report the bars as they came. If you can, run the North Star alone on the same list. That is how you know what your file added.</p>
 </section>
 
@@ -269,29 +270,29 @@ body = f"""
   <li class="y"><b>Me</b>I look at what failed, and at what it never picked.</li>
 </ol>
 {prompt("The ask: every pick must quote a line from my files", t1["prompt"])}
-{prompt("The second chat: does the line support the pick?", next(v["prompt"] for k, v in runs2.items() if ".j" in k))}
+{prompt("The second chat: does the line support the pick?", runs2[t1["key"] + ".j" + str(t1["picks"][0]["i"])]["prompt"])}
 </section>
 
 <section class="s" id="p2b"><h2>The first gap, fed back</h2>
-<p>Fourteen saves from late September. I taught two of them. It picked two others and scored <b>{minus(sc(t1)[0])} of {sc(t1)[1]}</b>.</p>
+<p>Fourteen saves from late September. I taught two of them. It picked neither, and scored <b>{sc(t1)[0]} of {sc(t1)[1]}</b>.</p>
 {saved(t1["rows"], t1["titles"], [p["i"] for p in t1["picks"]])}
 <p>I sent this in the same chat:</p>
 <div class="hcard">{e(R2["gapPrompt"].strip())}</div>
 {reply("The gap line, the file to fix, and the line to add", R2["gapReply"])}
 <p>I put its line into me.md and ran both tests again.</p>
 <table class="ck"><thead><tr><th></th><th>Files after Part 1</th><th>With the fix in me.md</th></tr></thead><tbody>
-<tr><td>The fourteen saves the gap came from</td><td class="num">{minus(sc(t1)[0])} <small>of {sc(t1)[1]}</small></td><td class="num">{sc(t1b)[0]} <small>of {sc(t1b)[1]}</small></td></tr>
+<tr><td>The fourteen saves the gap came from</td><td class="num">{sc(t1)[0]} <small>of {sc(t1)[1]}</small></td><td class="num">{sc(t1b)[0]} <small>of {sc(t1b)[1]}</small></td></tr>
 <tr><td>Ten saves it had never seen</td><td class="num">{sc(g2a)[0]} <small>of {sc(g2a)[1]}</small></td><td class="num">{sc(g2b)[0]} <small>of {sc(g2b)[1]}</small></td></tr>
 </tbody></table>
-<div class="find"><b>My finding.</b> The fix worked where it came from and nowhere else. On the new ten it skipped the same post twice: {ext(D[str(g2m)]["url"], LINES[str(g2m)].rstrip("."))}. I taught that on {day(g2t["date"])}: "{e(g2t["quote"])}" That is gap 2, and it is open.</div>
-<p><b>What to copy:</b> keep some saves aside that nothing has seen. A fix that only works on its own example has taught the file one post, not how you judge.</p>
+<div class="find"><b>My finding.</b> The fix found the post it came from. The new ten needed no fix: it picked {ext(D[str(g2hit["row"])]["url"], g2hit["title"].rstrip("."))} both times, which I taught on {day(g2t["date"])}: "{e(g2t["quote"])}" One post it still skips, even after the fix: {ext(D[str(t1m)]["url"], LINES[str(t1m)].rstrip("."))}. That is gap 2, and it is open.</div>
+<p><b>What to copy:</b> keep some saves aside that nothing has seen. They tell you whether a fix was needed at all, and whether it broke anything.</p>
 </section>
 
 <section class="s" id="p2c"><h2>What the checks did</h2>
 <p><span class="rule"><b>The rule passed all {len(testp)} picks.</b></span> Every line it quoted was really in my files. By hand: copy the line, and search for it in your file.</p>
-<p><span class="llm"><b>The second chat said yes to all {len(testp)}.</b></span> Six picks, from the tests and from Part 3:</p>
-<table class="ck"><thead><tr><th>It picked</th><th>What became of it</th><th>Second chat: does the line support it?</th></tr></thead><tbody>{check_rows([("Fourteen saves, before the fix", t1), ("Ten new saves, before the fix", g2a), ("Part 3, the week", week)])}</tbody></table>
-<div class="find"><b>My finding.</b> In the tests the check never fired, even on the pick that cost me a point. Its one no came in Part 3, on a near pick. And every post I lost points on was one it <b>never picked</b>. A check on picks cannot see those. So the check stays cheap, and the misses go to gaps.md.</div>
+<p><span class="llm"><b>The second chat said no twice.</b></span> Six picks, from the tests and from Part 3:</p>
+<table class="ck"><thead><tr><th>It picked</th><th>What became of it</th><th>Second chat: does the line support it?</th></tr></thead><tbody>{check_rows([("Fourteen saves, after the fix", t1b), ("Ten new saves, after the fix", g2b), ("Part 3, the week", week)])}</tbody></table>
+<div class="find"><b>My finding.</b> Both no's landed on near picks: the same theme as a session, not what I taught. It never stopped a pick I taught. But every point I lost was on a post it <b>never picked</b>, and a check on picks cannot see those. So the check stays, and the misses go to gaps.md.</div>
 </section>
 
 <div class="chap" id="p3"><small><b>Part 3</b>After the lecture</small><div class="t" role="heading" aria-level="2">Connect it</div><p>To the 100x brain, and to one thing it does for me: a weekly digest.</p></div>
@@ -319,9 +320,9 @@ body = f"""
   <li>Four files: {dl("me.md")}, {dl("now.md")}, {dl("told.md")}, {dl("gaps.md")}</li>
   <li>My test for "used", with the {N_T} posts that passed</li>
   <li>Three bars: {P[0]}%, {P[1]}%, {P[2]}%, and the North Star alone beside them</li>
-  <li>One fix, tested on old saves and new ones</li>
+  <li>One fix and one check, tested on old saves and new ones</li>
   <li>One digest, checked against a week I already lived</li>
-  <li>Five gaps: one fixed in part, one that changed the check, three open</li>
+  <li>Four gaps: one fixed, two open, one about what a check cannot see</li>
 </ul>
 <p>Your numbers will differ. What should match is what you learned, and what you changed because of it.</p>
 </section>
@@ -406,7 +407,7 @@ ROUNDS_MD = "# The three rounds\n\nTen things I saved, in a row. The LLM got me.
     f'## Round {r["n"]}: saved {r["dates"]}, {P[k]}% ({r["me"][0]["score"]} of {r["me"][0]["max"]})\n\n{md_saved(r["rows"], r["titles"], r["me"][0]["picks"])}\n\nIts reply: `{r["reply"]}`\n\n'
     + (f'With only my North Star in me.md, the same list scored {B[k][0]}%.\n\n' if B[k] else "")
     + f'Written into me.md:\n\n{fence(r["note"] + r["why"])}\n\nMy judgment in three lines, after this round:\n\n{fence(r["lines"])}' for k, r in enumerate(rounds)) + "\n"
-jprompt = next(v["prompt"] for k, v in runs2.items() if ".j" in k)
+jprompt = runs2[t1["key"] + ".j" + str(t1["picks"][0]["i"])]["prompt"]
 dprompt = re.sub(r"--- search 1:.*?\n\nWrite my weekly digest", "[what the 100x brain returned for each search]\n\nWrite my weekly digest", R2["digest"]["prompt"], flags=re.S)
 PROMPTS_MD = "# Every prompt I used\n\nPart 1 prompts come from the assignment page, which builds them from your own files. Each one went into a new chat with no memory.\n\n" + "\n\n".join(f"## {t}\n\n{fence(x)}" for t, x in [
     ("Step 1: what is my North Star missing?", runs1["ns"]["prompt"]), ("Step 3: round 1", r1["prompt"]), ("Step 3: round 3, with two rounds in me.md", r3["prompt"]),
@@ -446,11 +447,11 @@ Its reply:
 | The fourteen saves the gap came from | {sc(t1)[0]} of {sc(t1)[1]} | {sc(t1b)[0]} of {sc(t1b)[1]} |
 | Ten saves it had never seen | {sc(g2a)[0]} of {sc(g2a)[1]} | {sc(g2b)[0]} of {sc(g2b)[1]} |
 
-The fix worked where it came from and nowhere else.
+The fix found the post it came from. The new ten were already right, before and after.
 
 ## What the checks did
 
-The rule passed every pick. The second chat said yes to all {len(testp)} picks in the tests, the wrong one too. Its one no came in Part 3.
+The rule passed every pick. The second chat said no twice, both times on a near pick. It never stopped a pick I taught.
 
 {md_checks()}
 
@@ -514,9 +515,9 @@ Read it as a page: {PAGE}
 
 - {N_T} of 109 saved posts carried an idea I taught later. From memory I had ticked only {N_USED} of those as used.
 - Three rounds: {P[0]}%, {P[1]}%, {P[2]}%.
-- With only my North Star, the same LLM scored {B[1][0]}% on round 2, better than my me.md, and between {min(B[2])}% and {max(B[2])}% on round 3.
-- One fix from gaps.md: {sc(t1)[0]} to {sc(t1b)[0]} of {sc(t1b)[1]} on the saves it came from, {sc(g2a)[0]} of {sc(g2a)[1]} before and after on new ones.
-- The second chat said yes to every pick in the tests, the wrong one too.
+- With only my North Star, the same LLM scored {B[1][0]}% on round 2, better than my me.md, and {min(B[2])}% to {max(B[2])}% on round 3.
+- One fix from gaps.md: {sc(t1)[0]} to {sc(t1b)[0]} of {sc(t1b)[1]} on the saves it came from. New saves were already at {sc(g2a)[0]} of {sc(g2a)[1]}.
+- The second chat said no twice, both times on a near pick.
 - The first weekly digest found one of the two posts I went on to teach.
 
 A good one is honest, not high.
