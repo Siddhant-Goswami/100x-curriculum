@@ -75,7 +75,8 @@ async function serve(root) {
   const names = /:(\w+)(\([^)]*\))?(\*)?/g;
   const rule = (r) => { const keys = []; const re = new RegExp("^" + r.source.replace(/\./g, "\\.").replace(names, (_, n, p, star) => { keys.push(n); return p || (star ? "(.*)" : "([^/]+)"); }) + "$");
     return (p) => { const m = p.match(re); return m && r.destination.replace(names, (_, n) => m[1 + keys.indexOf(n)] ?? ""); }; };
-  const red = (conf.redirects || []).map(rule), rew = (conf.rewrites || []).map(rule);
+  const here = (r) => !(r.has || []).some((h) => h.type === "host"); /* a rule for one named domain does not apply to this local copy */
+  const red = (conf.redirects || []).filter(here).map(rule), rew = (conf.rewrites || []).filter(here).map(rule);
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     const go = (to) => { res.writeHead(308, { location: to }); res.end(); };
