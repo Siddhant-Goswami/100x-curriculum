@@ -223,7 +223,7 @@ if (typeof document !== 'undefined') (function () {
       h += '<p class="note">Read as: it picked <b>' + (p.length ? p.map(function (i) { return i + 1; }).join(', ') : 'none') + '</b>.' +
         (A2.messy(S.reply) ? ' <span class="warn">The reply had words in it. If that is not what it picked, send it the line above and paste again.</span>' : '') + '</p>';
       if (!r.max) h += '<p class="warn">You ticked nothing as used, so there is nothing to score against. Tick what you used in step 2.</p>';
-      else h += '<p class="big"><b>' + A2.pct(r.score, r.max) + '%</b> ' + r.score + ' of ' + r.max + ' · it picked ' + p.length + ' of ' + titles.length + ', ' + r.matched.length + ' right</p>';
+      else h += '<p class="big"><b>' + A2.pct(r.score, r.max) + '%</b> ' + r.score + ' of ' + r.max + ' points · it picked ' + p.length + ' of ' + titles.length + ', ' + r.matched.length + ' right</p>';
       if (r.max && titles.length > 3 && p.length >= 0.8 * titles.length) h += '<p class="warn">It picked almost everything. That scores well and tells you nothing: the −1s are the proof. Note it in your why.</p>';
       h += '<ul class="res">' + titles.map(function (t, i) {
         var g = tag[i]; return g ? '<li class="' + g[0] + '"><span class="pt">' + g[1] + '</span><span>' + esc(t) + '<small>' + g[2] + '</small></span></li>' : '';
@@ -246,10 +246,10 @@ if (typeof document !== 'undefined') (function () {
     var R = S.rounds, bars = '';
     for (var i = 0; i < Math.max(3, R.length); i++) {
       var x = R[i], pc = x ? A2.pct(x.score, x.max) : 0;
-      bars += '<li class="' + (x ? 'on' : '') + '"><span class="col"><i style="height:' + (x ? Math.max(4, pc) : 0) + '%"></i></span><b>' + (x ? pc + '%' : '·') + '</b><small>Round ' + (i + 1) + (x ? '<br>' + x.score + ' of ' + x.max : '') + '</small></li>';
+      bars += '<li class="' + (x ? 'on' : '') + '"><span class="col"><i style="height:' + (x ? Math.max(4, pc) : 0) + '%"></i></span><b>' + (x ? pc + '%' : '·') + '</b><small>Round ' + (i + 1) + (x ? '<br>' + x.n + ' things, ' + x.max / 10 + ' used<br>' + x.score + ' of ' + x.max + ' points' : '') + '</small></li>';
     }
     $('#rounds').innerHTML = '<ol class="bars" aria-label="Score by round">' + bars + '</ol>' +
-      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Part 2.') +
+      (R.length ? '<p class="note">A round can score 10 points for each thing you used, so the top score changes from round to round.</p><p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Part 2.') +
         (S.undo && !S.list.trim() && !S.reply.trim() ? ' <button class="lnk" type="button" id="undo">Undo the last round</button>' : '') + '</p>' : '<p class="note">Your rounds show up here. Each bar is your score as a share of the most that round could score, so rounds with different lists can be compared.</p>');
     if ($('#undo')) $('#undo').addEventListener('click', function () {
       var u = S.undo; S.rounds.pop();
@@ -297,7 +297,7 @@ if (typeof document !== 'undefined') (function () {
         h = '<ul class="res">' + q.p.map(function (c) {
           return '<li class="' + (c.ok ? 'm' : 'w') + '"><span class="pt">' + (c.ok ? 'found' : 'no') + '</span><span>' + esc(c.title) + '<small>' + (c.ok ? 'This line is in your files' : 'This line is not in your files word for word, so hold this pick back') + ': "' + esc(c.line) + '"' + (q.u[c.i] ? ' · you used it' : ' · you did not use it') + '</small></span></li>';
         }).join('') + '</ul>';
-        h += q.r.max ? '<p class="big"><b>' + A2.pct(q.r.score, q.r.max) + '%</b> ' + q.r.score + ' of ' + q.r.max + (S.before ? ' · after your fix' : ' · before your fix') + '</p>' : '<p class="warn">Tick what you used in step 9, or there is nothing to score against.</p>';
+        h += q.r.max ? '<p class="big"><b>' + A2.pct(q.r.score, q.r.max) + '%</b> ' + q.r.score + ' of ' + q.r.max + ' points' + (S.before ? ' · after your fix' : ' · before your fix') + '</p>' : '<p class="warn">Tick what you used in step 9, or there is nothing to score against.</p>';
       }
     }
     out.innerHTML = h;
@@ -324,9 +324,9 @@ if (typeof document !== 'undefined') (function () {
     msg.textContent = 'Done: your files and ' + f.rounds.length + (f.rounds.length === 1 ? ' round are' : ' rounds are') + ' back.'; ev('a2_restored', { rounds: f.rounds.length }); save(); render();
   });
   $('#copyHand').addEventListener('click', function () {
-    var q = S.before && test2(), bars = S.rounds.map(function (r, i) { return 'Round ' + (i + 1) + ': ' + A2.pct(r.score, r.max) + '% (' + r.score + ' of ' + r.max + ')'; }).join('\n');
+    var q = S.before && test2(), bars = S.rounds.map(function (r, i) { return 'Round ' + (i + 1) + ': ' + A2.pct(r.score, r.max) + '% (' + r.score + ' of ' + r.max + ' points)'; }).join('\n');
     copy('# Assignment 2\n\n## Part 1: my rounds\n' + (bars || '(none yet)') + '\n\n## Part 2: my check\n' + (S.check.trim() || '(not yet)') +
-      (S.before ? '\nBefore my fix: ' + S.before.score + ' of ' + S.before.max + (q ? '\nAfter my fix: ' + q.r.score + ' of ' + q.r.max : '') : '') +
+      (S.before ? '\nBefore my fix: ' + S.before.score + ' of ' + S.before.max + ' points' + (q ? '\nAfter my fix: ' + q.r.score + ' of ' + q.r.max + ' points' : '') : '') +
       '\n\n## Part 3: my digest\n' + (S.digest.trim() || '(not yet)') + '\n\nAgainst what I really did: ' + (S.digestGap.trim() || '(not yet)') + '\n\n' + A2.bundle(files(true)), this);
     ev('a2_handin_copied', { rounds: S.rounds.length, check: !!S.check.trim(), digest: !!S.digest.trim() });
   });
