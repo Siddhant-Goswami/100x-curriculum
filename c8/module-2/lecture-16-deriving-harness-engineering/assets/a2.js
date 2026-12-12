@@ -193,7 +193,7 @@ if (typeof document !== 'undefined') (function () {
       bars += '<li class="' + (x ? 'on' : '') + '"><span class="col"><i style="height:' + (x ? Math.max(4, pc) : 0) + '%"></i></span><b>' + (x ? pc + '%' : '·') + '</b><small>Round ' + (i + 1) + (x ? '<br>' + x.score + ' of ' + x.max : '') + '</small></li>';
     }
     $('#rounds').innerHTML = '<ol class="bars" aria-label="Score by round">' + bars + '</ol>' +
-      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Tue 8 Dec.') +
+      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for the lecture on Sat 12 Dec.') +
         (S.undo && !S.list.trim() && !S.reply.trim() ? ' <button class="lnk" type="button" id="undo">Undo the last round</button>' : '') + '</p>' : '<p class="note">Your rounds show up here. Each bar is your score as a share of the most that round could score, so rounds with different lists can be compared.</p>');
     if ($('#undo')) $('#undo').addEventListener('click', function () {
       var u = S.undo; S.rounds.pop();
@@ -212,7 +212,7 @@ if (typeof document !== 'undefined') (function () {
     var n = 0, total = 0, next = null;
     var NAME = { ns: ['your North Star', 's01'], r1: ['round 1', 's02'], r2: ['round 2', 's02'], r3: ['round 3', 's02'], now: ['now.md', 's05'], told: ['told.md', 's06'], gaps: ['use it and write a gap', 's07'] };
     $$('#track [data-k]').forEach(function (a) { total++; var ok = !!done[a.dataset.k]; if (ok) n++; else if (!next) next = NAME[a.dataset.k]; a.classList.toggle('done', ok); });
-    $('#trackMsg').innerHTML = '<b>' + n + ' of ' + total + '</b> done. ' + (next ? 'Next: <a href="#' + next[1] + '">' + next[0] + '</a>.' : 'You are ready for Tue 8 Dec.');
+    $('#trackMsg').innerHTML = '<b>' + n + ' of ' + total + '</b> done. ' + (next ? 'Next: <a href="#' + next[1] + '">' + next[0] + '</a>.' : 'You are ready for the lecture on Sat 12 Dec.');
     var stepDone = { s01: done.ns, s02: done.r3, s03: done.r3, s04: done.r3, s05: done.now, s06: done.told, s07: done.gaps, s08: n === total };
     Object.keys(stepDone).forEach(function (id) { $('#' + id).classList.toggle('done', !!stepDone[id]); });
   }
@@ -249,9 +249,9 @@ if (typeof document !== 'undefined') (function () {
     var at = function (day) { return new Date(2026, 11, day).getTime(); }, now = Date.now();
     var t = Math.max(0, Math.min(1, (now - at(1)) / (at(20) - at(1))));
     tl.style.setProperty('--t', (100 * t).toFixed(1) + '%');
-    tl.querySelector('.nd.b').classList.toggle('on', now >= at(8));
-    tl.querySelector('.nd.c').classList.toggle('on', now >= at(14));
-    var k = now < at(9) ? 'p1' : now < at(14) ? 'p2' : 'p3';
+    tl.querySelector('.nd.b').classList.toggle('on', now >= at(12));
+    tl.querySelector('.nd.c').classList.toggle('on', now >= at(16));
+    var k = now < at(13) ? 'p1' : now < at(16) ? 'p2' : 'p3';
     $$('#tl [data-part]').forEach(function (li) { li.classList.toggle('now', li.dataset.part === k); });
   })();
   render();

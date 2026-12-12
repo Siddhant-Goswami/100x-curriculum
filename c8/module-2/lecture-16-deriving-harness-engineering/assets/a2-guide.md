@@ -26,11 +26,11 @@ The idea: saved is not used. I teach an LLM my judgment from what I saved and wh
 1. North Star, the first line of me.md: "By [month and year], I am [role] doing [thing] at [level, income or scale]." Three to six months out.
 2. Ten things I saved about a month ago, 20 to 30 days back (saved posts on X, LinkedIn, Instagram, Reddit, Threads or Medium, YouTube's Watch later, starred messages, browser history). Ten in a row as they come, not the ones I remember. One line each saying what it is. I tick the ones I actually used: I did something with it. Opening it again does not count. I tick before I ask, and do not change the ticks after.
 3. A new temporary chat with one LLM, the same one every round, gets me.md and the list, never my ticks, and replies with the numbers I would use.
-4. The page scores it: +10 for every pick I used, -1 for every pick I did not. The round goes into me.md: where its judgment matched mine and where it differs. I add a few words of why under the lines it got wrong. Then ten new things. Three rounds is done for this week. The bars should climb; if they do not, that is a finding to bring.
+4. The page scores it: +10 for every pick I used, -1 for every pick I did not. The round goes into me.md: where its judgment matched mine and where it differs. I add a few words of why under the lines it got wrong. Then ten new things. Three rounds is enough for Part 1. The bars should climb; if they do not, that is a finding to bring.
 5. now.md: what I am working on this week, and how much time I have.
 6. told.md: what it must always follow. My chat app's memory of me is a good start.
 7. I give the three files to an LLM (pasted into a chat first; or a project, a Claude skill, or a folder in Claude Code, Codex or Hermes) and ask it for something real. What I would have done differently goes in gaps.md: what it did, what I would have done, why.
-8. I bring the four files to the office hour on Tue 8 Dec. Nothing is submitted this week. I share the whole assignment on the LMS by Sun 20 Dec, after Parts 2 and 3.
+8. I bring the four files to the Assignment 2 lecture on Sat 12 Dec (it takes the place of the office hour on Tue 8 Dec). Nothing is submitted before it. I share the whole assignment on the LMS by Sun 20 Dec, after Parts 2 and 3.
 
 The page has a prompt to copy at every step. Point me to it before writing your own.
 
@@ -44,7 +44,7 @@ The page has a prompt to copy at every step. Point me to it before writing your 
 - The reply is long: ask the LLM again for the numbers only.
 - The score did not climb: look at the North Star first. A vague one makes everything look useful. Then add a few words of why under the lines in me.md.
 - I want my own numbers (a 6 for a small use, -2 for a bad pick): fine, write them in me.md.
-- I ask about Part 2 or 3: they open after the office hour review. Keep Part 1 minimal.
+- I ask about Part 2 or 3: they open after the lecture on Sat 12 Dec. Keep Part 1 minimal.
 
 ## Course ideas
 
