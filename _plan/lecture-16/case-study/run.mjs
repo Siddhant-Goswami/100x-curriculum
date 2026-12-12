@@ -14,7 +14,17 @@ const OUT = path.join(HERE, 'runs.json'), RES = path.join(HERE, 'result.json');
 const runs = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT)) : {}, redo = process.argv.includes('--redo');
 const CWD = process.env.SCRATCH || '/tmp';
 const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const used = i => D[i].label === 'acted';
+const TF = JSON.parse(fs.readFileSync(path.join(HERE, 'taught_final.json')));
+/* used = I went on to teach it (taught_final.json). near = same theme as something I taught: a pick there counts 0, neither for nor against. */
+const used = i => !!TF.taught[i], near = i => TF.near.includes(+i);
+const when = d => { const [y, m, dd] = d.split('-'); return +dd + ' ' + ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m]; };
+function score(ix, picks) {
+  const r = { matched: [], wrong: [], near: [], missed: [] };
+  picks.forEach(j => (used(ix[j]) ? r.matched : near(ix[j]) ? r.near : r.wrong).push(j));
+  ix.forEach((i, j) => { if (used(i) && !picks.includes(j)) r.missed.push(j); });
+  r.score = 10 * r.matched.length - r.wrong.length; r.max = 10 * ix.filter(used).length;
+  return r;
+}
 
 function ask(prompt) {
   return new Promise((res, rej) => {
@@ -39,7 +49,7 @@ const R = { model: null, north_star: M.north_star };
 R.ns_check = await one('ns', A2.P.ns(M.north_star));
 
 /* step 2: one line each, for the rows that have none yet */
-const BATCH = { g2: rng(31, 38), g1: rng(49, 58), d1: rng(59, 64), d2: rng(70, 78) };
+const BATCH = { a: rng(0, 9), b: rng(10, 18), c: rng(31, 40), d: rng(41, 50), e: rng(51, 60), f: rng(61, 64), g: rng(70, 78) };
 const lists = await many(Object.fromEntries(Object.entries(BATCH).map(([k, ix]) =>
   ['list.' + k, A2.P.list.replace('[paste or attach here]\n', ix.map(i => D[i].text).join('\n\n---\n\n') + '\n')])));
 for (const [k, ix] of Object.entries(BATCH)) {
@@ -60,30 +70,36 @@ for (let n = 1; n <= 3; n++) {
   const jobs = {};
   for (let k = 0; k < 3; k++) { jobs[`r${n}.me.${k}`] = A2.prompt(meBefore, titles, n); if (n > 1) jobs[`r${n}.bare.${k}`] = A2.prompt(A2.me(M.north_star, ''), titles, 1); }
   const rep = await many(jobs);
-  const sc = key => [0, 1, 2].map(k => { const p = A2.picks(rep[`r${n}.${key}.${k}`], titles.length); if (p === null) throw new Error('no picks ' + n + key + k); return { picks: p, ...A2.score(u, p) }; });
+  const sc = key => [0, 1, 2].map(k => { const p = A2.picks(rep[`r${n}.${key}.${k}`], titles.length); if (p === null) throw new Error('no picks ' + n + key + k); return { picks: p, ...score(ix, p) }; });
   const me = sc('me'), bare = n > 1 ? sc('bare') : null, r = me[0];
-  let note = A2.note(n, titles, r);
-  const wish = [...r.wrong, ...ix.map((_, j) => j).filter(j => D[ix[j]].label === 'should have' && !r.wrong.includes(j))].filter(j => D[ix[j]].label === 'should have');
-  const why = [...new Set(wish)].map(j => '  why, ' + titles[j].replace(/\.$/, '') + ': ' + M.wish_why).join('\n');
+  let note = A2.note(n, titles, r) + (r.near.length ? '- It picked, same theme as something I taught, not counted: ' + r.near.map(j => titles[j]).join('; ') + '\n' : '');
+  const why = [...r.matched, ...r.missed].sort((x, y) => x - y).map(j => { const t = TF.taught[ix[j]]; return '  why, ' + titles[j].replace(/\.$/, '') + ': I taught this on ' + when(t.date) + ', in ' + t.session + '.'; }).join('\n');
   notes += (notes ? '\n' : '') + note + (why ? why + '\n' : '');
   const jr = await one('judge' + n, JUDGE(A2.me(M.north_star, notes)));
   lines = jr.split('\n').map(l => l.trim().replace(/^[-•*\d.) ]+/, '')).filter(l => /^I\b/.test(l)).slice(0, 3).map(l => '- ' + l).join('\n');
-  R.rounds.push({ n, dates, rows: ix, titles, used: u, wish: ix.map(i => D[i].label === 'should have'), meBefore, prompt: jobs[`r${n}.me.0`], reply: rep[`r${n}.me.0`], me, bare, note, why, judgeReply: jr, lines });
+  R.rounds.push({ n, dates, rows: ix, titles, used: u, meBefore, prompt: jobs[`r${n}.me.0`], reply: rep[`r${n}.me.0`], me, bare, note, why, judgeReply: jr, lines });
 }
 R.judge = judge();
 R.me = A2.me(M.north_star, R.judge);
 
 /* step 7: the three files together, on five things saved on one day (15 October) */
 const F = (meText, gaps) => ({ me: meText, now: M.now, told: M.told, gaps: gaps == null ? null : gaps });
-const USE = rng(65, 69), useAsk = meText => A2.P.use(F(meText)).replace('Things I saved today:\n[replace this line with three to five things]\n', 'Things I saved today:\n' + numbered(T(USE)) + '\n');
+const USE = rng(14, 18), useAsk = meText => A2.P.use(F(meText)).replace('Things I saved today:\n[replace this line with three to five things]\n', 'Things I saved today:\n' + numbered(T(USE)) + '\n');
 R.use = { rows: USE, titles: T(USE), used: U(USE), prompt: useAsk(R.me), reply: await one('use', useAsk(R.me)) };
-const gapAsk = 'Earlier in this chat I sent you this:\n\n' + R.use.prompt + '\nYou answered:\n\n' + R.use.reply + '\n\n' +
-  A2.P.gap().replace('[write it]', M.gap_would).replace('[write it]', M.gap_why);
-R.use.gapPrompt = A2.P.gap().replace('[write it]', M.gap_would).replace('[write it]', M.gap_why);
-R.use.gapReply = await one('gap', gapAsk);
+/* a gap, when its one pick is not something I went on to teach */
+const up = A2.picks((R.use.reply.match(/pick[^\d]{0,12}(\d+)/i) || ['', R.use.reply])[1], USE.length) || [];
+R.use.pick = up.length ? up[0] : null;
+R.use.right = R.use.pick !== null && used(USE[R.use.pick]);
+if (!R.use.right) {
+  const j = USE.findIndex(used), t = TF.taught[USE[j]];
+  R.use.would = 'Picked number ' + (j + 1) + ', ' + R.use.titles[j].replace(/\.$/, '') + '.';
+  R.use.wouldWhy = 'I went on to teach it, on ' + when(t.date) + ' in ' + t.session + ': "' + t.quote + '"';
+  R.use.gapPrompt = A2.P.gap().replace('[write it]', R.use.would).replace('[write it]', R.use.wouldWhy);
+  R.use.gapReply = await one('gap', 'Earlier in this chat I sent you this:\n\n' + R.use.prompt + '\nYou answered:\n\n' + R.use.reply + '\n\n' + R.use.gapPrompt);
+}
 
 fs.writeFileSync(path.join(HERE, 'data.lines.json'), JSON.stringify(Object.fromEntries(Object.entries(D).map(([i, v]) => [i, v.line])), null, 1));
 R.model = runs.ns.model;
 fs.writeFileSync(RES, JSON.stringify(R, null, 1));
 for (const r of R.rounds) console.log('Round', r.n, 'me', r.me.map(x => x.score + '/' + x.max + ' [' + x.picks.map(i => i + 1) + ']').join('  '), r.bare ? ' bare ' + r.bare.map(x => x.score + ' [' + x.picks.map(i => i + 1) + ']').join('  ') : '');
-console.log('\n' + R.me + '\n--- use\n' + R.use.reply + '\n--- gap\n' + R.use.gapReply);
+console.log('\n' + R.me + '\n--- use (right: ' + R.use.right + ')\n' + R.use.reply + '\n--- gap\n' + (R.use.gapReply || 'none'));

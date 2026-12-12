@@ -42,4 +42,4 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - press "Mine, on my real saved posts"
 - see "What a good one has"
-- see "35%"
+- see "95%"

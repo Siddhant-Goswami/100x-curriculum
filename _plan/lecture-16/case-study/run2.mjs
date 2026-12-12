@@ -27,13 +27,11 @@ async function many(jobs) {
   await Promise.all(todo.map(async k => { runs[k] = { prompt: jobs[k], ...(await ask(jobs[k])) }; fs.writeFileSync(OUT, JSON.stringify(runs, null, 1)); console.log('ran', k); }));
   return Object.fromEntries(Object.keys(jobs).map(k => [k, runs[k].reply]));
 }
-const numbered = t => t.map((x, i) => (i + 1) + '. ' + x).join('\n'), T = ix => ix.map(i => L[i]), U = ix => ix.map(i => D[i].label === 'acted');
-
-/* the files: v1 as Part 1 left them; v2 with the fix from the first gap written into me.md */
-const gapLine = (R1.use.gapReply.match(/gaps\.md:?\**\s*\n+([^\n]+)/i) || [])[1].trim();
-const fixLine = (R1.use.gapReply.match(/line to add:?\**\s*\n+-?\s*([^\n]+)/i) || [])[1].trim();
-const meV2 = R1.me.replace('or new tools and benchmarks, even when they sound useful.', 'or new tools and benchmarks I cannot try the same day.').trimEnd() + '\n- ' + fixLine + '\n';
-if (meV2.indexOf('I cannot try the same day') < 0) throw new Error('clash line not found');
+const TF = JSON.parse(fs.readFileSync(path.join(HERE, 'taught_final.json')));
+const used = i => !!TF.taught[i], near = i => TF.near.includes(+i);
+const when = d => { const [y, mo, dd] = d.split('-'); return +dd + ' ' + ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+mo]; };
+const numbered = t => t.map((x, i) => (i + 1) + '. ' + x).join('\n'), T = ix => ix.map(i => L[i]);
+let meV2 = null;
 const files = v => ({ me: v === 1 ? R1.me : meV2, now: M.now, told: M.told });
 const norm = s => s.toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').replace(/^[\s"'-]+|[\s"'.]+$/g, '');
 
@@ -47,39 +45,38 @@ function parse(reply, n) {
   return reply.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => p.length >= 2 && /^\D{0,3}\d+/.test(p[0]))
     .map(p => ({ i: +p[0].match(/\d+/)[0] - 1, line: p[1].replace(/^["“]|["”]$/g, ''), words: (p[2] || '').replace(/["“”]/g, '') })).filter(p => p.i >= 0 && p.i < n);
 }
+function tally(ix, picks) {
+  const m = picks.filter(p => used(ix[p.i])).length, w = picks.filter(p => !used(ix[p.i]) && !near(ix[p.i])).length;
+  return { score: 10 * m - w, max: 10 * ix.filter(used).length };
+}
 async function harness(key, v, ix, most) {
-  const f = files(v), titles = T(ix), u = U(ix), hay = norm(A2.bundle(f));
+  const f = files(v), titles = T(ix), hay = norm(A2.bundle(f));
   const reply = (await many({ [key]: ASK(f, titles, most) }))[key], picks = parse(reply, titles.length);
-  picks.forEach(p => { p.title = titles[p.i]; p.used = u[p.i]; p.label = D[ix[p.i]].label; p.rule = !!p.line && hay.includes(norm(p.line)); });
+  picks.forEach(p => { p.title = titles[p.i]; p.row = ix[p.i]; p.used = used(ix[p.i]); p.near = near(ix[p.i]); p.rule = !!p.line && hay.includes(norm(p.line)); });
   const jr = await many(Object.fromEntries(picks.filter(p => p.rule).map(p => [key + '.j' + p.i, JUDGE(f, p.title, p.line)])));
   picks.forEach(p => { if (p.rule) { p.judgeReply = jr[key + '.j' + p.i]; p.judge = /^\W*yes\b/i.test(p.judgeReply); } p.kept = p.rule && p.judge; });
-  const raw = A2.score(u, picks.map(p => p.i)), kept = A2.score(u, picks.filter(p => p.kept).map(p => p.i));
-  return { key, v, rows: ix, titles, used: u, prompt: ASK(f, titles, most), reply, picks, raw: { score: raw.score, max: raw.max }, kept: { score: kept.score, max: kept.max } };
+  const missed = ix.map((i, j) => j).filter(j => used(ix[j]) && !picks.some(p => p.i === j));
+  return { key, v, rows: ix, titles, used: ix.map(used), prompt: ASK(f, titles, most), reply, picks, missed, raw: tally(ix, picks), kept: tally(ix, picks.filter(p => p.kept)) };
 }
-const R = { gapLine, fixLine, meV2 };
-const G = { g1: rng(49, 58), g2: rng(31, 38) };
-R.tests = [];
-for (const v of [1, 2]) for (const g of ['g1', 'g2']) R.tests.push({ set: g, ...(await harness(`p2.v${v}.${g}`, v, G[g], false)) });
-
-/* the second gap: the one-line descriptions dropped what a post gives me. Lines written again, saying it in brackets. */
-const WEEK = [...rng(59, 78)];
-const LIST2 = A2.P.list.replace('Reply with the lines only', 'After each line, add in square brackets what it gives me: a guide, a tool I can install, an opinion, news, or a showcase. Reply with the lines only');
-const lj = await many(Object.fromEntries([[59, 68], [69, 78]].map(([a, b]) => ['list2.' + a, LIST2.replace('[paste or attach here]\n', rng(a, b).map(i => D[i].text).join('\n\n---\n\n') + '\n')])));
-const L2 = {};
-for (const [a, b] of [[59, 68], [69, 78]]) {
-  const ls = lj['list2.' + a].split('\n').map(l => l.trim().replace(/^[-•*\d.) ]+/, '')).filter(Boolean);
-  if (ls.length !== b - a + 1) throw new Error('list2 ' + a + ': ' + ls.length);
-  rng(a, b).forEach((i, j) => L2[i] = ls[j]);
-}
-R.list2Prompt = LIST2; R.lines2 = L2;
-/* the first gap, asked again: the same five saves, with the fix in me.md, then also with the new lines */
-const USE = rng(65, 69), useAsk = (f, titles) => A2.P.use(f).replace('Things I saved today:\n[replace this line with three to five things]\n', 'Things I saved today:\n' + numbered(titles) + '\n');
-const ua = await many({ 'use.v2': useAsk(files(2), T(USE)), 'use.v2.lines2': useAsk(files(2), USE.map(i => L2[i])) });
-R.useAgain = { fixOnly: ua['use.v2'], fixAndLines: ua['use.v2.lines2'], titles2: USE.map(i => L2[i]) };
-/* Part 3: twenty saves from 15 and 16 October, old lines and new lines; the brain asked about each pick; one digest */
-R.weekOld = await harness('p3.picks', 2, WEEK, true);
-Object.assign(L, L2);
-R.week = await harness('p3.picks.lines2', 2, WEEK, true);
+const R = {};
+/* test set 1: fourteen older saves. What it misses there becomes the gap, and the fix goes into me.md. */
+const G1 = rng(0, 13), G2 = rng(31, 40);
+R.t1 = await harness('p2.v1.g1', 1, G1, false);
+const mj = R.t1.missed[0], wp = R.t1.picks.find(p => !p.used && !p.near);
+if (mj !== undefined) { const t = TF.taught[G1[mj]]; R.would = 'Also picked number ' + (mj + 1) + ', ' + R.t1.titles[mj].replace(/\.$/, '') + '.'; R.wouldWhy = 'I went on to teach it, on ' + when(t.date) + ' in ' + t.session + ': "' + t.quote + '"'; }
+else if (wp) { R.would = 'Left out number ' + (wp.i + 1) + ', ' + wp.title.replace(/\.$/, '') + '.'; R.wouldWhy = 'I never taught or used it.'; }
+R.gapPrompt = A2.P.gap().replace('[write it]', R.would).replace('[write it]', R.wouldWhy);
+R.gapReply = (await many({ gap: 'Earlier in this chat I sent you this:\n\n' + R.t1.prompt + '\nYou answered:\n\n' + R.t1.reply + '\n\n' + R.gapPrompt })).gap;
+R.gapLine = (R.gapReply.match(/gaps\.md[^\n]*\n+([^\n]+)/i) || ['', ''])[1].replace(/^[>\-*\s`]+|[`*\s]+$/g, '');
+R.fixLine = (R.gapReply.match(/line (?:to add|I would add)[^\n]*\n+([^\n]+)/i) || ['', ''])[1].replace(/^[>\-*\s`]+|[`*\s]+$/g, '');
+if (!R.gapLine || !R.fixLine) throw new Error('could not read the gap reply:\n' + R.gapReply);
+meV2 = R1.me.trimEnd() + '\n- ' + R.fixLine + '\n'; R.meV2 = meV2;
+/* test set 2: ten saves neither the rounds nor the gap have seen, before and after the fix */
+R.tests = [{ set: 'g2', ...(await harness('p2.v1.g2', 1, G2, false)) }, { set: 'g2', ...(await harness('p2.v2.g2', 2, G2, false)) }];
+R.t1again = await harness('p2.v2.g1', 2, G1, false);
+/* Part 3: twenty saves from 10 to 15 October; the brain asked about each pick; one digest */
+const WEEK = rng(41, 60);
+R.week = await harness('p3.picks', 2, WEEK, true);
 const kept = R.week.picks.filter(p => p.rule);
 R.brain = [];
 for (const p of kept) {
@@ -94,10 +91,9 @@ const DIGEST = 'Below are three files about me: me.md, now.md and told.md. Read 
   '\n\nWrite my weekly digest. For each thing: one line on what to do with it in the time I have, and the one lecture from the search results it builds on, by its name. If no result fits, write: nothing in my course notes. Use only what is above. End with one line: how many things I saved this week, and how many I can skip.\n(I saved ' + WEEK.length + ' things this week.)\n';
 R.digest = { prompt: DIGEST, reply: kept.length ? (await many({ digest: DIGEST })).digest : null, n: WEEK.length };
 fs.writeFileSync(path.join(HERE, 'result2.json'), JSON.stringify(R, null, 1));
-for (const t of [...R.tests, R.weekOld, R.week]) {
+for (const t of [R.t1, R.t1again, ...R.tests, R.week]) {
   console.log('\n' + t.key, 'raw', t.raw.score + '/' + t.raw.max, 'kept', t.kept.score + '/' + t.kept.max);
-  t.picks.forEach(p => console.log('  ', p.i + 1, p.label.padEnd(11), 'rule', p.rule ? 'ok' : 'NO', 'judge', p.judge === undefined ? '-' : p.judge ? 'yes' : 'NO', '|', p.title.slice(0, 60), '|', p.line.slice(0, 50), '|', p.words));
-  t.used.forEach((u, i) => { if (u && !t.picks.some(p => p.i === i)) console.log('   missed:', t.titles[i]); });
+  t.picks.forEach(p => console.log('  ', p.i + 1, (p.used ? 'TAUGHT' : p.near ? 'near' : 'no').padEnd(7), 'rule', p.rule ? 'ok' : 'NO', 'judge', p.judge === undefined ? '-' : p.judge ? 'yes' : 'NO', '|', p.title.slice(0, 70), '|', p.words));
+  t.missed.forEach(j => console.log('   missed:', t.titles[j]));
 }
-console.log('\n--- use again, fix only\n' + R.useAgain.fixOnly + '\n--- use again, fix and new lines\n' + R.useAgain.fixAndLines);
-console.log('\nfix:', fixLine, '\ngap:', gapLine, '\n\n' + R.digest.reply);
+console.log('\n--- gap reply\n' + R.gapReply + '\n\nfix: ' + R.fixLine + '\ngap: ' + R.gapLine + '\n\n' + R.digest.reply);

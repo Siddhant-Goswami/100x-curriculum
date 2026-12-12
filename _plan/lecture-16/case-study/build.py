@@ -1,104 +1,115 @@
 #!/usr/bin/env python3
-"""Builds the Assignment 2 worked example (Siddhant's own) from the runs: the page worked-example.html and the four files
-in assets/example/. Every reply on the page is word for word from result.json / result2.json. Run prep.py, run.mjs, run2.mjs first."""
-import html, json, re
+"""Builds the Assignment 2 worked example (Siddhant's own): the page worked-example.html, and the files in the public repo
+../second-brain-example. "Used" means "I went on to teach it" (taught_final.json). Every reply shown is word for word from
+result.json / result2.json. Order: prep.py, match.py, match2.py, taught_final.py, run.mjs, run2.mjs, then this."""
+import csv, html, io, json, re
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 L16 = ROOT / "c8/module-2/lecture-16-deriving-harness-engineering"
 URL = "/c8/module-2/lecture-16-deriving-harness-engineering"
+SITE = "https://100x-curriculum.vercel.app"
+REPO = "https://github.com/Siddhant-Goswami/second-brain-example"
+PAGE = SITE + URL + "/worked-example"
+EX = ROOT.parent / "second-brain-example"; EX.mkdir(exist_ok=True)
 D = json.loads((HERE / "data.json").read_text()); M = json.loads((HERE / "mine.json").read_text())
 R = json.loads((HERE / "result.json").read_text()); R2 = json.loads((HERE / "result2.json").read_text())
 LINES = json.loads((HERE / "data.lines.json").read_text())
-runs1 = json.loads((HERE / "runs.json").read_text())
+runs1 = json.loads((HERE / "runs.json").read_text()); runs2 = json.loads((HERE / "runs2.json").read_text())
+TF = json.loads((HERE / "taught_final.json").read_text()); TAUGHT = {int(k): v for k, v in TF["taught"].items()}; NEAR = set(TF["near"])
 e = html.escape
 pct = lambda s, m: max(0, round(100 * s / m)) if m else 0
-MONTH = {"09": "Sep", "10": "Oct"}
+MONTH = {"05": "May", "09": "Sep", "10": "Oct", "11": "Nov", "12": "Dec"}
 day = lambda d: f"{int(d[8:])} {MONTH[d[5:7]]}"
 who = lambda i: D[str(i)]["source"].replace("X ", "")
+kind = lambda i: "taught" if int(i) in TAUGHT else "near" if int(i) in NEAR else "no"
+TAG = {"taught": '<span class="tg u">Taught</span>', "near": '<span class="tg w">Near</span>', "no": ""}
+ext = lambda url, text: f'<a href="{e(url)}" target="_blank" rel="noopener">{e(text)}</a>'
+dl = lambda n: ext(f"{REPO}/blob/main/{n}", n)
 
 def prompt(title, text, label="Prompt", cls=""):
     return f'<details class="pr {cls}"><summary><span><b>{label}</b>{e(title)}</span><i>See it</i></summary><pre>{e(text.strip())}</pre></details>'
 reply = lambda title, text: prompt(title, text, "Reply", "rp")
 
 def saved(rows, titles, picks=None, show=True):
-    """the list of saved things: link, who, when, what I did with it, and (when scored) what the pick earned"""
+    """the list of saved things: link, who, when, whether I went on to teach it, and (when scored) what the pick earned"""
     out = []
     for j, i in enumerate(rows):
-        d = D[str(i)]; lab = d["label"]
-        tag = '<span class="tg u">Used</span>' if lab == "acted" else '<span class="tg w">Wish I had</span>' if lab == "should have" else ""
-        pt = ""
+        d = D[str(i)]; k = kind(i); pt = ""
         if picks is not None:
-            if j in picks: pt = '<span class="pt m">+10</span>' if lab == "acted" else '<span class="pt w">−1</span>'
-            elif lab == "acted": pt = '<span class="pt x">missed</span>'
-            else: pt = '<span class="pt"></span>'
-        out.append(f'<li><span class="no">{j + 1}</span><span class="tx"><a href="{e(d["url"])}" target="_blank" rel="noopener">{e(titles[j])}</a><small>{e(who(i))} · saved {day(d["date"])}</small></span>'
-                   f'<span class="end">{tag if show else ""}{pt}</span></li>')
+            if j in picks: pt = {"taught": '<span class="pt m">+10</span>', "near": '<span class="pt x">0</span>', "no": '<span class="pt w">−1</span>'}[k]
+            else: pt = '<span class="pt x">missed</span>' if k == "taught" else '<span class="pt"></span>'
+        out.append(f'<li><span class="no">{j + 1}</span><span class="tx">{ext(d["url"], titles[j])}<small>{e(who(i))} · saved {day(d["date"])}</small></span>'
+                   f'<span class="end">{TAG[k] if show else ""}{pt}</span></li>')
     return '<ul class="sv">' + "".join(out) + "</ul>"
 
-rounds = R["rounds"]
+rounds = R["rounds"]; r1, r2, r3 = rounds
 P = [pct(r["me"][0]["score"], r["me"][0]["max"]) for r in rounds]
 B = [None] + [[pct(x["score"], x["max"]) for x in r["bare"]] for r in rounds[1:]]
-assert P == [35, 90, 70] and B[1] == [100, 100, 100] and sorted(B[2]) == [60, 60, 70], (P, B)
-assert all(len({tuple(x["picks"]) for x in r["me"]}) == 1 for r in (rounds[0], rounds[2]))
-
-def round_block(r, with_list=True):
+assert P == [0, 25, 95] and B[1] == [50, 50, 50] and sorted(B[2]) == [40, 90, 90], (P, B)
+assert [(r["me"][0]["score"], r["me"][0]["max"]) for r in rounds] == [(-2, 10), (10, 40), (19, 20)]
+def round_block(r):
     x = r["me"][0]
-    h = f'<p class="big"><b>{pct(x["score"], x["max"])}%</b> {x["score"]} of {x["max"]} · it picked {len(x["picks"])} of 10, {len(x["matched"])} right</p>'
-    h += saved(r["rows"], r["titles"], x["picks"])
-    return h
+    return f'<p class="big"><b>{pct(x["score"], x["max"])}%</b> {str(x["score"]).replace("-", "−")} of {x["max"]} · it picked {len(x["picks"])} of 10, {len(x["matched"])} taught</p>' + saved(r["rows"], r["titles"], x["picks"])
+bars = "".join(f'<li class="on"><span class="col"><i style="height:{max(4, P[k])}%"></i></span><b>{P[k]}%</b><small>Round {k + 1}<br>{str(r["me"][0]["score"]).replace("-", "−")} of {r["me"][0]["max"]}</small></li>' for k, r in enumerate(rounds))
 
-bars = "".join(f'<li class="on"><span class="col"><i style="height:{max(4, P[k])}%"></i></span><b>{P[k]}%</b><small>Round {k + 1}<br>{r["me"][0]["score"]} of {r["me"][0]["max"]}</small></li>' for k, r in enumerate(rounds))
-
-# ---- Part 2 numbers
-tests = R2["tests"]
-allp = [p for t in tests for p in t["picks"]]
-assert all(p["rule"] for p in allp) and len(allp) == 7
-notused = [p for p in allp if not p["used"]]; usedp = [p for p in allp if p["used"]]
-held_no = sum(1 for p in notused if not p["judge"]); held_yes = sum(1 for p in usedp if not p["judge"])
-assert (len(notused), held_no, len(usedp), held_yes) == (4, 3, 3, 2)
-tot = lambda v, k: (sum(t[k]["score"] for t in tests if t["v"] == v), sum(t[k]["max"] for t in tests if t["v"] == v))
-T1, T2, K1, K2 = tot(1, "raw"), tot(2, "raw"), tot(1, "kept"), tot(2, "kept")
-assert (T1, T2, K1, K2) == ((8, 30), (18, 30), (9, 30), (0, 30)), (T1, T2, K1, K2)
-SET = {"g1": "ten saves, 12 to 14 Oct", "g2": "eight saves, 8 to 10 Oct"}
-def check_rows():
+# ---- what "used" means: the evidence
+old = [v["label"] for v in TAUGHT.values()]
+N_T, N_USED, N_WISH, N_NEVER = len(TAUGHT), old.count("acted"), old.count("should have"), old.count("noise")
+assert (N_T, N_USED, N_WISH, N_NEVER, len(NEAR)) == (14, 4, 4, 6, 26)
+OLD = {"acted": "used", "should have": "wish I had", "noise": "never used"}
+def evidence():
     out = []
-    for t in tests:
-        for p in t["picks"]:
-            d = D[str(t["rows"][p["i"]])]
-            did = '<span class="tg u">Used</span>' if p["used"] else '<span class="tg w">Wish I had</span>' if p["label"] == "should have" else '<span class="tg n">Never used</span>'
-            ok = (p["judge"] and p["used"]) or (not p["judge"] and not p["used"])
-            out.append(f'<tr><td><a href="{e(d["url"])}" target="_blank" rel="noopener">{e(p["title"])}</a><small>{"Files after Part 1" if t["v"] == 1 else "With the gap fix"} · {SET[t["set"]]}</small></td>'
-                       f'<td>{did}</td><td class="{"ok" if ok else "bad"}"><b>{"Yes" if p["judge"] else "No"}</b><small>{e(re.sub(r"^(yes|no)[.,:]?\s*", "", p["judgeReply"].strip(), flags=re.I))}</small></td></tr>')
+    for i in sorted(TAUGHT):
+        t = TAUGHT[i]; d = D[str(i)]
+        out.append(f'<tr><td>{ext(d["url"], LINES[str(i)])}<small>{e(who(i))} · saved {day(d["date"])} · I had ticked: {OLD[d["label"]]}</small></td>'
+                   f'<td><a href="{e(t["page"])}">{e(t["session"])}</a><small>{day(t["date"])}</small></td><td class="qt">"{e(t["quote"])}"</td></tr>')
     return "".join(out)
+back = "".join(f'<tr><td>{ext(b["url"], b["line"])}<small>{e(b["who"])} · posted {day(b["date"])}</small></td><td class="qt">"{e(b["quote"])}"</td></tr>' for b in TF["back"])
+assert all(b["quote_ok"] for b in TF["back"]) and len(TF["back"]) == 5
 
-week = R2["week"]; W = week["rows"]
-assert not any(p["used"] for p in week["picks"]) and not any(p["used"] for p in R2["weekOld"]["picks"])
-assert sum(1 for i in W if D[str(i)]["label"] == "acted") == 1 and len(W) == 20
-meng = D["69"]
-for txt in (R2["useAgain"]["fixOnly"], R2["useAgain"]["fixAndLines"], R["use"]["reply"]): assert re.search(r"Pick:?\W*#?2", txt), txt[:80]
+# ---- step 7
+use = R["use"]; assert use["right"]
+up = use["rows"][use["pick"]]; ut = TAUGHT[up]
+
+# ---- Part 2
+t1, t1b, (g2a, g2b), week = R2["t1"], R2["t1again"], R2["tests"], R2["week"]
+sc = lambda t: (t["raw"]["score"], t["raw"]["max"])
+assert (sc(t1), sc(t1b), sc(g2a), sc(g2b)) == ((-1, 20), (9, 20), (0, 10), (0, 10))
+testp = [p for t in (t1, t1b, g2a, g2b) for p in t["picks"]]
+assert all(p["rule"] and p["judge"] for p in testp) and len(testp) == 9
+assert len(t1["missed"]) == 2 and len(t1b["missed"]) == 1 and len(g2a["missed"]) == 1 and len(g2b["missed"]) == 1
+wp = week["picks"]; assert len(wp) == 2 and wp[0]["used"] and wp[0]["judge"] and wp[1]["near"] and not wp[1]["judge"] and len(week["missed"]) == 1
+wt = TAUGHT[wp[0]["row"]]; wm = week["rows"][week["missed"][0]]; wmt = TAUGHT[wm]
+g2m = g2a["rows"][g2a["missed"][0]]; g2t = TAUGHT[g2m]
+t1m = t1b["rows"][t1b["missed"][0]]; t1mt = TAUGHT[t1m]
+def check_rows(ts):
+    out = []
+    for name, t in ts:
+        for p in t["picks"]:
+            d = D[str(p["row"])]; k = kind(p["row"])
+            did = TAG[k] or '<span class="tg n">Not taught</span>'
+            ok = p["judge"] == (k != "no")
+            out.append(f'<tr><td>{ext(d["url"], p["title"])}<small>{name}</small></td><td>{did}</td>'
+                       f'<td class="{"ok" if ok else "bad"}"><b>{"Yes" if p["judge"] else "No"}</b><small>{e(re.sub(r"^(yes|no)[.,:]?\s*", "", p["judgeReply"].strip(), flags=re.I))}</small></td></tr>')
+    return "".join(out)
+minus = lambda n: str(n).replace("-", "−")
 
 # ---- the four files
 ME = R2["meV2"].strip() + "\n"
 NOW = "# Now\n\n" + M["now"].strip() + "\n"
 TOLD = "# Told\n\n" + M["told"].strip() + "\n"
 GAPS = "# Gaps\n\nWhat it did · what I would have done · why. Then the fix, and whether it worked.\n\n" + "\n\n".join([
-    "1. " + R2["gapLine"] + "\n   Fix, in me.md: \"" + R2["fixLine"] + "\"\n   Worked? On saves it had never seen, the score went from 8 to 18 of 30. On the five saves that showed the gap, it still picked number 2.",
-    "2. Its one line for the Meng To post said \"reverse engineering home devices\" and left out the skill · I would have kept what the post gives me · a thing I can install is what I act on.\n   Fix, in the list prompt: each line now ends with what it gives me, in square brackets.\n   Worked? No. It still missed that post. Open.",
-    "3. The second chat said no to 2 of the 3 picks I had used · I would have kept them · it reads my lines too narrowly.\n   Fix, in the check: its no is a flag for me to look at, not a stop.",
-    "4. The first weekly digest named three things, and I used none of them. The one post I used that week was not in it · I would have led with the Meng To post · same reason as gap 1.\n   Fix: open. More why lines in me.md, in my own words, before round 4.",
+    "1. " + R2["gapLine"] + "\n   Fix, in me.md: \"" + R2["fixLine"] + "\"\n   Worked? On the fourteen saves it came from: -1 to 9 of 20. On ten saves it had never seen: 0 of 10 before and after.",
+    f'2. It skipped {LINES[str(g2m)].rstrip(".")}, twice · I would have picked it · I taught it on {day(g2t["date"])} in {g2t["session"]}: "{g2t["quote"]}"\n   Fix: open. Nothing in me.md says I teach what can be checked.',
+    f'3. The weekly digest left out {LINES[str(wm)].rstrip(".")} · I would have led with it · I taught it on {day(wmt["date"])} in {wmt["session"]}: "{wmt["quote"]}"\n   Fix: open.',
+    f'4. It skipped {LINES[str(t1m)].rstrip(".")}, even after the fix · I would have picked it · I taught it on {day(t1mt["date"])} in {t1mt["session"]}.\n   Fix: open.',
+    "5. The second chat said yes to all nine picks in the tests, the wrong one too · I would have stopped that one · it checks whether a pick can be argued, and almost any pick can.\n   Fix, in the check: its yes means nothing. Only its no is a flag. What I missed was never picked, so no check on picks can see it. Those go here instead.",
 ]) + "\n"
-# the files live in their own public repo, next to this one; the page links to them there
-REPO = "https://github.com/Siddhant-Goswami/second-brain-example"
-PAGE = "https://100x-curriculum.vercel.app" + URL + "/worked-example"
-EX = ROOT.parent / "second-brain-example"; EX.mkdir(exist_ok=True)
 FILES = {"me.md": ME, "now.md": NOW, "told.md": TOLD, "gaps.md": GAPS}
-dl = lambda n: f'<a href="{REPO}/blob/main/{n}" target="_blank" rel="noopener">{n}</a>'
-def filecard(n, job, text, open_=False):
-    return f'<details class="fc"{" open" if open_ else ""}><summary><b>{n}</b><span>{job}</span><i>Open</i></summary><div class="hcard">{e(text.strip())}</div><p class="note">On GitHub: {dl(n)}</p></details>'
+def filecard(n, job, text):
+    return f'<details class="fc"><summary><b>{n}</b><span>{job}</span><i>Open</i></summary><div class="hcard">{e(text.strip())}</div><p class="note">On GitHub: {dl(n)}</p></details>'
 
-r1, r2, r3 = rounds
-use = R["use"]
 css = re.search(r"<style>(.*?)</style>", (L16 / "card.html").read_text(), re.S).group(1)
 EXTRA = """
 body.read section.s ul.sv{list-style:none;padding:0;margin:12px 0 16px}
@@ -134,6 +145,8 @@ body.read table.ck td{padding:10px 10px 10px 0;border-bottom:1px solid var(--lin
 body.read table.ck td.ok b{color:var(--hum-ink)} body.read table.ck td.bad b{color:var(--coral-ink)}
 body.read table.ck td.num{font:600 20px var(--sans);color:var(--ink);white-space:nowrap}
 body.read table.ck td.num small{font-weight:400}
+body.read table.ck td.qt{font-size:14px;color:var(--ink2);font-style:italic}
+body.read table.ck td.num.neg{color:var(--coral-ink)}
 body.read .loop li small{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
 @media (max-width:600px){body.read ul.sv li{grid-template-columns:20px 1fr}body.read ul.sv .end{grid-column:2}body.read .fc summary{grid-template-columns:70px 1fr}body.read .fc summary i{display:none}}
 """
@@ -142,26 +155,42 @@ body = f"""
 <div class="hero">
   <p class="kick">Assignment 2 · A worked example</p>
   <h1>One Assignment 2, done: mine</h1>
-  <p class="dek">My real saved posts, my real files, and every reply word for word. This is what a finished one looks like.</p>
-  <div class="meta"><span>Siddhant · posts I saved on X in October 2026 · Claude Sonnet 5.5, a new chat with no memory every time</span></div>
+  <p class="dek">Posts I saved on X, checked against what I went on to teach. Could a second brain have picked my lectures before I gave them?</p>
+  <div class="meta"><span>Siddhant · 109 posts saved 25 Sep to 24 Oct 2026 · Claude Sonnet 5.5, a new chat with no memory every time</span></div>
 </div>
 
 <section class="s" id="good"><h2>What a good one has</h2>
 <p>A good Assignment 2 is honest, not high. Seven things, and where to see each one in mine.</p>
 <ol class="good">
   <li><b>A North Star someone else can check.</b><span>A date, a role, a number. <a href="#s01">Mine</a></span></li>
-  <li><b>Three rounds, scored as they came.</b><span>Ticks before the ask. Nothing changed after. <a href="#s04">My three bars</a></span></li>
-  <li><b>The why, in your own words.</b><span>A few words under what it got wrong. <a href="#s04">Mine</a></span></li>
+  <li><b>A tick anyone can check.</b><span>Used means something happened later that you can point to. <a href="#used">My test</a></span></li>
+  <li><b>Three rounds, scored as they came.</b><span>Nothing changed after. <a href="#s04">My three bars</a></span></li>
   <li><b>Three files that each do one job.</b><span>me.md, now.md, told.md. <a href="#files">My files</a></span></li>
-  <li><b>Gaps that end in a fix.</b><span>What it did, what I would have done, why, and the file to change. <a href="#s07">My first gap</a></span></li>
-  <li><b>A check you tested.</b><span>On saves where you already know the answer. <a href="#p2">My check</a></span></li>
+  <li><b>Gaps that end in a fix.</b><span>What it did, what I would have done, why, and the file to change. <a href="#p2b">My first gap</a></span></li>
+  <li><b>A check you tested.</b><span>On saves where you already know the answer. <a href="#p2c">My check</a></span></li>
   <li><b>One thing it does for you, checked against what you really did.</b><span><a href="#p3">My weekly digest</a></span></li>
 </ol>
-<div class="find">My scores: <b>{P[0]}%, {P[1]}%, {P[2]}%</b>. One fix from gaps.md took it from <b>{T1[0]} to {T2[0]} of {T2[1]}</b> on saves it had never seen. Its first weekly digest missed the one post I used. All of it is on this page, the misses too.</div>
+<div class="find">My scores: <b>{P[0]}%, {P[1]}%, {P[2]}%</b>. One fix from gaps.md took it from <b>{minus(sc(t1)[0])} to {sc(t1b)[0]} of {sc(t1b)[1]}</b> on the saves it came from, and changed nothing on new ones. Its first digest found one of the two posts I went on to teach. All of it is on this page, the misses too.</div>
+</section>
+
+<section class="s" id="used"><h2>What "used" means here</h2>
+<p>A lot of what I teach comes from what I read that week. So my tick has a test anyone can run:</p>
+<p class="mine">Did the idea in the post show up in a session I taught <b>after</b> I saved it?</p>
+<p>I checked all 109 saved posts against the notes of 23 sessions. <b>{N_T} passed.</b> Each one has the post, the session, both dates, and the words from the notes.</p>
+<table class="ck"><thead><tr><th>The post I saved</th><th>Where I taught it</th><th>From the notes</th></tr></thead><tbody>{evidence()}</tbody></table>
+<div class="find"><b>My memory was a poor judge.</b> Before this check I had ticked these from memory. Of the {N_T}, I had marked {N_USED} as used, {N_WISH} as "wish I had", and {N_NEVER} as never used. I taught all {N_T}.</div>
+<p>{len(NEAR)} more were <b>near</b>: the same theme as a session, not the same idea. A pick there scores 0. Everything else costs −1.</p>
+<p><b>What to copy:</b> pick a test for "used" that leaves a trace. A commit, a sent email, a slide, a line in your notes. Then check the dates.</p>
+</section>
+
+<section class="s" id="back"><h2>No saved posts? Work backwards</h2>
+<p>My saves start on 25 Sep. Lecture 1, the State of AI, was on 19 Sep. So I went the other way: I took what I taught, and searched X for who had said it before that day.</p>
+<table class="ck"><thead><tr><th>Posted before 19 Sep</th><th>In my Lecture 1 notes</th></tr></thead><tbody>{back}</tbody></table>
+<p><b>What to copy:</b> take one thing you used last month. Search for the post that said it, with a date before you used it. Five of these and you have a first round.</p>
 </section>
 
 <section class="s" id="files"><h2>My four files</h2>
-<p>As they stand today. They live in <a href="{REPO}" target="_blank" rel="noopener">one GitHub repository</a>, with the rounds, the prompts and the results. Copy it and put your own words in.</p>
+<p>As they stand today. They live in {ext(REPO, "one GitHub repository")}, with the rounds, the prompts and the results. Copy it and put your own words in.</p>
 {filecard("me.md", "My North Star, and how I judge what I save", ME)}
 {filecard("now.md", "This week, and the time I have", NOW)}
 {filecard("told.md", "What it must always follow", TOLD)}
@@ -174,13 +203,13 @@ body = f"""
 <p class="mine">{e(R["north_star"])}</p>
 <p>I typed this live in the office hour. Then I ran the check from step 1.</p>
 {reply("What the check said about my North Star", R["ns_check"])}
-<div class="find"><b>What to copy:</b> run the check, and answer its questions yourself. Mine is still vague in two places, and round 1 shows what that costs.</div>
+<div class="find"><b>What to copy:</b> run the check, and answer its questions yourself. Mine says "founder", so round 1 picked startup ideas and landing pages. A vague North Star costs a round.</div>
 </section>
 
-<section class="s st" id="s02"><h2><span class="n">2</span>Ten things I saved, and what I did with each</h2>
+<section class="s st" id="s02"><h2><span class="n">2</span>Ten things I saved, and what happened to each</h2>
 <p>Ten posts in a row from my X bookmarks, saved {r1["dates"]}. One line each. Each line opens the real post.</p>
 {saved(r1["rows"], r1["titles"])}
-<p><span class="you"><b>Used: 2 of 10.</b></span> I ticked before asking. "Wish I had" is not a tick: I did nothing with it.</p>
+<p><span class="you"><b>Taught: 1 of 10.</b></span> Two more were near.</p>
 </section>
 
 <section class="s st" id="s03"><h2><span class="n">3</span>I asked which ones I would use</h2>
@@ -191,9 +220,9 @@ body = f"""
 </section>
 
 <section class="s st" id="s04"><h2><span class="n">4</span>The score, three times</h2>
-<p><b>Round 1.</b> +10 for a pick I used, −1 for a pick I did not.</p>
+<p><b>Round 1.</b> +10 for a pick I taught. −1 for a pick I did not. 0 for a near one.</p>
 {round_block(r1)}
-<p>The page wrote the round into me.md. I added a why under the pick I wish I had used:</p>
+<p>The round went into me.md. Under each post I taught, the why is where and when:</p>
 <div class="hcard">{e((r1["note"] + r1["why"]).strip())}</div>
 <p>Then I asked for my judgment in three lines. They are mine to correct before they stay:</p>
 <div class="hcard">{e(r1["lines"])}</div>
@@ -201,7 +230,7 @@ body = f"""
 <details class="pr"><summary><span><b>Round 2</b>saved {r2["dates"]} · {P[1]}%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{round_block(r2)}<p class="note">The three lines after this round:</p><div class="hcard">{e(r2["lines"])}</div></div></details>
 <details class="pr"><summary><span><b>Round 3</b>saved {r3["dates"]} · {P[2]}%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{round_block(r3)}<p class="note">The three lines after this round:</p><div class="hcard">{e(r3["lines"])}</div></div></details>
 <ol class="bars" aria-label="Score by round">{bars}</ol>
-<div class="find"><b>My finding.</b> It climbed from {P[0]}% to {P[1]}%, then fell to {P[2]}%. So I ran one more test: the same lists with only my North Star, no rounds in the file. That scored {B[1][0]}% on round 2 and {B[2][0]}% on round 3. My me.md has not yet beaten my North Star alone. In round 2 it picked more, because the file says I wish I had used some things.</div>
+<div class="find"><b>My finding.</b> The bars climbed: {P[0]}%, {P[1]}%, {P[2]}%. Then I ran the same lists with only my North Star in the file. Round 2: {B[1][0]}%, better than my me.md. Round 3: {sorted(B[2])[1]}% twice and {min(B[2])}% once, against {P[2]}% with my me.md. So the file hurt in round 2 and helped by round 3. Rounds differ in how hard they are, so one bar alone says little.</div>
 <p><b>What to copy:</b> report the bars as they came. If you can, run the North Star alone on the same list. That is how you know what your file added.</p>
 </section>
 
@@ -216,62 +245,63 @@ body = f"""
 <p><b>What to copy:</b> every line is something I would send an answer back for.</p>
 </section>
 
-<section class="s st" id="s07"><h2><span class="n">7</span>I used it, and wrote the first gap</h2>
-<p>All three files, and five posts I saved on one day, 15 October. I picked an old day on purpose: I already know what I did with each.</p>
+<section class="s st" id="s07"><h2><span class="n">7</span>I used it</h2>
+<p>All three files, and five posts I saved between 29 Sep and 1 Oct. Old ones on purpose: I already know what became of each.</p>
 {saved(use["rows"], use["titles"], None, False)}
 {prompt("My three files, and the ask", use["prompt"])}
 {reply("What it picked, and the line that decided it", use["reply"])}
-<p>It picked number 2. <span class="you"><b>I used number 5.</b></span> That is a gap. I sent this in the same chat:</p>
-<div class="hcard">{e(use["gapPrompt"].strip())}</div>
-{reply("The gap line, the file to fix, and the line to add", use["gapReply"])}
-<p>I took both changes into me.md, and the line into gaps.md.</p>
-<div class="find"><b>Did the fix work?</b> On these five, no: it picked number 2 again. On saves it had never seen, yes: see Part 2. A fix can help in general and still miss the case it came from. Both go in gaps.md.</div>
+<p>It picked number {use["pick"] + 1}. <span class="you"><b>I taught that one</b></span> on {day(ut["date"])}, in <a href="{e(ut["page"])}">{e(ut["session"])}</a>. No gap here. My first gap came in Part 2, on a bigger list.</p>
 </section>
 
 <section class="s st last" id="s08"><h2><span class="n">8</span>What I brought to the lecture</h2>
-<p>Four files and three bars. Nothing else.</p>
-<p>{dl("me.md")} · {dl("now.md")} · {dl("told.md")} · {dl("gaps.md")}</p>
+<p>Three files and three bars. Nothing else.</p>
+<p>{dl("me.md")} · {dl("now.md")} · {dl("told.md")}</p>
 </section>
 
 <div class="chap" id="p2"><small><b>Part 2</b>After the lecture</small><div class="t" role="heading" aria-level="2">Put a harness on it</div><p>The LLM stays the same. I change what is around it: a check before I trust a pick, and the gaps fed back in.</p></div>
 
 <section class="s" id="p2a"><h2>The test: saves where I know the answer</h2>
-<p>Eighteen older saves that no round had used. I know what I did with each, so I can score any change.</p>
+<p>Twenty-four older saves that no round had used. I know which ones I went on to teach, so I can score any change.</p>
 <ol class="loop">
   <li class="l"><b>LLM</b>Picks, and quotes the line from my files that decided each pick.</li>
   <li class="r"><b>Rule</b>Is that line really in my files, word for word?</li>
   <li class="l"><b>Second chat</b>Does that line support this pick? Yes or no.</li>
-  <li class="y"><b>Me</b>I look only at the ones that failed.</li>
+  <li class="y"><b>Me</b>I look at what failed, and at what it never picked.</li>
 </ol>
-{prompt("The ask: every pick must quote a line from my files", tests[0]["prompt"])}
-{prompt("The second chat: does the line support the pick?", next(v["prompt"] for k, v in json.loads((HERE / "runs2.json").read_text()).items() if ".j" in k))}
+{prompt("The ask: every pick must quote a line from my files", t1["prompt"])}
+{prompt("The second chat: does the line support the pick?", next(v["prompt"] for k, v in runs2.items() if ".j" in k))}
 </section>
 
-<section class="s" id="p2b"><h2>What the checks did</h2>
-<p><span class="rule"><b>The rule passed all {len(allp)} picks.</b></span> Every line it quoted was really in my files. By hand: copy the line, and search for it in your file.</p>
-<p><span class="llm"><b>The second chat said no {held_no + held_yes} times.</b></span></p>
-<table class="ck"><thead><tr><th>It picked</th><th>What I did</th><th>Second chat: does the line support it?</th></tr></thead><tbody>{check_rows()}</tbody></table>
-<div class="find"><b>My finding.</b> It stopped {held_no} of the {len(notused)} picks I never used. It also stopped {held_yes} of the {len(usedp)} picks I did use. A check that strict throws out the signal with the noise. So I changed its job: a no is a flag for me to look at, not a stop.</div>
-</section>
-
-<section class="s" id="p2c"><h2>Feeding the gap back</h2>
-<p>The same eighteen saves, before and after the one line from <a href="#s07">my first gap</a>.</p>
-<table class="ck"><thead><tr><th></th><th>Picks as they came</th><th>If every no were a stop</th></tr></thead><tbody>
-<tr><td>Files after Part 1</td><td class="num">{T1[0]} <small>of {T1[1]}</small></td><td class="num">{K1[0]} <small>of {K1[1]}</small></td></tr>
-<tr><td>With the gap fix in me.md</td><td class="num">{T2[0]} <small>of {T2[1]}</small></td><td class="num">{K2[0]} <small>of {K2[1]}</small></td></tr>
+<section class="s" id="p2b"><h2>The first gap, fed back</h2>
+<p>Fourteen saves from late September. I taught two of them. It picked two others and scored <b>{minus(sc(t1)[0])} of {sc(t1)[1]}</b>.</p>
+{saved(t1["rows"], t1["titles"], [p["i"] for p in t1["picks"]])}
+<p>I sent this in the same chat:</p>
+<div class="hcard">{e(R2["gapPrompt"].strip())}</div>
+{reply("The gap line, the file to fix, and the line to add", R2["gapReply"])}
+<p>I put its line into me.md and ran both tests again.</p>
+<table class="ck"><thead><tr><th></th><th>Files after Part 1</th><th>With the fix in me.md</th></tr></thead><tbody>
+<tr><td>The fourteen saves the gap came from</td><td class="num">{minus(sc(t1)[0])} <small>of {sc(t1)[1]}</small></td><td class="num">{sc(t1b)[0]} <small>of {sc(t1b)[1]}</small></td></tr>
+<tr><td>Ten saves it had never seen</td><td class="num">{sc(g2a)[0]} <small>of {sc(g2a)[1]}</small></td><td class="num">{sc(g2b)[0]} <small>of {sc(g2b)[1]}</small></td></tr>
 </tbody></table>
-<p>One line in me.md more than doubled the score. The strict check took all of it away again. I would not have known either without saves I had already ticked.</p>
-<p><b>What to copy:</b> keep some saves aside that no round has seen. Test every change on them. One chat each here, so treat small differences as noise.</p>
+<div class="find"><b>My finding.</b> The fix worked where it came from and nowhere else. On the new ten it skipped the same post twice: {ext(D[str(g2m)]["url"], LINES[str(g2m)].rstrip("."))}. I taught that on {day(g2t["date"])}: "{e(g2t["quote"])}" That is gap 2, and it is open.</div>
+<p><b>What to copy:</b> keep some saves aside that nothing has seen. A fix that only works on its own example has taught the file one post, not how you judge.</p>
+</section>
+
+<section class="s" id="p2c"><h2>What the checks did</h2>
+<p><span class="rule"><b>The rule passed all {len(testp)} picks.</b></span> Every line it quoted was really in my files. By hand: copy the line, and search for it in your file.</p>
+<p><span class="llm"><b>The second chat said yes to all {len(testp)}.</b></span> Six picks, from the tests and from Part 3:</p>
+<table class="ck"><thead><tr><th>It picked</th><th>What became of it</th><th>Second chat: does the line support it?</th></tr></thead><tbody>{check_rows([("Fourteen saves, before the fix", t1), ("Ten new saves, before the fix", g2a), ("Part 3, the week", week)])}</tbody></table>
+<div class="find"><b>My finding.</b> In the tests the check never fired, even on the pick that cost me a point. Its one no came in Part 3, on a near pick. And every post I lost points on was one it <b>never picked</b>. A check on picks cannot see those. So the check stays cheap, and the misses go to gaps.md.</div>
 </section>
 
 <div class="chap" id="p3"><small><b>Part 3</b>After the lecture</small><div class="t" role="heading" aria-level="2">Connect it</div><p>To the 100x brain, and to one thing it does for me: a weekly digest.</p></div>
 
-<section class="s" id="p3a"><h2>One week of saves in, three things out</h2>
-<p>Twenty posts I saved on 15 and 16 October. The ask: three at most, each with the line that decided it, and words to search my course notes for.</p>
-<details class="pr"><summary><span><b>The 20</b>what I saved that week</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{saved(W, [R2["lines2"][str(i)] for i in W])}</div></details>
-{reply("Its three picks", week["reply"])}
+<section class="s" id="p3a"><h2>One week of saves in, a digest out</h2>
+<p>Twenty posts I saved from 10 to 15 October. The ask: three at most, each with the line that decided it, and words to search my course notes for.</p>
+<details class="pr"><summary><span><b>The 20</b>what I saved that week</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)">{saved(week["rows"], week["titles"], [p["i"] for p in wp])}</div></details>
+{reply("Its picks", week["reply"])}
 <p>Then I searched the 100x brain for each pick, and pasted what came back:</p>
-<ul>{"".join(f'<li><a href="{e(b["url"])}" target="_blank" rel="noopener">{e(b["words"])}</a></li>' for b in R2["brain"])}</ul>
+<ul>{"".join(f'<li>{ext(b["url"], b["words"])}</li>' for b in R2["brain"])}</ul>
 {prompt("Write my weekly digest", re.sub(r"--- search 1:.*?\n\nWrite my weekly digest", "[what the 100x brain returned for each search]\n\nWrite my weekly digest", R2["digest"]["prompt"], flags=re.S))}
 <p>The digest:</p>
 <div class="hcard">{e(R2["digest"]["reply"])}</div>
@@ -279,25 +309,26 @@ body = f"""
 
 <section class="s" id="p3b"><h2>Checked against what I really did</h2>
 <p>It follows told.md: short, a table, plain words. It fits now.md: twenty minutes.</p>
-<p><span class="warn"><b>And it is wrong.</b></span> That week I used one post of the twenty: <a href="{e(meng["url"])}" target="_blank" rel="noopener">Meng To's skill for reverse engineering devices</a>. It is not in the digest. I used none of the three it chose.</p>
-<div class="find"><b>What I tried.</b> Its one line for that post left out the skill. So I changed the list prompt: every line now ends with what the post gives me, like [a tool I can install]. It still missed it. That is gap 2 in my gaps.md, and it is open.</div>
-<p><b>What to copy:</b> run your digest on a week that is already over. A digest that reads well can still be wrong, and only you can tell.</p>
+<p><span class="you"><b>Its first pick is right.</b></span> I taught that idea on {day(wt["date"])}, in <a href="{e(wt["page"])}">{e(wt["session"])}</a>. The brain tied it to Lecture 16, which came six days later and used the same idea.</p>
+<p><span class="warn"><b>And it left one out.</b></span> That week I also saved {ext(D[str(wm)]["url"], LINES[str(wm)].rstrip("."))}. I taught it on {day(wmt["date"])}: "{e(wmt["quote"])}" That is gap 3.</p>
+<p><b>What to copy:</b> run your digest on a week that is already over. One right and one missed tells you more than a digest that only reads well.</p>
 </section>
 
 <section class="s" id="handin"><h2>What I hand in</h2>
 <ul>
   <li>Four files: {dl("me.md")}, {dl("now.md")}, {dl("told.md")}, {dl("gaps.md")}</li>
+  <li>My test for "used", with the {N_T} posts that passed</li>
   <li>Three bars: {P[0]}%, {P[1]}%, {P[2]}%, and the North Star alone beside them</li>
-  <li>One check, with what it stopped and what it should not have</li>
+  <li>One fix, tested on old saves and new ones</li>
   <li>One digest, checked against a week I already lived</li>
-  <li>Four gaps: one fixed, one changed the check, two open</li>
+  <li>Five gaps: one fixed in part, one that changed the check, three open</li>
 </ul>
 <p>Your numbers will differ. What should match is what you learned, and what you changed because of it.</p>
 </section>
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
   <li><a href="{URL}/card">Assignment 2: do yours</a></li>
-  <li><a href="{REPO}" target="_blank" rel="noopener">My files on GitHub</a></li>
+  <li>{ext(REPO, "My files on GitHub")}</li>
   <li><a href="/c8/100x-brain/">The 100x brain</a></li>
   <li><a href="{URL}/notes">Lecture 16 notes: connecting the dots</a></li>
 </ul></nav>
@@ -336,69 +367,104 @@ page = f"""<!DOCTYPE html>
 """
 
 # ---- the repo: four files, and how they were made
+ab = lambda p: SITE + p
 def md_saved(rows, titles, picks=None):
-    out = ["| # | What I saved | What I did | It picked | Points |", "|---|---|---|---|---|"] if picks is not None else ["| # | What I saved | What I did |", "|---|---|---|"]
+    out = ["| # | What I saved | Did I teach it? | It picked | Points |", "|---|---|---|---|---|"] if picks is not None else ["| # | What I saved | Did I teach it? |", "|---|---|---|"]
     for j, i in enumerate(rows):
-        d = D[str(i)]; lab = {"acted": "Used", "should have": "Wish I had"}.get(d["label"], "")
+        d = D[str(i)]; k = kind(i); lab = {"taught": "Taught", "near": "Near", "no": ""}[k]
         row = f'| {j + 1} | [{titles[j]}]({d["url"]}) ({who(i)}, {day(d["date"])}) | {lab} |'
         if picks is not None:
-            row += f' {"yes" if j in picks else ""} | {("+10" if d["label"] == "acted" else "-1") if j in picks else ("missed" if d["label"] == "acted" else "")} |'
+            row += f' {"yes" if j in picks else ""} | {({"taught": "+10", "near": "0", "no": "-1"}[k]) if j in picks else ("missed" if k == "taught" else "")} |'
         out.append(row)
     return "\n".join(out)
 F3 = "`" * 3
 fence = lambda t: F3 + "\n" + t.strip().replace(F3, "'" * 3) + "\n" + F3
-ROUNDS_MD = "# The three rounds\n\nTen things I saved, in a row. I ticked what I used before asking. The LLM got me.md and the list, never my ticks. +10 for a pick I used, -1 for a pick I did not.\n\n" + "\n\n".join(
+USED_MD = f"""# What "used" means here
+
+A lot of what I teach comes from what I read that week. So my tick has a test anyone can run:
+
+**Did the idea in the post show up in a session I taught after I saved it?**
+
+I checked all 109 saved posts against the notes of 23 sessions. {N_T} passed. Each has the post, the session, both dates, and the words from the notes.
+
+| The post I saved | Saved | I had ticked | Where I taught it | Taught | From the notes |
+|---|---|---|---|---|---|
+""" + "\n".join(f'| [{LINES[str(i)]}]({D[str(i)]["url"]}) | {day(D[str(i)]["date"])} | {OLD[D[str(i)]["label"]]} | [{t["session"]}]({ab(t["page"])}) | {day(t["date"])} | "{t["quote"]}" |' for i, t in sorted(TAUGHT.items())) + f"""
+
+Before this check I had ticked from memory: of these {N_T}, {N_USED} as used, {N_WISH} as "wish I had", {N_NEVER} as never used. I taught all {N_T}.
+
+{len(NEAR)} more were near: the same theme as a session, not the same idea. A pick there scores 0. Everything else costs -1.
+
+## No saved posts? Work backwards
+
+My saves start on 25 Sep. [Lecture 1]({ab("/c8/module-2/lecture-01-orientation/notes")}) was on 19 Sep. So I took what I taught and searched X for who had said it before that day.
+
+| Posted before 19 Sep | Posted | In my Lecture 1 notes |
+|---|---|---|
+""" + "\n".join(f'| [{b["line"]}]({b["url"]}) ({b["who"]}) | {day(b["date"])} | "{b["quote"]}" |' for b in TF["back"]) + "\n"
+ROUNDS_MD = "# The three rounds\n\nTen things I saved, in a row. The LLM got me.md and the list, never my ticks. +10 for a pick I went on to teach, -1 for a pick I did not, 0 for a near one.\n\n" + "\n\n".join(
     f'## Round {r["n"]}: saved {r["dates"]}, {P[k]}% ({r["me"][0]["score"]} of {r["me"][0]["max"]})\n\n{md_saved(r["rows"], r["titles"], r["me"][0]["picks"])}\n\nIts reply: `{r["reply"]}`\n\n'
     + (f'With only my North Star in me.md, the same list scored {B[k][0]}%.\n\n' if B[k] else "")
     + f'Written into me.md:\n\n{fence(r["note"] + r["why"])}\n\nMy judgment in three lines, after this round:\n\n{fence(r["lines"])}' for k, r in enumerate(rounds)) + "\n"
-jprompt = next(v["prompt"] for k, v in json.loads((HERE / "runs2.json").read_text()).items() if ".j" in k)
+jprompt = next(v["prompt"] for k, v in runs2.items() if ".j" in k)
 dprompt = re.sub(r"--- search 1:.*?\n\nWrite my weekly digest", "[what the 100x brain returned for each search]\n\nWrite my weekly digest", R2["digest"]["prompt"], flags=re.S)
 PROMPTS_MD = "# Every prompt I used\n\nPart 1 prompts come from the assignment page, which builds them from your own files. Each one went into a new chat with no memory.\n\n" + "\n\n".join(f"## {t}\n\n{fence(x)}" for t, x in [
     ("Step 1: what is my North Star missing?", runs1["ns"]["prompt"]), ("Step 3: round 1", r1["prompt"]), ("Step 3: round 3, with two rounds in me.md", r3["prompt"]),
-    ("Step 4: my judgment in three lines", runs1["judge1"]["prompt"]), ("Step 7: my three files and a real ask", use["prompt"]), ("Step 7: turn the miss into a gap", use["gapPrompt"]),
-    ("Part 2: every pick must quote a line from my files", tests[0]["prompt"]), ("Part 2: the second chat checks the line", jprompt),
-    ("Part 3: one line per saved thing, with what it gives me", R2["list2Prompt"]), ("Part 3: the weekly digest", dprompt)]) + "\n"
+    ("Step 4: my judgment in three lines", runs1["judge1"]["prompt"]), ("Step 7: my three files and a real ask", use["prompt"]),
+    ("Part 2: every pick must quote a line from my files", t1["prompt"]), ("Part 2: the second chat checks the line", jprompt), ("Part 2: turn the miss into a gap", R2["gapPrompt"]),
+    ("Part 3: the weekly digest", dprompt)]) + "\n"
 def md_checks():
-    out = ["| It picked | Files | What I did | Line in my files? | Second chat | Why |", "|---|---|---|---|---|---|"]
-    for t in tests:
+    out = ["| It picked | Test | Did I teach it? | Line in my files? | Second chat | Why |", "|---|---|---|---|---|---|"]
+    for name, t in [("14 saves, before the fix", t1), ("14 saves, after the fix", t1b), ("10 new saves, before the fix", g2a), ("10 new saves, after the fix", g2b), ("Part 3, the week", week)]:
         for p in t["picks"]:
-            d = D[str(t["rows"][p["i"]])]
-            why = re.sub(r"^(yes|no)[.,:]?\s*", "", p["judgeReply"].strip(), flags=re.I).replace("|", "/")
-            out.append(f'| [{p["title"]}]({d["url"]}) | {"after Part 1" if t["v"] == 1 else "with the gap fix"} | {"Used" if p["used"] else "Wish I had" if p["label"] == "should have" else "Never used"} | yes | {"yes" if p["judge"] else "no"} | {why} |')
+            d = D[str(p["row"])]; why = re.sub(r"^(yes|no)[.,:]?\s*", "", p["judgeReply"].strip(), flags=re.I).replace("|", "/")
+            out.append(f'| [{p["title"]}]({d["url"]}) | {name} | {{"taught": "Taught", "near": "Near", "no": "No"}}[kind(p["row"])] | yes | {"yes" if p["judge"] else "no"} | {why} |'.replace('{"taught": "Taught", "near": "Near", "no": "No"}[kind(p["row"])]', {"taught": "Taught", "near": "Near", "no": "No"}[kind(p["row"])]))
     return "\n".join(out)
-CHECKS_MD = f"""# Part 2: the check, tested
+CHECKS_MD = f"""# Part 2: the check and the gap, tested
 
-Eighteen older saves that no round had used. I know what I did with each, so I can score any change.
+Twenty-four older saves that no round had used. I know which ones I went on to teach, so I can score any change.
 
 1. The LLM picks, and quotes the line from my files that decided each pick.
 2. A rule: is that line really in my files, word for word? By hand: copy the line and search for it.
 3. A second chat: does that line support this pick? Yes or no.
-4. I look only at the ones that failed.
+4. I look at what failed, and at what it never picked.
 
-## What happened
+## The first gap, fed back
 
-The rule passed all {len(allp)} picks. The second chat said no {held_no + held_yes} times.
+{md_saved(t1["rows"], t1["titles"], [p["i"] for p in t1["picks"]])}
+
+What I sent in the same chat:
+
+{fence(R2["gapPrompt"])}
+
+Its reply:
+
+{fence(R2["gapReply"])}
+
+| | Files after Part 1 | With the fix in me.md |
+|---|---|---|
+| The fourteen saves the gap came from | {sc(t1)[0]} of {sc(t1)[1]} | {sc(t1b)[0]} of {sc(t1b)[1]} |
+| Ten saves it had never seen | {sc(g2a)[0]} of {sc(g2a)[1]} | {sc(g2b)[0]} of {sc(g2b)[1]} |
+
+The fix worked where it came from and nowhere else.
+
+## What the checks did
+
+The rule passed every pick. The second chat said yes to all {len(testp)} picks in the tests, the wrong one too. Its one no came in Part 3.
 
 {md_checks()}
 
-It stopped {held_no} of the {len(notused)} picks I never used. It also stopped {held_yes} of the {len(usedp)} picks I did use. So a no is now a flag for me to look at, not a stop.
-
-## Feeding the gap back
-
-| | Picks as they came | If every no were a stop |
-|---|---|---|
-| Files after Part 1 | {T1[0]} of {T1[1]} | {K1[0]} of {K1[1]} |
-| With the gap fix in me.md | {T2[0]} of {T2[1]} | {K2[0]} of {K2[1]} |
+Every post I lost points on was one it never picked. A check on picks cannot see those, so they go to gaps.md.
 
 One chat each, so small differences are noise.
 """
 DIGEST_MD = f"""# Part 3: a weekly digest, checked
 
-Twenty posts I saved on 15 and 16 October. The ask: three at most, each with the line that decided it.
+Twenty posts I saved from 10 to 15 October. The ask: three at most, each with the line that decided it.
 
-{md_saved(W, [R2["lines2"][str(i)] for i in W])}
+{md_saved(week["rows"], week["titles"], [p["i"] for p in wp])}
 
-## Its three picks
+## Its picks
 
 {fence(week["reply"])}
 
@@ -412,11 +478,15 @@ Twenty posts I saved on 15 and 16 October. The ask: three at most, each with the
 
 ## Checked against what I really did
 
-It follows told.md and fits the time in now.md. It is also wrong: that week I used one post of the twenty, [Meng To's skill for reverse engineering devices]({meng["url"]}), and it is not here. I used none of the three it chose. That is gap 4 in gaps.md.
+Its first pick is right: I taught that idea on {day(wt["date"])}, in [{wt["session"]}]({ab(wt["page"])}).
+
+It left one out: [{LINES[str(wm)].rstrip(".")}]({D[str(wm)]["url"]}). I taught it on {day(wmt["date"])} in [{wmt["session"]}]({ab(wmt["page"])}): "{wmt["quote"]}" That is gap 3 in gaps.md.
 """
 README = f"""# A second brain, worked through once
 
-My own Assignment 2 from 100xEngineers Cohort 8, "Signal from noise", on real data: posts I saved on X in October 2026, what I did with each one, and every reply an LLM gave.
+My own Assignment 2 from 100xEngineers Cohort 8, "Signal from noise", on real data: 109 posts I saved on X, checked against what I went on to teach, and every reply an LLM gave.
+
+The question: could a second brain have picked my lectures before I gave them?
 
 Read it as a page: {PAGE}
 
@@ -433,19 +503,21 @@ Read it as a page: {PAGE}
 
 | File | What is in it |
 |---|---|
-| [rounds.md](rounds.md) | Part 1: three rounds of ten saved posts, my ticks, its picks, the score |
-| [checks.md](checks.md) | Part 2: a check, tested on saves where I already knew the answer |
+| [used.md](used.md) | What "used" means: the {N_T} saved posts I went on to teach, each with the session, the dates and the words from the notes |
+| [rounds.md](rounds.md) | Part 1: three rounds of ten saved posts, its picks, the score |
+| [checks.md](checks.md) | Part 2: a check and a fix, tested on saves where I already knew the answer |
 | [digest.md](digest.md) | Part 3: one weekly digest, checked against what I really did |
 | [prompts.md](prompts.md) | Every prompt, to copy |
-| [saved.csv](saved.csv) | The saved posts used here, with links and what I did with each |
+| [saved.csv](saved.csv) | All 109 saved posts, with links and what became of each |
 
 ## The numbers
 
+- {N_T} of 109 saved posts carried an idea I taught later. From memory I had ticked only {N_USED} of those as used.
 - Three rounds: {P[0]}%, {P[1]}%, {P[2]}%.
-- With only my North Star, the same LLM scored {B[1][0]}% on round 2 and {B[2][0]}% on round 3. My me.md has not yet beaten my North Star alone.
-- One fix from gaps.md took it from {T1[0]} to {T2[0]} of {T2[1]} on saves it had never seen.
-- The check stopped {held_no} of {len(notused)} picks I never used, and {held_yes} of {len(usedp)} I did use.
-- The first weekly digest missed the one post I used.
+- With only my North Star, the same LLM scored {B[1][0]}% on round 2, better than my me.md, and between {min(B[2])}% and {max(B[2])}% on round 3.
+- One fix from gaps.md: {sc(t1)[0]} to {sc(t1b)[0]} of {sc(t1b)[1]} on the saves it came from, {sc(g2a)[0]} of {sc(g2a)[1]} before and after on new ones.
+- The second chat said yes to every pick in the tests, the wrong one too.
+- The first weekly digest found one of the two posts I went on to teach.
 
 A good one is honest, not high.
 
@@ -453,26 +525,26 @@ A good one is honest, not high.
 
 1. Copy this repository: press **Use this template**, or download it as a zip.
 2. Replace my words in me.md, now.md and told.md with yours. Clear gaps.md.
-3. Do the eight steps on the assignment page. It builds every prompt from your files and adds up the score: https://100x-curriculum.vercel.app{URL}/card
-4. Keep your rounds in rounds.md, the way mine are.
+3. Decide what "used" means for you, with a test that leaves a trace. See [used.md](used.md).
+4. Do the eight steps on the assignment page. It builds every prompt from your files and adds up the score: {SITE}{URL}/card
+5. Keep your rounds in rounds.md, the way mine are.
 
 No code and no paid tool: a text editor and any free chat.
 
 ## How the runs were made
 
-The LLM is Claude Sonnet 5.5. Every chat was new, with no memory, no tools and no settings. The scripts are in the course repository under `_plan/lecture-16/case-study`.
+The LLM is Claude Sonnet 5.5. Every chat was new, with no memory, no tools and no settings. Matching posts to sessions was done by an LLM in two passes, then reviewed by hand; a rule then checked that every quote is in the notes word for word and that every post is older than its session. The scripts are in the course repository under `_plan/lecture-16/case-study`.
 """
-import csv, io
-buf = io.StringIO(); w = csv.writer(buf); w.writerow(["date", "source", "url", "what_i_did", "one_line"])
+buf = io.StringIO(); w = csv.writer(buf); w.writerow(["date", "source", "url", "taught", "session", "session_date", "one_line"])
 for i in sorted(D, key=int):
-    d = D[i]; ln = R2["lines2"].get(i) or LINES.get(i)
-    if d["label"] and ln: w.writerow([d["date"], d["source"], d["url"], {"acted": "used", "should have": "wish I had", "noise": "never used"}[d["label"]], ln])
-FILES.update({"README.md": README, "rounds.md": ROUNDS_MD, "checks.md": CHECKS_MD, "digest.md": DIGEST_MD, "prompts.md": PROMPTS_MD, "saved.csv": buf.getvalue()})
+    d = D[i]; t = TAUGHT.get(int(i), {})
+    w.writerow([d["date"], d["source"], d["url"], kind(i), t.get("session", ""), t.get("date", ""), LINES.get(i) or ""])
+FILES.update({"README.md": README, "used.md": USED_MD, "rounds.md": ROUNDS_MD, "checks.md": CHECKS_MD, "digest.md": DIGEST_MD, "prompts.md": PROMPTS_MD, "saved.csv": buf.getvalue()})
 for k, v in FILES.items():
     assert "—" not in v, k
     (EX / k).write_text(v)
 
-mine = re.sub(r"<pre>.*?</pre>|<div class=\"hcard\">.*?</div>|<small>.*?</small>", "", page, flags=re.S)
+mine = re.sub(r"<pre>.*?</pre>|<div class=\"hcard\">.*?</div>|<small>.*?</small>|<td class=\"qt\">.*?</td>", "", page, flags=re.S)
 assert "—" not in mine and "–" not in mine, "dash in the page copy"
 (L16 / "worked-example.html").write_text(page)
 print("wrote worked-example.html", len(page), "bytes;", ", ".join(FILES))
