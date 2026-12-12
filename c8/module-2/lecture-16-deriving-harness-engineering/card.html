@@ -147,6 +147,7 @@ body.read .bars b{display:block;font:600 16px/1.3 var(--sans);color:var(--ink3);
 body.read .bars li.on b{color:var(--ink)}
 body.read .bars small{display:block;line-height:1.35}
 body.read .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+body.read .btn[hidden]{display:none}
 body.read .btn.sm{padding:6px 12px;font-size:13px;flex:none}
 body.read .lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral-ink);text-decoration:underline;cursor:pointer}
 body.read .ways{list-style:none;padding:0;margin:10px 0 14px}
@@ -200,7 +201,7 @@ body.read .faq details>div ul{margin:.5em 0 0}
 <p class="cap">The North Star, saved things, picks and scores in the video are made-up examples.</p>
 </section>
 
-<section class="s" id="plan"><h2>The three weeks</h2>
+<section class="s" id="plan"><h2>The plan</h2>
 <div class="tl" id="tl" style="--t:0%">
   <div class="when"><span><b>Tue 1 Dec</b>opens</span><span class="mid"><b>Sat 12 Dec</b>lecture</span><span class="end"><b>Sun 20 Dec</b>hand in<i> on the LMS</i></span></div>
   <div class="line" aria-hidden="true"><i class="fill"></i><i class="nd a on"></i><i class="nd b"></i><i class="nd c"></i><i class="nd d"></i><i class="me"></i></div>
@@ -210,7 +211,7 @@ body.read .faq details>div ul{margin:.5em 0 0}
     <li data-part="p3"><small>Part 3</small>Connect it</li>
   </ol>
 </div>
-<p>Assignment 2 now has a full lecture of its own, on Sat 12 Dec, in place of the office hour on Tue 8 Dec. Bring your files to it: nothing to submit before then. Parts 2 and 3 open here after it, and handing it all in unlocks Module 3.</p>
+<p>All three parts are open now. Hand in on the LMS by <b>Sun 20 Dec</b>: this is how you unlock Module 3. We recommend a first version by Thursday. Then on Friday and Saturday you can watch us do the same steps, change what you want, and still submit on time.</p>
 </section>
 
 <div class="chap"><small>First · two minutes</small><div class="t" role="heading" aria-level="2">The idea</div></div>
@@ -254,9 +255,12 @@ body.read .faq details>div ul{margin:.5em 0 0}
 <p>The LLM forgets every chat. me.md does not. That is why the next round can go better: what it learned about you sits in a file you own, and the prompt carries it in.</p>
 </section>
 
-<div class="chap"><small><b>Before the lecture</b>Part 1</small><div class="t" role="heading" aria-level="2">Teach it your judgment</div><p>Eight steps. Stuck anywhere? <button class="lnk" id="guideBtn" type="button">Copy the guide</button> into any chat and it walks you through, one step at a time. Want to see one done? <a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example">Mine, on my real saved posts</a>.</p></div>
+<div class="chap"><small>Part 1</small><div class="t" role="heading" aria-level="2">Teach it your judgment</div><p>Eight steps. Stuck anywhere? <button class="lnk" id="guideBtn" type="button">Copy the guide</button> into any chat and it walks you through, one step at a time. Want to see one done? <a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example">Mine, on my real saved posts</a>.</p></div>
 <div class="prog"><ol id="track" aria-hidden="true"><li data-k="ns"></li><li data-k="r1"></li><li data-k="r2"></li><li data-k="r3"></li><li data-k="now"></li><li data-k="told"></li><li data-k="gaps"></li></ol>
-<p id="trackMsg"></p><p class="note">Your words stay in this browser, so use one device and one browser.</p></div>
+<p id="trackMsg"></p><p class="note">Your words stay in this browser, so use one device and one browser.</p>
+<details class="fold"><summary>Moving from your phone or another browser?</summary><p class="note">There, press Copy my four files in step 8 and send it to yourself. Paste it here.</p>
+<textarea class="field" id="restoreBox" rows="3" spellcheck="false" placeholder="===== me.md =====" aria-label="The copy of your four files"></textarea>
+<div class="btnrow"><button class="btn ghost sm" type="button" id="restore">Paste my files back</button><span class="note" id="restoreMsg" role="status"></span></div></details></div>
 
 <section class="s st first" id="s01"><h2><span class="n">1</span>Write your North Star</h2>
 <p>The first line of me.md. Three to six months out: the end of the cohort is a good target.</p>
@@ -302,7 +306,7 @@ body.read .faq details>div ul{margin:.5em 0 0}
 <details class="pr"><summary><span><b>Prompt</b>Ask me why, then put my judgment in three lines</span><i>See it</i><button class="btn ghost sm" type="button" data-copy="why">Copy</button></summary><pre data-show="why"></pre></details>
 <p class="note">Correct its three lines, then paste them at the end of the box above.</p>
 </div>
-<p><b>Then ten new things, and go again.</b> Three rounds is enough for Part 1. With nothing changed but me.md, the bars should climb. If they do not, that is a finding: sharpen your North Star, add more why, and bring it on Sat 12 Dec.</p>
+<p><b>Then ten new things, and go again.</b> Three rounds is enough for Part 1. With nothing changed but me.md, the bars should climb. If they do not, that is a finding: sharpen your North Star, add more why, and carry on to Part 2.</p>
 </section>
 
 <section class="s st" id="s05"><h2><span class="n">5</span>Write now.md</h2>
@@ -337,20 +341,69 @@ body.read .faq details>div ul{margin:.5em 0 0}
 <p class="note">Send it in the same chat that gave the answer. Its line goes in the box above; you decide whether its fix goes into a file.</p>
 </section>
 
-<section class="s st last" id="s08"><h2><span class="n">8</span>Bring it to the lecture</h2>
-<p>On Sat 12 Dec we spend the whole lecture on Assignment 2, and test our brains against each other. I bring mine, you bring yours: the three files, gaps.md, and your three bars.</p>
+<section class="s st last" id="s08"><h2><span class="n">8</span>Keep a copy</h2>
+<p>Part 1 is done: three files, three bars, and a first gap. Part 2 starts from them.</p>
 <div class="btnrow"><button class="btn" type="button" id="copyAll">Copy my four files</button><span class="note">Keep the copy in a note or a doc, so you have it on any device.</span></div>
-<p>Nothing goes on the LMS yet. You share the whole assignment there by Sun 20 Dec, after Parts 2 and 3.</p>
-<p>Keep it minimal. Teach it how you judge, before any new tool or plugin.</p>
 </section>
 
-<div class="chap"><small>After the lecture</small><div class="t" role="heading" aria-level="2">Parts 2 and 3</div></div>
-<section class="s" id="s09"><h2>What comes next</h2>
-<ul class="next">
-  <li><small>Part 2</small><span><b>Put a harness on it</b>Check what it says against your files, and feed back what it gets wrong. Your gaps.md is where it starts.</span></li>
-  <li><small>Part 3</small><span><b>Connect it</b>To the 100x brain, and to one thing it does for you: a weekly digest, an email, a draft post.</span></li>
-</ul>
-<p>This is the 100x brain: every idea from this cohort, connected. I keep building it. You build yours. At the end we connect the two, so yours can pick what matters to you from the course and from everything else you read.</p>
+<div class="chap" id="part2"><small>Part 2 · 40 minutes to an hour</small><div class="t" role="heading" aria-level="2">Put a harness on it</div><p>The LLM stays the same. You change what is around it: a check before you trust a pick, and one gap fed back in. <a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example#p2">See mine</a>.</p></div>
+
+<section class="s st first" id="s09"><h2><span class="n">9</span>Set the test</h2>
+<p>Ten things you saved that it has not seen. You know what you did with each, so you can tell whether a change helped. Save little? Five is enough, and videos from your watch history count.</p>
+<textarea class="field" id="list2" rows="7" spellcheck="false" placeholder="One per line, like step 2. Older than a month is fine." aria-label="Ten saves for the test"></textarea>
+<p id="tickHead2" hidden><span class="you"><b>Tick the ones you used</b></span>, before you ask. Not sure? Look for a trace: a sent email, a commit, a line in your notes.</p>
+<ul class="saved" id="saved2"></ul>
+</section>
+
+<section class="s st" id="s10"><h2><span class="n">10</span>Make it show its reason, then check it</h2>
+<p>This time every pick has to quote the line in your files that decided it.</p>
+<details class="pr"><summary><span><b>Prompt</b>Pick, and quote the line that decided it</span><i>See it</i><button class="btn ghost sm" type="button" data-copy="cite">Copy with my files</button></summary><pre data-show="cite"></pre></details>
+<p>Paste its whole reply. Each line has three parts: the number, the line from your files, and words to search for (you need those only in Part 3). <span class="rule"><b>A rule checks the line:</b></span> is it really in your files, word for word?</p>
+<textarea class="field" id="reply2" rows="4" spellcheck="false" placeholder='3 | "the line it copied from your files" | words to search for' aria-label="Its picks with their lines"></textarea>
+<div id="checkOut" hidden></div>
+<p><span class="llm"><b>A second chat checks what a rule cannot:</b></span> does the line support the pick? Open a new temporary chat for it.</p>
+<details class="pr"><summary><span><b>Prompt</b>Does each line support its pick? Yes or no</span><i>See it</i><button class="btn ghost sm" type="button" data-copy="second">Copy with my files</button></summary><pre data-show="second"></pre></details>
+<p><span class="you"><b>You</b></span> look only at the ones that failed. Did the check stop something you never used? Did it stop something you did use? If it said yes to everything, write that: its yes tells you little, so look at what was never picked.</p>
+<textarea class="field" id="check" rows="3" spellcheck="false" placeholder="It stopped 3 picks. Two I never used, one I did. So a no is a flag for me to look at, not a stop." aria-label="What the check did"></textarea>
+</section>
+
+<section class="s st last" id="s11"><h2><span class="n">11</span>Feed one gap back</h2>
+<p>Step 10 gives you a score. Keep it first, so you can compare: the button shows here once you have one.</p>
+<div class="btnrow"><button class="btn" type="button" id="keepBefore" hidden>Keep this score as "before"</button></div>
+<p>Now take the miss that bothers you most. Turn it into <b>one line</b>, in your words, at the end of the box in step 4. If an older line says the opposite, change that one too. Nothing else.</p>
+<p>Then use the first prompt of step 10 again, on the same list, in a new temporary chat, and paste the new reply there. No need for the second chat this time.</p>
+<div id="compare"></div>
+<p class="note">Went down? Take the line out and write in gaps.md what you tried. That counts as much as a score that went up. One run each, so a small difference means little.</p>
+</section>
+
+<div class="chap" id="part3"><small>Part 3 · 40 minutes to an hour</small><div class="t" role="heading" aria-level="2">Connect it</div><p>To the 100x brain, and to one thing it does for you: a digest of your week. <a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example#p3">See mine</a>.</p></div>
+
+<section class="s st first" id="s12"><h2><span class="n">12</span>Run your digest on a week that is over</h2>
+<p>List what you saved in one past week, five to twenty things. Pick a week you can check: you already know what you used.</p>
+<textarea class="field" id="list3" rows="7" spellcheck="false" placeholder="One per line" aria-label="One week of saves"></textarea>
+<details class="pr"><summary><span><b>Prompt</b>Three at most, each with its line and words to search for</span><i>See it</i><button class="btn ghost sm" type="button" data-copy="week">Copy with my files</button></summary><pre data-show="week"></pre></details>
+<textarea class="field" id="reply3" rows="3" spellcheck="false" placeholder="Paste its picks here" aria-label="Its picks for the week"></textarea>
+<p>Each pick gets a link here. It opens a search of our course notes, the 100x brain. Copy what looks useful and paste it below. Nothing useful, or your list is not about the course? Leave it empty.</p>
+<ul class="ways" id="brainLinks"></ul>
+<textarea class="field" id="brain" rows="3" spellcheck="false" placeholder="What the 100x brain returned" aria-label="What the 100x brain returned"></textarea>
+<details class="pr"><summary><span><b>Prompt</b>Write my weekly digest</span><i>See it</i><button class="btn ghost sm" type="button" data-copy="digest">Copy with my files</button></summary><pre data-show="digest"></pre></details>
+<textarea class="field" id="digest" rows="5" spellcheck="false" placeholder="Paste your digest here" aria-label="Your digest"></textarea>
+<p class="note">Nothing saved that week, or a different job in mind? The same three moves work on any list you have to judge: ten job posts, a reading list for an exam, last week's customer enquiries with the names taken out. "Used" then means you applied, studied it, or replied.</p>
+</section>
+
+<section class="s st" id="s13"><h2><span class="n">13</span>Check it against the week you lived</h2>
+<p>A digest that reads well can still be wrong, and only you can tell. Which of its three did you use? What did you use that it left out?</p>
+<textarea class="field" id="digestGap" rows="3" spellcheck="false" placeholder="It chose two. One I used, one I did not. It left out one I used that week." aria-label="The digest against what you really did"></textarea>
+</section>
+
+<section class="s st last" id="s14"><h2><span class="n">14</span>Hand it in</h2>
+<p>One button puts it all in one text: your rounds, your check, your digest and your four files. Paste it on the LMS. Honest beats high: a digest that missed something, with your reason, is a good one.</p>
+<div class="btnrow"><button class="btn" type="button" id="copyHand">Copy my Assignment 2</button></div>
+<p><b>By Sun 20 Dec.</b> Done earlier? Keep the copy, watch us do it on Friday and Saturday, and make your last changes before you paste.</p>
+</section>
+
+<section class="s" id="brainmap"><h2>The 100x brain</h2>
+<p>Every idea from this cohort, connected. I keep building it. You build yours.</p>
 <div class="brainbox"><iframe src="/c8/100x-brain/" title="The 100x brain, a map of every page it holds" loading="lazy"></iframe></div>
 <p class="cap"><a href="/c8/100x-brain/">Open the 100x brain</a></p>
 <p class="note"><button class="btn ghost sm" type="button" id="reset">Clear this page</button></p>
@@ -373,9 +426,12 @@ body.read .faq details>div ul{margin:.5em 0 0}
 <details><summary>I read it but did not do anything with it. Does that count as used?</summary><div><p>No. Used means you did something: tried it, built with it, quoted it, decided something. Reading or opening it again does not count.</p></div></details>
 <details><summary>I do not save much. Where do I find thirty things?</summary><div><p>Three rounds of ten. Anything you saved counts: posts, Watch later, starred messages, browser history. Fewer than ten in a round is fine; ten works best.</p></div></details>
 <details><summary>Why +10 and −1?</summary><div><p>A pick you used is what you want it to find, so it counts a lot. A pick you did not use costs you a little time, so it costs a little. If it picks almost everything, the score looks good and tells you nothing: the page warns you when that happens.</p></div></details>
-<details><summary>My score went down. Did I do it wrong?</summary><div><p>No. That is a finding. Check your North Star first: a vague one makes everything look useful. Then add a few words of why under the lines it got wrong, and bring it on Sat 12 Dec.</p></div></details>
+<details><summary>My score went down. Did I do it wrong?</summary><div><p>No. That is a finding. Check your North Star first: a vague one makes everything look useful. Then add a few words of why under the lines it got wrong, and go again.</p></div></details>
 <details><summary>I am not sure of my North Star yet.</summary><div><p>Write a draft. You can change it. If it is too vague, the scores will show you.</p></div></details>
-<details><summary>Is my work saved?</summary><div><p>It stays in this browser only. Use one device, and press Copy my four files in step 8 to keep a copy in a note.</p></div></details>
+<details><summary>I have no job, or I am still studying. Does this fit me?</summary><div><p>Yes. Nothing here needs a job. Your North Star can be an internship, a role or a first client, and what you save is the same: videos, posts, course links. If you are looking for work, ten job posts you saved make a very good list.</p></div></details>
+<details><summary>I only have an hour this week.</summary><div><p>Do steps 1 to 4 with one round, then steps 9 and 10. That is a me.md with your judgment in it and one check you have tested. Hand that in by Sun 20 Dec, and say what is missing.</p></div></details>
+<details><summary>What if I miss Sun 20 Dec?</summary><div><p>If there is a genuine reason, let us know. You can still watch every Module 3 session. But you would work on a simulated example, with Siddhant's files and his North Star, and not on your own. That misses the point: to apply what you learned, take yourself out of the loop, and build something with real impact. So hand in what you have by Sunday, even if it is not perfect.</p></div></details>
+<details><summary>Is my work saved?</summary><div><p>It stays in this browser only. Press Copy my four files in step 8 to keep a copy in a note. To carry on somewhere else, paste that copy in the box under the progress bar.</p></div></details>
 <details><summary>Is it safe to paste my things into an LLM?</summary><div><p>Leave out anything you would not paste into a chat. A North Star and a list of saved posts are enough.</p></div></details>
 </section>
 
@@ -388,7 +444,7 @@ body.read .faq details>div ul{margin:.5em 0 0}
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Assignment 2</span><a href="/#A2">Curriculum map</a></div></footer>
-<script src="/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2.js?v=5"></script>
+<script src="/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2.js?v=9"></script>
 <script>
 (function () {
   var b = document.getElementById('guideBtn'), url = '/c8/module-2/lecture-16-deriving-harness-engineering/assets/a2-guide.md', text = null;

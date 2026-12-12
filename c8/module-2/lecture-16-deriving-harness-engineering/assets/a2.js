@@ -1,4 +1,5 @@
-/* Assignment 2, Part 1: teach an LLM your judgment on things you saved.
+/* Assignment 2. Part 1: teach an LLM your judgment on things you saved. Part 2: make every pick quote a line from the files, check it, feed one gap back.
+   Part 3: a digest of one week, checked against that week.
    The page keeps the learner's files in this browser, builds every prompt, and scores each round by rule (+10 a pick you used, -1 a pick you did not).
    It calls no LLM. Pure functions sit in A2 (tested by _plan/lecture-16/a2.test.mjs); the page wiring is below. */
 var A2 = (function () {
@@ -53,6 +54,29 @@ var A2 = (function () {
     return file('me.md', f.me) + '\n' + file('now.md', '# Now\n\n' + (f.now || '').trim()) + '\n' + file('told.md', '# Told\n\n' + (f.told || '').trim()) +
       (f.gaps != null ? '\n' + file('gaps.md', '# Gaps\n\n' + (f.gaps || '').trim()) : '');
   }
+  /* the copy a learner kept, read back into the page: the four files, and the score line of each round */
+  function unbundle(text) {
+    var f = {}, re = /=====\s*(me|now|told|gaps)\.md\s*=====[ \t]*\r?\n([\s\S]*?)(?=\r?\n=====\s*\w+\.md\s*=====|$)/g, m;
+    while ((m = re.exec(text || ''))) f[m[1]] = m[2].replace(/\r/g, '').trim();
+    if (!f.me) return null;
+    var cut = function (t) { return (t || '').replace(/^# \w+[ \t]*\n*/, '').trim(); };
+    var p = f.me.match(/## My North Star\s*\n([\s\S]*?)\n+## How I judge what I save\s*\n?([\s\S]*)$/);
+    var ns = p ? p[1].trim() : '', judge = p ? p[2].trim() : cut(f.me), rounds = [], r, rr = /Round \d+ · (\d+) things · score (-?\d+) of (\d+)/g;
+    while ((r = rr.exec(judge))) rounds.push({ n: +r[1], score: +r[2], max: +r[3] });
+    return { ns: ns === NS_BLANK ? '' : ns, judge: judge === '(nothing yet)' ? '' : judge, now: cut(f.now), told: cut(f.told), gaps: cut(f.gaps), rounds: rounds };
+  }
+  /* Parts 2 and 3: a pick comes back as: number | "the line from my files" | words to search for */
+  function cites(reply, n) {
+    return (reply || '').split(/\r?\n/).map(function (l) { return l.replace(/^\s*\|/, '').split('|').map(function (x) { return x.trim(); }); })
+      .filter(function (c) { return c.length >= 2 && /^\D{0,3}\d+/.test(c[0]); })
+      .map(function (c) { return { i: +c[0].match(/\d+/)[0] - 1, line: c[1].replace(/^["“”']+|["“”']+$/g, ''), words: (c[2] || '').replace(/["“”]/g, '') }; })
+      .filter(function (c, k, all) { return c.i >= 0 && c.i < n && all.findIndex(function (d) { return d.i === c.i; }) === k; });
+  }
+  function norm(t) { return (t || '').toLowerCase().replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').replace(/^[\s"'-]+|[\s"'.]+$/g, ''); }
+  /* the check by rule: is the quoted line really in the files, word for word? */
+  function found(line, f) { var l = norm(line); return l.length > 3 && norm(bundle({ me: f.me, now: f.now, told: f.told })).indexOf(l) >= 0; }
+  function numbered(t) { return t.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'); }
+  var FILES3 = 'Below are three files about me: me.md, now.md and told.md. Read them first. Follow told.md always.';
   /* the prompts the page hands out; the ones that are functions take the learner's own text */
   var P = {
     ns: function (draft) {
@@ -71,9 +95,22 @@ var A2 = (function () {
     },
     gap: function (f) {
       return 'You just answered using my files. It was not what I would have done.\n\nWhat I would have done instead: [write it]\nWhy: [write it]\n\nWrite this as one line for my gaps.md, in this shape: What it did · what I would have done · why. Then tell me which file the fix belongs in (me.md, now.md or told.md), and the exact line you would add. I decide whether it goes in.\n';
+    },
+    cite: function (f, titles, most) {
+      return FILES3 + ' My ask comes after the files.\n\n' + bundle(f) + '\nMy ask: here are things I saved. Which are worth my time, given my North Star and the time in now.md?' + (most ? ' Three at most.' : '') +
+        ' One pick a line, in exactly this shape:\nnumber | "the one line from my files that decided it, copied word for word" | two or three plain words I could search my course notes for\nIf none is worth it, reply: none\n\nThings I saved:\n' + numbered(titles) + '\n';
+    },
+    second: function (f, picks) {
+      return 'Below are three files about me. Then things I saved, each with the line from my files that another chat gave as its reason to pick it for me.\n\nFor each one: does that line, read with the rest of my files, support picking this thing? One line each, in this shape: number | yes or no | why, in under fifteen words.\n\n' +
+        bundle(f) + '\n' + picks.map(function (p) { return (p.i + 1) + '. ' + p.title + '\n   The line it named: "' + p.line + '"'; }).join('\n') + '\n';
+    },
+    digest: function (f, picks, brain, n) {
+      return FILES3 + '\n\n' + bundle(f) + '\nThese are the things I saved that week, each with the line from my files that decided it:\n' + picks.map(function (p, k) { return (k + 1) + '. ' + p.title + ' | "' + p.line + '"'; }).join('\n') +
+        '\n\nThis is what my course notes (the 100x brain) returned when I searched:\n' + ((brain || '').trim() || '(nothing)') +
+        '\n\nWrite my weekly digest. For each thing: one line on what to do with it in the time I have, and the one lecture from the search results it builds on, by its name. If no result fits, write: nothing in my course notes. Use only what is above. End with one line: how many things I saved that week, and how many I can skip.\n(I saved ' + n + ' things that week.)\n';
     }
   };
-  return { NS_BLANK: NS_BLANK, NOW_TPL: NOW_TPL, TOLD_TPL: TOLD_TPL, P: P, items: items, me: me, prompt: prompt, picks: picks, messy: messy, score: score, pct: pct, note: note, bundle: bundle };
+  return { NS_BLANK: NS_BLANK, NOW_TPL: NOW_TPL, TOLD_TPL: TOLD_TPL, P: P, items: items, me: me, prompt: prompt, picks: picks, messy: messy, score: score, pct: pct, note: note, bundle: bundle, unbundle: unbundle, cites: cites, found: found };
 })();
 if (typeof module !== 'undefined') module.exports = A2;
 
@@ -84,6 +121,8 @@ if (typeof document !== 'undefined') (function () {
   S = S || {};
   S.ns = S.ns || ''; S.list = S.list || ''; S.used = S.used || {}; S.reply = S.reply || ''; S.judge = S.judge || '';
   S.now = S.now != null ? S.now : A2.NOW_TPL; S.told = S.told || ''; S.gaps = S.gaps || ''; S.rounds = S.rounds || [];
+  ['list2', 'reply2', 'check', 'list3', 'reply3', 'brain', 'digest', 'digestGap'].forEach(function (k) { S[k] = S[k] || ''; });
+  S.used2 = S.used2 || {}; S.before = S.before || null;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ev(name, props) { if (window.posthog && posthog.capture) posthog.capture(name, props || {}); }
@@ -112,7 +151,7 @@ if (typeof document !== 'undefined') (function () {
   function label(btn, text) { btn.dataset.label = text; if (!btn._t || btn.textContent !== 'Copied') btn.textContent = text; }
 
   /* plain fields */
-  [['#ns', 'ns'], ['#list', 'list'], ['#reply', 'reply'], ['#judge', 'judge'], ['#now', 'now'], ['#told', 'told'], ['#gaps', 'gaps']].forEach(function (p) {
+  [['#ns', 'ns'], ['#list', 'list'], ['#reply', 'reply'], ['#judge', 'judge'], ['#now', 'now'], ['#told', 'told'], ['#gaps', 'gaps'], ['#list2', 'list2'], ['#reply2', 'reply2'], ['#check', 'check'], ['#list3', 'list3'], ['#reply3', 'reply3'], ['#brain', 'brain'], ['#digest', 'digest'], ['#digestGap', 'digestGap']].forEach(function (p) {
     var el = $(p[0]); el.value = S[p[1]];
     el.addEventListener('input', function () { S[p[1]] = el.value; save(); render(); });
   });
@@ -127,13 +166,30 @@ if (typeof document !== 'undefined') (function () {
     now: function () { return A2.P.now; },
     told: function () { return A2.P.told; },
     use: function () { return A2.P.use(files(false)); },
-    gap: function () { return A2.P.gap(); }
+    gap: function () { return A2.P.gap(); },
+    cite: function () { return A2.P.cite(files(false), A2.items(S.list2), false); },
+    second: function () { return A2.P.second(files(false), real(S.reply2, S.list2)); },
+    week: function () { return A2.P.cite(files(false), A2.items(S.list3), true); },
+    digest: function () { return A2.P.digest(files(false), picked(S.reply3, S.list3), S.brain, A2.items(S.list3).length); }
   };
+  /* what each prompt of Parts 2 and 3 still needs before it can be copied */
+  var NEEDS = {
+    cite: function () { return !nsReady() ? 'Write your North Star in step 1 first.' : !A2.items(S.list2).length ? 'List ten saves in step 9 first.' : ''; },
+    second: function () { return real(S.reply2, S.list2).length ? '' : picked(S.reply2, S.list2).length ? 'No line passed the rule, so there is nothing to ask about.' : 'Paste the reply above first.'; },
+    week: function () { return !nsReady() ? 'Write your North Star in step 1 first.' : !A2.items(S.list3).length ? 'List that week above first.' : ''; },
+    digest: function () { return picked(S.reply3, S.list3).length ? '' : 'Paste its picks above first.'; }
+  };
+  function real(reply, list) { return picked(reply, list).filter(function (c) { return c.ok; }); }
+  function picked(reply, list) {
+    var t = A2.items(list), f = files(false);
+    return A2.cites(reply, t.length).map(function (c) { c.title = t[c.i]; c.ok = A2.found(c.line, f); return c; });
+  }
   /* in the preview, the learner's files are folded to one line so the ask stays readable */
   function shown(k) {
     var t = PROMPTS[k]();
     if (k === 'why') t = t.replace(/me\.md:\n[\s\S]*$/, 'me.md:\n[your me.md, added when you copy]\n');
     if (k === 'use') t = t.replace(/===== me\.md[\s\S]*?\n(?=My ask:)/, '[your three files, added when you copy]\n\n');
+    if (NEEDS[k]) t = NEEDS[k]() ? NEEDS[k]() : t.replace(/===== me\.md[\s\S]*?\n(?=My ask:|\d+\. |These are the things)/, '[your three files, added when you copy]\n\n');
     if (k === 'round' && !A2.items(S.list).length) t = 'Your list from step 2 goes here. Write it, then this fills in.';
     return t;
   }
@@ -193,7 +249,7 @@ if (typeof document !== 'undefined') (function () {
       bars += '<li class="' + (x ? 'on' : '') + '"><span class="col"><i style="height:' + (x ? Math.max(4, pc) : 0) + '%"></i></span><b>' + (x ? pc + '%' : '·') + '</b><small>Round ' + (i + 1) + (x ? '<br>' + x.score + ' of ' + x.max : '') + '</small></li>';
     }
     $('#rounds').innerHTML = '<ol class="bars" aria-label="Score by round">' + bars + '</ol>' +
-      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for the lecture on Sat 12 Dec.') +
+      (R.length ? '<p class="note">' + (R.length < 3 ? 'Round ' + round() + ' next: ten new things in step 2, a new temporary chat, the same LLM.' : 'Three rounds done. More rounds are welcome; this is enough for Part 2.') +
         (S.undo && !S.list.trim() && !S.reply.trim() ? ' <button class="lnk" type="button" id="undo">Undo the last round</button>' : '') + '</p>' : '<p class="note">Your rounds show up here. Each bar is your score as a share of the most that round could score, so rounds with different lists can be compared.</p>');
     if ($('#undo')) $('#undo').addEventListener('click', function () {
       var u = S.undo; S.rounds.pop();
@@ -203,6 +259,7 @@ if (typeof document !== 'undefined') (function () {
       $('#list').value = S.list; $('#reply').value = S.reply; $('#judge').value = S.judge;
       save(); render();
     });
+    render2();
     $('#whyBox').hidden = !R.length;
     $('#mePreview').textContent = meText();
     /* the track at the top: what is done */
@@ -212,10 +269,67 @@ if (typeof document !== 'undefined') (function () {
     var n = 0, total = 0, next = null;
     var NAME = { ns: ['your North Star', 's01'], r1: ['round 1', 's02'], r2: ['round 2', 's02'], r3: ['round 3', 's02'], now: ['now.md', 's05'], told: ['told.md', 's06'], gaps: ['use it and write a gap', 's07'] };
     $$('#track [data-k]').forEach(function (a) { total++; var ok = !!done[a.dataset.k]; if (ok) n++; else if (!next) next = NAME[a.dataset.k]; a.classList.toggle('done', ok); });
-    $('#trackMsg').innerHTML = '<b>' + n + ' of ' + total + '</b> done. ' + (next ? 'Next: <a href="#' + next[1] + '">' + next[0] + '</a>.' : 'You are ready for the lecture on Sat 12 Dec.');
-    var stepDone = { s01: done.ns, s02: done.r3, s03: done.r3, s04: done.r3, s05: done.now, s06: done.told, s07: done.gaps, s08: n === total };
+    $('#trackMsg').innerHTML = '<b>' + n + ' of ' + total + '</b> done. ' + (next ? 'Next: <a href="#' + next[1] + '">' + next[0] + '</a>.' : 'Part 1 is done. Next: <a href="#s09">Part 2</a>.');
+    var stepDone = { s01: done.ns, s02: done.r3, s03: done.r3, s04: done.r3, s05: done.now, s06: done.told, s07: done.gaps, s08: n === total,
+      s09: A2.items(S.list2).some(function (t) { return S.used2['$' + t]; }), s10: S.check.trim().length > 3, s11: !!S.before && A2.cites(S.reply2, 99).length > 0,
+      s12: S.digest.trim().length > 20, s13: S.digestGap.trim().length > 3 };
+    stepDone.s14 = stepDone.s08 && stepDone.s10 && stepDone.s11 && stepDone.s12 && stepDone.s13;
     Object.keys(stepDone).forEach(function (id) { $('#' + id).classList.toggle('done', !!stepDone[id]); });
   }
+
+  /* Parts 2 and 3 */
+  function test2() {
+    var t = A2.items(S.list2), u = t.map(function (x) { return S.used2['$' + x] === true; });
+    if (!S.reply2.trim()) return null;
+    var p = picked(S.reply2, S.list2), r = A2.score(u, p.map(function (c) { return c.i; }));
+    return { t: t, u: u, p: p, r: r, none: /^\W*none\W*$/i.test(S.reply2.trim()) };
+  }
+  function render2() {
+    var t = A2.items(S.list2), ul = $('#saved2');
+    ul.innerHTML = t.map(function (x, i) { return '<li><label><input type="checkbox" data-i="' + i + '"' + (S.used2['$' + x] ? ' checked' : '') + '><span><b>' + (i + 1) + '.</b> ' + esc(x) + '</span></label></li>'; }).join('');
+    [].forEach.call(ul.querySelectorAll('input'), function (b) { b.addEventListener('change', function () { S.used2['$' + t[+b.dataset.i]] = b.checked; save(); render(); }); });
+    $('#tickHead2').hidden = !t.length;
+    var q = test2(), out = $('#checkOut'), h = '';
+    out.hidden = !q;
+    if (q) {
+      if (!q.p.length && !q.none) h = '<p class="warn">No picks found in that reply. Each should look like: 3 | "a line from your files" | words. Ask it again for exactly that shape.</p>';
+      else {
+        h = '<ul class="res">' + q.p.map(function (c) {
+          return '<li class="' + (c.ok ? 'm' : 'w') + '"><span class="pt">' + (c.ok ? 'found' : 'no') + '</span><span>' + esc(c.title) + '<small>' + (c.ok ? 'This line is in your files' : 'This line is not in your files word for word, so hold this pick back') + ': "' + esc(c.line) + '"' + (q.u[c.i] ? ' · you used it' : ' · you did not use it') + '</small></span></li>';
+        }).join('') + '</ul>';
+        h += q.r.max ? '<p class="big"><b>' + A2.pct(q.r.score, q.r.max) + '%</b> ' + q.r.score + ' of ' + q.r.max + (S.before ? ' · after your fix' : ' · before your fix') + '</p>' : '<p class="warn">Tick what you used in step 9, or there is nothing to score against.</p>';
+      }
+    }
+    out.innerHTML = h;
+    var keep = $('#keepBefore'), cmp = $('#compare');
+    keep.hidden = !(q && q.r.max && !S.before && (q.p.length || q.none));
+    cmp.innerHTML = S.before ? '<p class="big">Before <b>' + A2.pct(S.before.score, S.before.max) + '%</b> ' + (q && q.r.max && (q.p.length || q.none) ? 'After <b>' + A2.pct(q.r.score, q.r.max) + '%</b>' : 'After: paste the new reply in step 10') + '</p><p class="note"><button class="lnk" type="button" id="redoBefore">Start this test again</button></p>' : '';
+    if ($('#redoBefore')) $('#redoBefore').addEventListener('click', function () { S.before = null; S.reply2 = ''; $('#reply2').value = ''; save(); render(); });
+    var w = picked(S.reply3, S.list3);
+    $('#brainLinks').innerHTML = w.map(function (c) {
+      return '<li><a target="_blank" rel="noopener" href="https://100x-brain.fastmcp.app/?q=' + encodeURIComponent(c.words || c.title).replace(/%20/g, '+') + '">Search: ' + esc(c.words || c.title) + '</a> <span class="note">' + esc(c.title) + (c.ok ? '' : ' · its line is not in your files') + '</span></li>';
+    }).join('');
+  }
+  $('#keepBefore').addEventListener('click', function () {
+    var q = test2(); if (!q) return;
+    S.before = { score: q.r.score, max: q.r.max }; S.reply2 = ''; $('#reply2').value = ''; ev('a2_test_before', S.before); save(); render();
+  });
+  $('#restore').addEventListener('click', function () {
+    var f = A2.unbundle($('#restoreBox').value), msg = $('#restoreMsg');
+    if (!f) { msg.textContent = 'No me.md found in that text. Paste everything you copied, from "===== me.md =====" to the end.'; return; }
+    if ((S.ns.trim() || S.judge.trim()) && !this.dataset.sure) { this.dataset.sure = 1; this.textContent = 'Yes, replace what is here'; msg.textContent = 'This page already has some of your words. Press again to replace them.'; return; }
+    ['ns', 'judge', 'now', 'told', 'gaps', 'rounds'].forEach(function (k) { S[k] = f[k]; });
+    ['ns', 'judge', 'now', 'told', 'gaps'].forEach(function (k) { $('#' + k).value = S[k]; });
+    delete this.dataset.sure; this.textContent = 'Paste my files back'; $('#restoreBox').value = '';
+    msg.textContent = 'Done: your files and ' + f.rounds.length + (f.rounds.length === 1 ? ' round are' : ' rounds are') + ' back.'; ev('a2_restored', { rounds: f.rounds.length }); save(); render();
+  });
+  $('#copyHand').addEventListener('click', function () {
+    var q = S.before && test2(), bars = S.rounds.map(function (r, i) { return 'Round ' + (i + 1) + ': ' + A2.pct(r.score, r.max) + '% (' + r.score + ' of ' + r.max + ')'; }).join('\n');
+    copy('# Assignment 2\n\n## Part 1: my rounds\n' + (bars || '(none yet)') + '\n\n## Part 2: my check\n' + (S.check.trim() || '(not yet)') +
+      (S.before ? '\nBefore my fix: ' + S.before.score + ' of ' + S.before.max + (q ? '\nAfter my fix: ' + q.r.score + ' of ' + q.r.max : '') : '') +
+      '\n\n## Part 3: my digest\n' + (S.digest.trim() || '(not yet)') + '\n\nAgainst what I really did: ' + (S.digestGap.trim() || '(not yet)') + '\n\n' + A2.bundle(files(true)), this);
+    ev('a2_handin_copied', { rounds: S.rounds.length, check: !!S.check.trim(), digest: !!S.digest.trim() });
+  });
 
   $('#copyPrompt').addEventListener('click', function () {
     var titles = A2.items(S.list), msg = $('#promptMsg');
@@ -227,7 +341,9 @@ if (typeof document !== 'undefined') (function () {
   $$('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.dataset.copy === 'use' && !nsReady()) { $('#useMsg').textContent = 'Your North Star is still blank. Write it in step 1 first.'; return; }
-      if (b.dataset.copy === 'use') $('#useMsg').textContent = ''; copy(PROMPTS[b.dataset.copy](), b); ev('a2_help_prompt_copied', { prompt: b.dataset.copy }); });
+      if (b.dataset.copy === 'use') $('#useMsg').textContent = '';
+      var need = NEEDS[b.dataset.copy] && NEEDS[b.dataset.copy](); if (need) { flash(b, need); return; }
+      copy(PROMPTS[b.dataset.copy](), b); ev('a2_help_prompt_copied', { prompt: b.dataset.copy }); });
   });
   $$('[data-dl]').forEach(function (b) {
     b.addEventListener('click', function () {

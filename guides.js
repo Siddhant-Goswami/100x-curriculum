@@ -906,7 +906,7 @@ GUIDES.L16 = { all: {
   hub: {link:'l16Notes', title:'Open the Lecture 16 notes', sub:'The LLM never changed: the harness, with the whiteboard', more:[['l16Bench','Harness Bench'],['l16Card','Assignment 2: signal from noise']]}
 }};
 
-/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 open after the review. Script assets/a2.js, guide assets/a2-guide.md. */
+/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 are steps 9 to 14 since the 12 Dec lecture; deadline Sun 20 Dec, a first version by Thu 17 Dec is only recommended. Script assets/a2.js, guide assets/a2-guide.md. */
 GUIDES.A2 = { all: {
   hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: a second brain that knows what is worth your time', more:[['l15Brain3d','The 100x brain'],['l16Notes','Lecture 16 notes']]}
 }};
