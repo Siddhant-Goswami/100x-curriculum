@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assignment 2, a worked example | 100xEngineers</title>
+<meta name="description" content="Cohort 8 Module 2, Assignment 2, done once on real data: Siddhant's saved posts, his four files, three scored rounds, a tested check and a weekly digest. What a good submission looks like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .cap,body.read .note{font-size:14px;color:var(--ink3)}
+body.read .warn{color:var(--coral-ink)}
+body.read .warn:empty{display:none}
+body.read .note .warn,body.read span.warn{background:none;padding:0;border:0}
+/* a chapter: the page has three, and each one starts like this */
+body.read .chap{margin:104px 0 0;padding-top:30px;border-top:1px solid var(--line2)}
+body.read .chap small{display:flex;gap:8px;align-items:center;font:500 13px var(--sans);color:var(--ink3)}
+body.read .chap small b{font-weight:600;color:var(--hum-ink);background:var(--hum-soft);border-radius:99px;padding:2px 10px}
+body.read .chap .t{font:600 clamp(28px,4.4vw,36px)/1.12 var(--sans);letter-spacing:-.025em;color:var(--ink);margin:12px 0 10px;text-wrap:balance}
+body.read .chap p{font-size:1.0625rem;color:var(--ink2);margin:0;text-wrap:pretty}
+body.read .chap+section.s{margin-top:2.2em}
+body.read section.s{margin-top:3.6em}
+body.read .note{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+/* Part 1 progress: seven segments */
+body.read .prog{margin:26px 0 8px}
+body.read .prog ol{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+body.read .prog li{height:6px;border-radius:3px;background:var(--line2);margin:0;transition:background .3s var(--e-out)}
+body.read .prog li.done{background:var(--hum)}
+body.read .prog p{font-size:14.5px;color:var(--ink2);margin:0 0 6px}
+body.read .prog p b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+/* Part 1 steps: a numbered rail down the left */
+body.read section.s.st{position:relative;margin:0;padding:26px 0 30px 60px}
+body.read .chap+.prog+section.s.st,body.read .prog+section.s.st{margin-top:22px}
+body.read section.s.st::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:2px;background:var(--line)}
+body.read section.s.st.first::before{top:30px}
+body.read section.s.st.last::before{bottom:auto;height:30px}
+body.read section.s.st>h2{display:block;margin:0 0 .5em;font-size:1.4375rem;font-weight:600;letter-spacing:-.015em}
+body.read section.s.st>h2 .n{display:grid;place-items:center;position:absolute;left:0;top:23px;width:34px;height:34px;border-radius:50%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--line2);font:600 13px var(--sans);color:var(--ink2);letter-spacing:0;transition:background .3s var(--e-out),border-color .3s var(--e-out),color .3s var(--e-out)}
+body.read section.s.st.done>h2 .n{background:var(--hum);border-color:var(--hum);color:#fff}
+@media (max-width:640px){
+  body.read section.s.st{padding:22px 0 26px}
+  body.read section.s.st::before{display:none}
+  body.read section.s.st>h2 .n{position:static;display:inline-grid;width:28px;height:28px;margin:0 10px 0 0;vertical-align:3px;font-size:12px}
+  body.read .chap{margin-top:80px}
+}
+/* where, which, write: three short rows */
+body.read section.s dl.how{margin:14px 0 16px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:15.5px;line-height:1.5}
+body.read dl.how dt{font-weight:600;color:var(--ink)}
+body.read dl.how dd{margin:0;color:var(--ink2)}
+body.read .you{color:var(--hum-ink)} body.read .llm{color:var(--prob-ink)} body.read .rule{color:var(--det-ink)}
+body.read section.s .funnel,body.read section.s .climb,body.read section.s .files3,body.read section.s .loop,body.read section.s .track,body.read section.s .bars,body.read section.s .ways,body.read section.s .next,body.read section.s ul.saved,body.read section.s ul.res{padding-left:0}
+/* the plan: one line, three parts, a dot for today */
+body.read .tl{--mid:57.89%;--two:78.95%;margin:30px 0 26px}
+body.read .tl .when{position:relative;height:44px;font-size:13px;line-height:1.35;color:var(--ink3)}
+body.read .tl .when span{position:absolute;bottom:12px;left:0;white-space:nowrap}
+body.read .tl .when b{display:block;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+body.read .tl .when .mid{left:var(--mid);transform:translateX(-50%);text-align:center}
+body.read .tl .when .end{left:auto;right:0;text-align:right}
+body.read .tl .when .end i{font-style:normal}
+body.read .tl .when .end b{color:var(--coral-ink)}
+body.read .tl .line{position:relative;height:2px;border-radius:1px;background:var(--line2)}
+body.read .tl .fill{position:absolute;left:0;top:0;height:2px;border-radius:1px;background:var(--ink);width:var(--t)}
+body.read .tl .nd{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;box-sizing:border-box;background:var(--bg);border:2px solid var(--line2)}
+body.read .tl .nd.on{background:var(--ink);border-color:var(--ink)}
+body.read .tl .nd.b{left:var(--mid)} body.read .tl .nd.c{left:var(--two);width:6px;height:6px;top:-2px;margin-left:-3px}
+body.read .tl .nd.a{margin-left:0} body.read .tl .nd.d{left:100%;margin-left:-10px;border-color:var(--coral);background:var(--coral)}
+body.read .tl .me{position:absolute;left:var(--t);top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--hum);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--hum);box-sizing:border-box}
+body.read section.s .tl ol{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:57.89fr 21.05fr 21.06fr}
+body.read section.s .tl li{margin:0;padding-right:16px;font-size:1.0625rem;line-height:1.3;font-weight:500;color:var(--ink3);text-wrap:balance}
+body.read .tl li small{display:block;font-size:13px;font-weight:400;color:var(--ink3);margin-bottom:3px}
+body.read section.s .tl li.now{color:var(--ink);font-weight:600}
+body.read .tl li.now small::after{content:" · now";color:var(--hum-ink);font-weight:500}
+@media (max-width:560px){
+  body.read .tl .when{font-size:12px}
+  body.read .tl .when .end i{display:none}
+  body.read section.s .tl li{font-size:15px;padding-right:10px}
+}
+/* saved is not used: three bars */
+body.read .funnel{list-style:none;padding:0;margin:18px 0}
+body.read .funnel li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;margin:0 0 8px;font-size:14.5px;color:var(--ink2)}
+body.read .funnel b{font:600 26px/1 var(--sans);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+body.read .funnel span{display:block;height:30px;border-radius:8px;background:var(--bg2);padding:0 10px;line-height:30px;white-space:nowrap;min-width:max-content;box-sizing:border-box}
+body.read .funnel li:last-child span{background:var(--hum-soft);color:var(--hum-ink);font-weight:500}
+/* why three files: the lecture's score */
+body.read .climb{list-style:none;padding:0;margin:18px 0 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+body.read .climb li{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+body.read .climb .col{display:flex;align-items:flex-end;height:120px;border-bottom:1px solid var(--line2)}
+body.read .climb .col i{display:block;width:56px;border-radius:8px 8px 0 0;background:var(--line2)}
+body.read .climb li:last-child .col i{background:var(--hum)}
+body.read .climb b{display:block;font:600 22px/1.2 var(--sans);color:var(--ink);margin-top:8px}
+body.read .climb b small{font:400 13px var(--sans);color:var(--ink3)}
+body.read .files3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px;padding:0;list-style:none}
+body.read .files3 li{background:var(--bg2);border-radius:10px;padding:13px 14px;margin:0;font-size:14.5px;line-height:1.45}
+body.read .files3 b{display:block;font:600 14px var(--mono)}
+body.read .files3 span{color:var(--ink2);display:block}
+body.read .files3 em{display:block;font-style:normal;font-size:13px;color:var(--ink3);margin-top:7px}
+@media (max-width:600px){body.read .files3{grid-template-columns:1fr}}
+/* one round, as a loop */
+body.read .loop{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:lp}
+body.read .loop li{margin:0;position:relative;border-radius:12px;padding:12px 13px;font-size:14px;line-height:1.4;color:var(--ink2);background:var(--bg2)}
+body.read .loop li b{display:block;font-weight:600;font-size:13px;margin-bottom:3px}
+body.read .loop li.y{background:var(--hum-soft)} body.read .loop li.y b{color:var(--hum-ink)}
+body.read .loop li.l{background:var(--prob-soft)} body.read .loop li.l b{color:var(--prob-ink)}
+body.read .loop li.r{background:var(--det-soft)} body.read .loop li.r b{color:var(--det-ink)}
+body.read .loop li.f{background:var(--card);border:1.5px solid var(--ink)} body.read .loop li.f b{font-family:var(--mono);color:var(--ink)}
+body.read .loop li+li::before{content:"→";position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:16px}
+body.read .back{border:1.5px dashed var(--line2);border-top:0;border-radius:0 0 12px 12px;margin:0 12.5% 0;height:18px}
+body.read .backcap{text-align:center;font-size:14px;color:var(--ink2);margin:6px 0 1em}
+@media (max-width:640px){
+  body.read .loop{grid-template-columns:1fr;gap:20px}
+  body.read .loop li+li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}
+  body.read .back{display:none}
+}
+/* a prompt you can see, then copy */
+body.read .pr{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:12px 0 16px;overflow:hidden}
+body.read .pr>summary,body.read .pr>.ph{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 10px 9px 14px;font-size:14px;color:var(--ink2);list-style:none;cursor:default}
+body.read .pr>summary{cursor:pointer}
+body.read .pr>summary::-webkit-details-marker{display:none}
+body.read .pr .ph b,body.read .pr summary b{font-weight:600;color:var(--prob-ink);margin-right:6px}
+body.read .pr pre{margin:0;border-top:1px solid var(--line);padding:12px 14px;font:13px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:none;max-height:260px;overflow:auto}
+body.read .pr summary i{font-style:normal;color:var(--ink3);font-size:13px;margin-left:auto}
+body.read .pr[open] summary i{display:none}
+body.read .hcard{border:1.5px dashed var(--line2);border-radius:14px;padding:16px 18px;margin:14px 0;font:13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+body.read .field{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 13px;font:13.5px/1.6 var(--mono);color:var(--ink);resize:vertical;margin:6px 0}
+body.read .field.ns{font:16px/1.5 var(--sans);resize:none}
+body.read .eg{font-size:14.5px;color:var(--ink2);border-left:2px solid var(--line2);padding-left:12px;margin:8px 0 14px}
+body.read ul.saved{list-style:none;padding:0;margin:8px 0}
+body.read ul.saved li{margin:0;border-bottom:1px solid var(--line)}
+body.read ul.saved label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:15px;line-height:1.45}
+body.read ul.saved input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--hum)}
+body.read ul.saved b{font-weight:500;color:var(--ink3);margin-right:4px}
+body.read .big{font-size:15px;color:var(--ink2);margin:14px 0 4px}
+body.read .big b{font:600 34px/1 var(--sans);color:var(--ink);margin-right:6px}
+body.read ul.res{list-style:none;padding:0;margin:8px 0 14px}
+body.read ul.res li{display:flex;gap:12px;align-items:flex-start;margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+body.read ul.res small{display:block;font-size:13px;color:var(--ink3)}
+body.read ul.res .pt{flex:none;width:42px;font:600 14px var(--mono)}
+body.read ul.res .m .pt{color:var(--hum-ink)} body.read ul.res .w .pt{color:var(--coral-ink)} body.read ul.res .x .pt{color:var(--ink3)}
+body.read .bars{list-style:none;padding:0;margin:16px 0 6px;display:flex;gap:14px;align-items:flex-end}
+body.read .bars li{margin:0;width:84px;font-size:13px;color:var(--ink3)}
+body.read .bars .col{display:flex;align-items:flex-end;height:96px;border-bottom:1px solid var(--line2)}
+body.read .bars .col i{display:block;width:56px;border-radius:8px 8px 0 0;background:var(--prob);transition:height .5s var(--e-out)}
+body.read .bars b{display:block;font:600 16px/1.3 var(--sans);color:var(--ink3);margin-top:6px}
+body.read .bars li.on b{color:var(--ink)}
+body.read .bars small{display:block;line-height:1.35}
+body.read .btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+body.read .btn.sm{padding:6px 12px;font-size:13px;flex:none}
+body.read .lnk{background:none;border:0;padding:0;font:inherit;color:var(--coral-ink);text-decoration:underline;cursor:pointer}
+body.read .ways{list-style:none;padding:0;margin:10px 0 14px}
+body.read .ways li{margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+body.read .ways b{font-weight:600}
+body.read .next{margin:8px 0 28px;padding:0;list-style:none}
+body.read .next li{display:grid;grid-template-columns:64px 1fr;gap:4px 18px;padding:18px 0;margin:0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:1rem;line-height:1.55}
+body.read .next li small{font:500 13px var(--sans);color:var(--ink3);padding-top:3px}
+body.read .next b{display:block;color:var(--ink);font-weight:600;font-size:1.0625rem;margin-bottom:2px}
+body.read .brainbox{position:relative;border-radius:14px;overflow:hidden;background:#12161f;aspect-ratio:16/10;margin:16px 0 8px}
+body.read .brainbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media (max-width:600px){body.read .brainbox{display:none}}
+body.read #fallback{min-height:120px}
+@media (prefers-reduced-motion:reduce){body.read .bars .col i{transition:none}}
+/* the walkthrough video, first on the page */
+body.read #video{margin-top:1.2em}
+body.read .vbox{position:relative;aspect-ratio:16/9;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#F3F2EC;margin:12px 0 8px}
+body.read .vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#F3F2EC}
+/* questions at the end: one line each, open for the answer */
+body.read .faq details{border-top:1px solid var(--line);padding:14px 0}
+body.read .faq details:last-of-type{border-bottom:1px solid var(--line)}
+body.read .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:600;color:var(--ink)}
+body.read .faq summary::-webkit-details-marker{display:none}
+body.read .faq summary::after{content:"+";color:var(--ink3);font-weight:400}
+body.read .faq details[open] summary::after{content:"−"}
+body.read .faq details>div{padding-top:8px;color:var(--ink2)}
+body.read .faq details>div p{margin:.5em 0 0}
+body.read .faq details>div ul{margin:.5em 0 0}
+
+body.read section.s ul.sv{list-style:none;padding:0;margin:12px 0 16px}
+body.read ul.sv li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+body.read ul.sv .no{color:var(--ink3);font-variant-numeric:tabular-nums}
+body.read ul.sv small,body.read table.ck small{display:block;font-size:13px;color:var(--ink3);margin-top:1px}
+body.read ul.sv .end{display:flex;gap:8px;align-items:center;white-space:nowrap}
+body.read .tg{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+body.read .tg.u{background:var(--hum-soft);color:var(--hum-ink)} body.read .tg.w{background:var(--bg2);color:var(--ink2)} body.read .tg.n{background:none;color:var(--ink3);padding:2px 0;font-weight:500}
+body.read ul.sv .pt{width:48px;text-align:right;font:600 13.5px var(--mono)}
+body.read ul.sv .pt.m{color:var(--hum-ink)} body.read ul.sv .pt.w{color:var(--coral-ink)} body.read ul.sv .pt.x{color:var(--ink3);font-weight:500}
+body.read .pr.rp summary b{color:var(--ink)}
+body.read .pr pre{max-height:340px}
+body.read .mine{font-size:1.1875rem;line-height:1.45;color:var(--ink);border-left:3px solid var(--hum);padding:2px 0 2px 16px;margin:14px 0}
+body.read .find{background:var(--bg2);border-radius:12px;padding:14px 16px;margin:16px 0;font-size:15.5px;line-height:1.5;color:var(--ink)}
+body.read .find b{font-weight:600}
+body.read .fc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0;overflow:hidden}
+body.read .fc summary{display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;font-size:15px;color:var(--ink2)}
+body.read .fc summary::-webkit-details-marker{display:none}
+body.read .fc summary b{font:600 14px var(--mono);color:var(--ink)}
+body.read .fc summary i{font-style:normal;font-size:13px;color:var(--ink3)}
+body.read .fc[open] summary i{display:none}
+body.read .fc .hcard{margin:0 14px 6px;max-height:420px;overflow:auto}
+body.read .fc .note{margin:6px 14px 12px}
+body.read section.s ol.good{list-style:none;padding:0;margin:16px 0;counter-reset:g}
+body.read ol.good li{counter-increment:g;display:grid;grid-template-columns:30px 1fr;gap:2px 10px;margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.5;color:var(--ink2)}
+body.read ol.good li::before{content:counter(g);grid-row:span 2;font:600 13px var(--sans);color:var(--hum-ink);background:var(--hum-soft);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;margin-top:1px}
+body.read ol.good b{font-weight:600;color:var(--ink)}
+body.read ol.good span{grid-column:2}
+body.read table.ck{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;line-height:1.45}
+body.read table.ck th{text-align:left;font-weight:600;font-size:13px;color:var(--ink3);padding:6px 10px 6px 0;border-bottom:1px solid var(--line2)}
+body.read table.ck td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.ck td.ok b{color:var(--hum-ink)} body.read table.ck td.bad b{color:var(--coral-ink)}
+body.read table.ck td.num{font:600 20px var(--sans);color:var(--ink);white-space:nowrap}
+body.read table.ck td.num small{font-weight:400}
+body.read .loop li small{display:block;font-size:13px;color:var(--ink3);margin-top:4px}
+@media (max-width:600px){body.read ul.sv li{grid-template-columns:20px 1fr}body.read ul.sv .end{grid-column:2}body.read .fc summary{grid-template-columns:70px 1fr}body.read .fc summary i{display:none}}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="l16-worked-example" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/#A2">100x<b>·</b><span>C8 Module 2</span></a>
+  <nav aria-label="Assignment 2 pages"><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example">Worked example</a><a href="/c8/100x-brain/">The 100x brain</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Notes</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+
+<div class="hero">
+  <p class="kick">Assignment 2 · A worked example</p>
+  <h1>One Assignment 2, done: mine</h1>
+  <p class="dek">My real saved posts, my real files, and every reply word for word. This is what a finished one looks like.</p>
+  <div class="meta"><span>Siddhant · posts I saved on X in October 2026 · Claude Sonnet 5.5, a new chat with no memory every time</span></div>
+</div>
+
+<section class="s" id="good"><h2>What a good one has</h2>
+<p>A good Assignment 2 is honest, not high. Seven things, and where to see each one in mine.</p>
+<ol class="good">
+  <li><b>A North Star someone else can check.</b><span>A date, a role, a number. <a href="#s01">Mine</a></span></li>
+  <li><b>Three rounds, scored as they came.</b><span>Ticks before the ask. Nothing changed after. <a href="#s04">My three bars</a></span></li>
+  <li><b>The why, in your own words.</b><span>A few words under what it got wrong. <a href="#s04">Mine</a></span></li>
+  <li><b>Three files that each do one job.</b><span>me.md, now.md, told.md. <a href="#files">My files</a></span></li>
+  <li><b>Gaps that end in a fix.</b><span>What it did, what I would have done, why, and the file to change. <a href="#s07">My first gap</a></span></li>
+  <li><b>A check you tested.</b><span>On saves where you already know the answer. <a href="#p2">My check</a></span></li>
+  <li><b>One thing it does for you, checked against what you really did.</b><span><a href="#p3">My weekly digest</a></span></li>
+</ol>
+<div class="find">My scores: <b>35%, 90%, 70%</b>. One fix from gaps.md took it from <b>8 to 18 of 30</b> on saves it had never seen. Its first weekly digest missed the one post I used. All of it is on this page, the misses too.</div>
+</section>
+
+<section class="s" id="files"><h2>My four files</h2>
+<p>As they stand today. They live in <a href="https://github.com/Siddhant-Goswami/second-brain-example" target="_blank" rel="noopener">one GitHub repository</a>, with the rounds, the prompts and the results. Copy it and put your own words in.</p>
+<details class="fc"><summary><b>me.md</b><span>My North Star, and how I judge what I save</span><i>Open</i></summary><div class="hcard"># Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.
+
+Round 2 · 10 things · score 27 of 30
+- Matched (it picked, I used): Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.; Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.; Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.
+- It picked, I did not use: Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.; Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.; Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.
+- I used, it missed: none
+  why, Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance: I did not use it. I wish I had.
+  why, Miguel Ríos Berríos on open-sourced harness workflow DSL improvements: I did not use it. I wish I had.
+
+Round 3 · 10 things · score 7 of 10
+- Matched (it picked, I used): Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models
+- It picked, I did not use: Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software; Praise for past.dev, long-term multiplayer memory for AI agents; Claimed Chinese paper arguing the loop should write its harness
+- I used, it missed: none
+
+How I judge, in my words:
+- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks I cannot try the same day.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.
+- I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.</div><p class="note">On GitHub: <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/me.md" target="_blank" rel="noopener">me.md</a></p></details>
+<details class="fc"><summary><b>now.md</b><span>This week, and the time I have</span><i>Open</i></summary><div class="hcard"># Now
+
+This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.</div><p class="note">On GitHub: <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/now.md" target="_blank" rel="noopener">now.md</a></p></details>
+<details class="fc"><summary><b>told.md</b><span>What it must always follow</span><i>Open</i></summary><div class="hcard"># Told
+
+Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.</div><p class="note">On GitHub: <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/told.md" target="_blank" rel="noopener">told.md</a></p></details>
+<details class="fc"><summary><b>gaps.md</b><span>What it got wrong, and the fix</span><i>Open</i></summary><div class="hcard"># Gaps
+
+What it did · what I would have done · why. Then the fix, and whether it worked.
+
+1. Picked Chen&#x27;s folder-limit thread (2), a how-to match · would have picked Meng To&#x27;s post (5) · it links to a skill (a ready-made add-on for Claude) I could install and try the same day, and I still use it.
+   Fix, in me.md: &quot;I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.&quot;
+   Worked? On saves it had never seen, the score went from 8 to 18 of 30. On the five saves that showed the gap, it still picked number 2.
+
+2. Its one line for the Meng To post said &quot;reverse engineering home devices&quot; and left out the skill · I would have kept what the post gives me · a thing I can install is what I act on.
+   Fix, in the list prompt: each line now ends with what it gives me, in square brackets.
+   Worked? No. It still missed that post. Open.
+
+3. The second chat said no to 2 of the 3 picks I had used · I would have kept them · it reads my lines too narrowly.
+   Fix, in the check: its no is a flag for me to look at, not a stop.
+
+4. The first weekly digest named three things, and I used none of them. The one post I used that week was not in it · I would have led with the Meng To post · same reason as gap 1.
+   Fix: open. More why lines in me.md, in my own words, before round 4.</div><p class="note">On GitHub: <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/gaps.md" target="_blank" rel="noopener">gaps.md</a></p></details>
+</section>
+
+<div class="chap"><small><b>Part 1</b>Steps 1 to 8</small><div class="t" role="heading" aria-level="2">Teach it your judgment</div><p>The same eight steps as <a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">the assignment page</a>, with the same prompts.</p></div>
+
+<section class="s st first" id="s01"><h2><span class="n">1</span>My North Star</h2>
+<p class="mine">By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.</p>
+<p>I typed this live in the office hour. Then I ran the check from step 1.</p>
+<details class="pr rp"><summary><span><b>Reply</b>What the check said about my North Star</span><i>See it</i></summary><pre>Here&#x27;s where your draft stands on each part:
+
+- **Date:** Clear. June 2027 is about six months from today, which fits your window.
+- **Role:** Mostly clear (founder), but &quot;want to become&quot; describes a wish, not a state. The shape says &quot;I am.&quot; We&#x27;ll settle this once the other parts are firm.
+- **Thing you do:** Vague. &quot;Helping students apply AI&quot; could mean a course, a tool, a community, or a job placement service. &quot;Students&quot; could mean anyone from high schoolers to MBA candidates.
+- **Level, income or scale:** Vague, and possibly overreaching. &quot;One million students&quot; is a big number for six months, and &quot;earn more than they earn now&quot; has no figure and describes your students&#x27; outcome, not yours. Right now it&#x27;s unclear what success looks like for you.
+
+Let&#x27;s start with the thing you do, since the other parts depend on it.
+
+**In a typical week in June 2027, what are you personally doing for a student, and which kind of student is it?**</pre></details>
+<div class="find"><b>What to copy:</b> run the check, and answer its questions yourself. Mine is still vague in two places, and round 1 shows what that costs.</div>
+</section>
+
+<section class="s st" id="s02"><h2><span class="n">2</span>Ten things I saved, and what I did with each</h2>
+<p>Ten posts in a row from my X bookmarks, saved 23 to 24 October. One line each. Each line opens the real post.</p>
+<ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/kunchenguid/status/2113773744925921289" target="_blank" rel="noopener">Kun Chen on minimizing human attention and productivity-boosting workflow changes</a><small>@kunchenguid · saved 23 Oct</small></span><span class="end"><span class="tg w">Wish I had</span></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/nutlope/status/2113715630386077804" target="_blank" rel="noopener">Hassan&#x27;s image-and-video post saying he&#x27;s done reading IKEA instructions</a><small>@nutlope · saved 23 Oct</small></span><span class="end"></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/gregisenberg/status/2113721373482987970" target="_blank" rel="noopener">Greg Isenberg&#x27;s list of obvious, good startup ideas right now</a><small>@gregisenberg · saved 23 Oct</small></span><span class="end"></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/levie/status/2113499900399034689" target="_blank" rel="noopener">Aaron Levie arguing autonomous systems have ended security through obscurity</a><small>@levie · saved 23 Oct</small></span><span class="end"></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/elayadesigns/status/2114049200749175174" target="_blank" rel="noopener">Elaya&#x27;s AI-assisted landing page designs and open-source designer skill</a><small>@elayadesigns · saved 24 Oct</small></span><span class="end"></span></li><li><span class="no">6</span><span class="tx"><a href="https://x.com/hwchase17/status/2114041443836903662" target="_blank" rel="noopener">Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses</a><small>@hwchase17 · saved 24 Oct</small></span><span class="end"><span class="tg u">Used</span></span></li><li><span class="no">7</span><span class="tx"><a href="https://x.com/cherry_mx_reds/status/2113969070118666670" target="_blank" rel="noopener">Tak reports Anthropic advising removal of unnecessary subagents</a><small>@cherry_mx_reds · saved 24 Oct</small></span><span class="end"><span class="tg u">Used</span></span></li><li><span class="no">8</span><span class="tx"><a href="https://x.com/WillManidis/status/2114062401389932975" target="_blank" rel="noopener">Will Manidis on data broker and lab postings revealing AI&#x27;s frontier</a><small>@WillManidis · saved 24 Oct</small></span><span class="end"></span></li><li><span class="no">9</span><span class="tx"><a href="https://x.com/chamath/status/2114036300936520047" target="_blank" rel="noopener">Chamath quoting Perkins report passage about Claude&#x27;s poor drafting attempt</a><small>@chamath · saved 24 Oct</small></span><span class="end"></span></li><li><span class="no">10</span><span class="tx"><a href="https://x.com/nntaleb/status/2113811517955260525" target="_blank" rel="noopener">Nassim Taleb arguing the problem is many adults, not AI intelligence</a><small>@nntaleb · saved 24 Oct</small></span><span class="end"></span></li></ul>
+<p><span class="you"><b>Used: 2 of 10.</b></span> I ticked before asking. "Wish I had" is not a tick: I did nothing with it.</p>
+</section>
+
+<section class="s st" id="s03"><h2><span class="n">3</span>I asked which ones I would use</h2>
+<p>A new chat. It got my me.md, which held only my North Star, and the ten lines. Never my ticks.</p>
+<details class="pr "><summary><span><b>Prompt</b>Round 1, exactly as the page built it</span><i>See it</i></summary><pre>Below is me.md, then 10 things I saved about a month ago. Based on my North Star and how I judge what I save, which of these would I actually end up using? Reply with the numbers only, separated by commas. If none, reply: none
+
+me.md:
+# Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+(nothing yet)
+
+Things I saved:
+1. Kun Chen on minimizing human attention and productivity-boosting workflow changes
+2. Hassan&#x27;s image-and-video post saying he&#x27;s done reading IKEA instructions
+3. Greg Isenberg&#x27;s list of obvious, good startup ideas right now
+4. Aaron Levie arguing autonomous systems have ended security through obscurity
+5. Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+6. Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+7. Tak reports Anthropic advising removal of unnecessary subagents
+8. Will Manidis on data broker and lab postings revealing AI&#x27;s frontier
+9. Chamath quoting Perkins report passage about Claude&#x27;s poor drafting attempt
+10. Nassim Taleb arguing the problem is many adults, not AI intelligence</pre></details>
+<p>Its reply:</p>
+<p class="mine" style="border-color:var(--prob)">3, 5, 6, 1</p>
+</section>
+
+<section class="s st" id="s04"><h2><span class="n">4</span>The score, three times</h2>
+<p><b>Round 1.</b> +10 for a pick I used, −1 for a pick I did not.</p>
+<p class="big"><b>35%</b> 7 of 20 · it picked 4 of 10, 1 right</p><ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/kunchenguid/status/2113773744925921289" target="_blank" rel="noopener">Kun Chen on minimizing human attention and productivity-boosting workflow changes</a><small>@kunchenguid · saved 23 Oct</small></span><span class="end"><span class="tg w">Wish I had</span><span class="pt w">−1</span></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/nutlope/status/2113715630386077804" target="_blank" rel="noopener">Hassan&#x27;s image-and-video post saying he&#x27;s done reading IKEA instructions</a><small>@nutlope · saved 23 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/gregisenberg/status/2113721373482987970" target="_blank" rel="noopener">Greg Isenberg&#x27;s list of obvious, good startup ideas right now</a><small>@gregisenberg · saved 23 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/levie/status/2113499900399034689" target="_blank" rel="noopener">Aaron Levie arguing autonomous systems have ended security through obscurity</a><small>@levie · saved 23 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/elayadesigns/status/2114049200749175174" target="_blank" rel="noopener">Elaya&#x27;s AI-assisted landing page designs and open-source designer skill</a><small>@elayadesigns · saved 24 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">6</span><span class="tx"><a href="https://x.com/hwchase17/status/2114041443836903662" target="_blank" rel="noopener">Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses</a><small>@hwchase17 · saved 24 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt m">+10</span></span></li><li><span class="no">7</span><span class="tx"><a href="https://x.com/cherry_mx_reds/status/2113969070118666670" target="_blank" rel="noopener">Tak reports Anthropic advising removal of unnecessary subagents</a><small>@cherry_mx_reds · saved 24 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt x">missed</span></span></li><li><span class="no">8</span><span class="tx"><a href="https://x.com/WillManidis/status/2114062401389932975" target="_blank" rel="noopener">Will Manidis on data broker and lab postings revealing AI&#x27;s frontier</a><small>@WillManidis · saved 24 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">9</span><span class="tx"><a href="https://x.com/chamath/status/2114036300936520047" target="_blank" rel="noopener">Chamath quoting Perkins report passage about Claude&#x27;s poor drafting attempt</a><small>@chamath · saved 24 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">10</span><span class="tx"><a href="https://x.com/nntaleb/status/2113811517955260525" target="_blank" rel="noopener">Nassim Taleb arguing the problem is many adults, not AI intelligence</a><small>@nntaleb · saved 24 Oct</small></span><span class="end"><span class="pt"></span></span></li></ul>
+<p>The page wrote the round into me.md. I added a why under the pick I wish I had used:</p>
+<div class="hcard">Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.</div>
+<p>Then I asked for my judgment in three lines. They are mine to correct before they stay:</p>
+<div class="hcard">- I save things that show how to build and run AI agents, like Harrison Chase&#x27;s harness recipe and Anthropic&#x27;s advice on subagents.
+- I tend to skip general startup idea lists and design showcases, even when they seem relevant to being a founder.
+- I want to use workflow-improvement ideas like Kun Chen&#x27;s, but I don&#x27;t always get around to them, so I save them more often than I act on them.</div>
+<p><b>Rounds 2 and 3.</b> Ten new things each time. Same LLM, new chat. Only me.md had changed.</p>
+<details class="pr"><summary><span><b>Round 2</b>saved 19 to 23 October · 90%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)"><p class="big"><b>90%</b> 27 of 30 · it picked 6 of 10, 3 right</p><ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/omarsar0/status/2112632133357346889" target="_blank" rel="noopener">Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.</a><small>@omarsar0 · saved 20 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt m">+10</span></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/Letta_AI/status/2112957074644873289" target="_blank" rel="noopener">Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.</a><small>@Letta_AI · saved 21 Oct</small></span><span class="end"><span class="tg w">Wish I had</span><span class="pt w">−1</span></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/gregpr07/status/2112767999065415701" target="_blank" rel="noopener">Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.</a><small>@gregpr07 · saved 21 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/KinGao476942/status/2112729924943634602" target="_blank" rel="noopener">Kin&#x27;s list of eight GitHub repos for Opus 5.5 videos.</a><small>@KinGao476942 · saved 21 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/cwolferesearch/status/2112915508148232571" target="_blank" rel="noopener">Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.</a><small>@cwolferesearch · saved 21 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt m">+10</span></span></li><li><span class="no">6</span><span class="tx"><a href="https://x.com/MiguelriosEN/status/2113368151794557093" target="_blank" rel="noopener">Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.</a><small>@MiguelriosEN · saved 22 Oct</small></span><span class="end"><span class="tg w">Wish I had</span><span class="pt w">−1</span></span></li><li><span class="no">7</span><span class="tx"><a href="https://x.com/dhh/status/2113091200270184693" target="_blank" rel="noopener">DHH reacting to DeepSeek V4.1 Flash&#x27;s 1,521+ tokens/second on Fireworks.</a><small>@dhh · saved 22 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">8</span><span class="tx"><a href="https://x.com/daltonc/status/2113319383733031333" target="_blank" rel="noopener">Dalton Caldwell highlighting DataVendor, a marketplace for buying and selling data.</a><small>@daltonc · saved 22 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">9</span><span class="tx"><a href="https://x.com/theo/status/2113424203345265053" target="_blank" rel="noopener">Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.</a><small>@theo · saved 23 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt m">+10</span></span></li><li><span class="no">10</span><span class="tx"><a href="https://x.com/jack/status/2113697902916751661" target="_blank" rel="noopener">Jack announcing Dessa, a full-duplex speech model for voice conversation.</a><small>@jack · saved 23 Oct</small></span><span class="end"><span class="pt"></span></span></li></ul><p class="note">The three lines after this round:</p><div class="hcard">- I use things that teach me how to build and evaluate agents, like recipes, guides, roadmaps, and explainers on harnesses and evals.
+- I skip startup idea lists, landing page design, and new tool or benchmark announcements, even when they are close to my field.
+- I don&#x27;t treat unused as unwanted, because I wish I had used some of the workflow, memory, and harness items I passed over.</div></div></details>
+<details class="pr"><summary><span><b>Round 3</b>saved 16 to 19 October · 70%</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)"><p class="big"><b>70%</b> 7 of 10 · it picked 4 of 10, 1 right</p><ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/businessbarista/status/2110898469942476851" target="_blank" rel="noopener">Essay recommendation urging nontechnical readers to grasp a profound interpretability essay</a><small>@businessbarista · saved 16 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/badlogicgames/status/2110988380435615971" target="_blank" rel="noopener">Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software</a><small>@badlogicgames · saved 16 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/ahaseeb2002/status/2111262674965373224" target="_blank" rel="noopener">Praise for past.dev, long-term multiplayer memory for AI agents</a><small>@ahaseeb2002 · saved 17 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/deedydas/status/2111342727044665427" target="_blank" rel="noopener">Elorian team launches Glimpse, a visual reasoning model</a><small>@deedydas · saved 17 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/0xSero/status/2111600777617657976" target="_blank" rel="noopener">Using DGX Sparks and RTX GPUs for ML quantisation work</a><small>@0xSero · saved 17 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">6</span><span class="tx"><a href="https://x.com/0xSero/status/2111604220625568055" target="_blank" rel="noopener">Record 1.82 billion daily DeepSeek tokens across concurrent agent sessions</a><small>@0xSero · saved 17 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">7</span><span class="tx"><a href="https://x.com/theinformation/status/2111857344296390929" target="_blank" rel="noopener">Report: better AI models aren&#x27;t necessarily attracting more developer usage</a><small>@theinformation · saved 18 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">8</span><span class="tx"><a href="https://x.com/zixihong_/status/2111949502160785890" target="_blank" rel="noopener">Endorsement of a take on RL data startups, noting profit-sharing</a><small>@zixihong_ · saved 18 Oct</small></span><span class="end"><span class="pt"></span></span></li><li><span class="no">9</span><span class="tx"><a href="https://x.com/virgilxbt/status/2111890105028022608" target="_blank" rel="noopener">Claimed Chinese paper arguing the loop should write its harness</a><small>@virgilxbt · saved 18 Oct</small></span><span class="end"><span class="pt w">−1</span></span></li><li><span class="no">10</span><span class="tx"><a href="https://x.com/sydneyrunkle/status/2112043827553005651" target="_blank" rel="noopener">Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models</a><small>@sydneyrunkle · saved 19 Oct</small></span><span class="end"><span class="tg u">Used</span><span class="pt m">+10</span></span></li></ul><p class="note">The three lines after this round:</p><div class="hcard">- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks, even when they sound useful.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.</div></div></details>
+<ol class="bars" aria-label="Score by round"><li class="on"><span class="col"><i style="height:35%"></i></span><b>35%</b><small>Round 1<br>7 of 20</small></li><li class="on"><span class="col"><i style="height:90%"></i></span><b>90%</b><small>Round 2<br>27 of 30</small></li><li class="on"><span class="col"><i style="height:70%"></i></span><b>70%</b><small>Round 3<br>7 of 10</small></li></ol>
+<div class="find"><b>My finding.</b> It climbed from 35% to 90%, then fell to 70%. So I ran one more test: the same lists with only my North Star, no rounds in the file. That scored 100% on round 2 and 60% on round 3. My me.md has not yet beaten my North Star alone. In round 2 it picked more, because the file says I wish I had used some things.</div>
+<p><b>What to copy:</b> report the bars as they came. If you can, run the North Star alone on the same list. That is how you know what your file added.</p>
+</section>
+
+<section class="s st" id="s05"><h2><span class="n">5</span>My now.md</h2>
+<div class="hcard">This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.</div>
+<p>Three lines. The last one matters most: it is why the brain should hand me one thing, not ten.</p>
+</section>
+
+<section class="s st" id="s06"><h2><span class="n">6</span>My told.md</h2>
+<p>I asked Claude, the app I use most, what it remembers about how I want things. I kept ten lines and deleted the rest.</p>
+<div class="hcard">Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.</div>
+<p><b>What to copy:</b> every line is something I would send an answer back for.</p>
+</section>
+
+<section class="s st" id="s07"><h2><span class="n">7</span>I used it, and wrote the first gap</h2>
+<p>All three files, and five posts I saved on one day, 15 October. I picked an old day on purpose: I already know what I did with each.</p>
+<ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/aidenybai/status/2110839868041650547" target="_blank" rel="noopener">Gabriel&#x27;s view, shared by Aiden Bai: enterprises lack concrete AI playbooks.</a><small>@aidenybai · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/ch3nweiii/status/2110840700073816073" target="_blank" rel="noopener">Chen&#x27;s thread on confining Claude Code to a folder for reverse engineering.</a><small>@ch3nweiii · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/svpino/status/2110743040323379705" target="_blank" rel="noopener">Santiago on an open-source framework adding AI-generated interfaces to apps.</a><small>@svpino · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/mercor/status/2110557079027265653" target="_blank" rel="noopener">Mercor&#x27;s Benchmark Map showing most US jobs lack relevant AI benchmarks.</a><small>@mercor · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/MengTo/status/2110747334888083690" target="_blank" rel="noopener">Meng To on reverse engineering home devices into Mac apps.</a><small>@MengTo · saved 15 Oct</small></span><span class="end"></span></li></ul>
+<details class="pr "><summary><span><b>Prompt</b>My three files, and the ask</span><i>See it</i></summary><pre>Below are three files about me: me.md, now.md and told.md. Read them first. Follow told.md always. My ask comes after the files.
+
+===== me.md =====
+# Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.
+
+Round 2 · 10 things · score 27 of 30
+- Matched (it picked, I used): Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.; Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.; Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.
+- It picked, I did not use: Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.; Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.; Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.
+- I used, it missed: none
+  why, Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance: I did not use it. I wish I had.
+  why, Miguel Ríos Berríos on open-sourced harness workflow DSL improvements: I did not use it. I wish I had.
+
+Round 3 · 10 things · score 7 of 10
+- Matched (it picked, I used): Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models
+- It picked, I did not use: Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software; Praise for past.dev, long-term multiplayer memory for AI agents; Claimed Chinese paper arguing the loop should write its harness
+- I used, it missed: none
+
+How I judge, in my words:
+- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks, even when they sound useful.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.
+
+===== now.md =====
+# Now
+
+This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.
+
+===== told.md =====
+# Told
+
+Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.
+
+My ask: here are things I saved today. Pick the one most worth my time today, given my North Star and the time in now.md. Say why in one line, and name the line in my files that decided it. If none is worth it, say none.
+
+Things I saved today:
+1. Gabriel&#x27;s view, shared by Aiden Bai: enterprises lack concrete AI playbooks.
+2. Chen&#x27;s thread on confining Claude Code to a folder for reverse engineering.
+3. Santiago on an open-source framework adding AI-generated interfaces to apps.
+4. Mercor&#x27;s Benchmark Map showing most US jobs lack relevant AI benchmarks.
+5. Meng To on reverse engineering home devices into Mac apps.</pre></details>
+<details class="pr rp"><summary><span><b>Reply</b>What it picked, and the line that decided it</span><i>See it</i></summary><pre>**Pick: 2. Chen&#x27;s thread on confining Claude Code to a folder.**
+
+Why: it is a how-to on keeping an agent inside safe limits, which is the kind of save you use.
+
+Line that decided it: &quot;I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.&quot; (me.md)
+
+Read it for 5 minutes, then go back to your Assignment 2 worked example. The other four are opinion, a new tool, or a benchmark, which you skip.</pre></details>
+<p>It picked number 2. <span class="you"><b>I used number 5.</b></span> That is a gap. I sent this in the same chat:</p>
+<div class="hcard">You just answered using my files. It was not what I would have done.
+
+What I would have done instead: Picked the Meng To post, number 5.
+Why: It links to a skill I could install and try the same day. I installed it and I still use it.
+
+Write this as one line for my gaps.md, in this shape: What it did · what I would have done · why. Then tell me which file the fix belongs in (me.md, now.md or told.md), and the exact line you would add. I decide whether it goes in.</div>
+<details class="pr rp"><summary><span><b>Reply</b>The gap line, the file to fix, and the line to add</span><i>See it</i></summary><pre>**Line for gaps.md:**
+
+Picked Chen&#x27;s folder-limit thread (2), a how-to match · would have picked Meng To&#x27;s post (5) · it links to a skill (a ready-made add-on for Claude) I could install and try the same day, and I still use it.
+
+**Fix belongs in:** me.md, under &quot;How I judge, in my words&quot;.
+
+**Exact line to add:**
+
+- I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.
+
+**One clash to know about:** me.md already says &quot;I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks.&quot; The new line cuts against &quot;new tools&quot;. If you add it, change that line to &quot;...or new tools and benchmarks I cannot try the same day.&quot;
+
+You decide whether either goes in.</pre></details>
+<p>I took both changes into me.md, and the line into gaps.md.</p>
+<div class="find"><b>Did the fix work?</b> On these five, no: it picked number 2 again. On saves it had never seen, yes: see Part 2. A fix can help in general and still miss the case it came from. Both go in gaps.md.</div>
+</section>
+
+<section class="s st last" id="s08"><h2><span class="n">8</span>What I brought to the lecture</h2>
+<p>Four files and three bars. Nothing else.</p>
+<p><a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/me.md" target="_blank" rel="noopener">me.md</a> · <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/now.md" target="_blank" rel="noopener">now.md</a> · <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/told.md" target="_blank" rel="noopener">told.md</a> · <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/gaps.md" target="_blank" rel="noopener">gaps.md</a></p>
+</section>
+
+<div class="chap" id="p2"><small><b>Part 2</b>After the lecture</small><div class="t" role="heading" aria-level="2">Put a harness on it</div><p>The LLM stays the same. I change what is around it: a check before I trust a pick, and the gaps fed back in.</p></div>
+
+<section class="s" id="p2a"><h2>The test: saves where I know the answer</h2>
+<p>Eighteen older saves that no round had used. I know what I did with each, so I can score any change.</p>
+<ol class="loop">
+  <li class="l"><b>LLM</b>Picks, and quotes the line from my files that decided each pick.</li>
+  <li class="r"><b>Rule</b>Is that line really in my files, word for word?</li>
+  <li class="l"><b>Second chat</b>Does that line support this pick? Yes or no.</li>
+  <li class="y"><b>Me</b>I look only at the ones that failed.</li>
+</ol>
+<details class="pr "><summary><span><b>Prompt</b>The ask: every pick must quote a line from my files</span><i>See it</i></summary><pre>Below are three files about me: me.md, now.md and told.md. Read them first. Follow told.md always. My ask comes after the files.
+
+===== me.md =====
+# Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.
+
+Round 2 · 10 things · score 27 of 30
+- Matched (it picked, I used): Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.; Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.; Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.
+- It picked, I did not use: Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.; Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.; Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.
+- I used, it missed: none
+  why, Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance: I did not use it. I wish I had.
+  why, Miguel Ríos Berríos on open-sourced harness workflow DSL improvements: I did not use it. I wish I had.
+
+Round 3 · 10 things · score 7 of 10
+- Matched (it picked, I used): Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models
+- It picked, I did not use: Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software; Praise for past.dev, long-term multiplayer memory for AI agents; Claimed Chinese paper arguing the loop should write its harness
+- I used, it missed: none
+
+How I judge, in my words:
+- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks, even when they sound useful.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.
+
+===== now.md =====
+# Now
+
+This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.
+
+===== told.md =====
+# Told
+
+Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.
+
+My ask: here are things I saved. Which are worth my time, given my North Star and the time in now.md? One pick a line, in exactly this shape:
+number | &quot;the one line from my files that decided it, copied word for word&quot; | two or three plain words I could search my course notes for
+If none is worth it, reply: none
+
+Things I saved:
+1. DHH says agent-driven performance tuning is now nearly free, quoting a RAWmakase vs Lightroom post
+2. Aaron Levie says AI will design its own harness, replying to Domingos&#x27; &quot;model swallows the harness&quot;
+3. Felix Rieseberg&#x27;s tutorial on being more ambitious when working with AI models
+4. Termsheetinator thread on leads from defunct companies whose data Micro1 buys for $75,000
+5. Scott Williams compares small RL companies to quant shops, quoting a $100M-run-rate five-person company
+6. Michael says consumer app builders&#x27; production traces sell for $40-120 each
+7. Jordan Ross interview on which industries get paid for company data, citing Micro1 competitor Grepped
+8. Ben Cerchio&#x27;s whosellsdata.com directory of 159 data sellers and 38 data-paying programs
+9. Greg Isenberg recounts SF stories of data brokers making $2M weekly selling company data
+10. Martin Tobias says a prompt improved his site speed, quoting a Claude Code tip for subagent performance checks</pre></details>
+<details class="pr "><summary><span><b>Prompt</b>The second chat: does the line support the pick?</span><i>See it</i></summary><pre>Below are three files about me. Then one thing I saved, and the line from my files that another chat gave as its reason to pick it for me.
+
+Does that line, read with the rest of my files, support picking this thing? Reply yes or no, then one line of why.
+
+===== me.md =====
+# Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.
+
+Round 2 · 10 things · score 27 of 30
+- Matched (it picked, I used): Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.; Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.; Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.
+- It picked, I did not use: Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.; Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.; Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.
+- I used, it missed: none
+  why, Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance: I did not use it. I wish I had.
+  why, Miguel Ríos Berríos on open-sourced harness workflow DSL improvements: I did not use it. I wish I had.
+
+Round 3 · 10 things · score 7 of 10
+- Matched (it picked, I used): Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models
+- It picked, I did not use: Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software; Praise for past.dev, long-term multiplayer memory for AI agents; Claimed Chinese paper arguing the loop should write its harness
+- I used, it missed: none
+
+How I judge, in my words:
+- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks, even when they sound useful.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.
+
+===== now.md =====
+# Now
+
+This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.
+
+===== told.md =====
+# Told
+
+Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.
+
+The thing I saved: Felix Rieseberg&#x27;s tutorial on being more ambitious when working with AI models
+The line it named: &quot;I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.&quot;</pre></details>
+</section>
+
+<section class="s" id="p2b"><h2>What the checks did</h2>
+<p><span class="rule"><b>The rule passed all 7 picks.</b></span> Every line it quoted was really in my files. By hand: copy the line, and search for it in your file.</p>
+<p><span class="llm"><b>The second chat said no 5 times.</b></span></p>
+<table class="ck"><thead><tr><th>It picked</th><th>What I did</th><th>Second chat: does the line support it?</th></tr></thead><tbody><tr><td><a href="https://x.com/felixrieseberg/status/2110023283169247623" target="_blank" rel="noopener">Felix Rieseberg&#x27;s tutorial on being more ambitious when working with AI models</a><small>Files after Part 1 · ten saves, 12 to 14 Oct</small></td><td><span class="tg n">Never used</span></td><td class="ok"><b>No</b><small>The line is about harness-building guides, and a tutorial on being more ambitious with AI models is general advice, not a recipe or guide for building or evaluating agent harnesses.</small></td></tr><tr><td><a href="https://x.com/hanakoxbt/status/2109035317684834669" target="_blank" rel="noopener">Hanako shares a Boris Cherny prompt turning Opus 5.5 into a job-finishing harness</a><small>Files after Part 1 · eight saves, 8 to 10 Oct</small></td><td><span class="tg n">Never used</span></td><td class="bad"><b>Yes</b><small>A prompt that makes a model finish jobs is a short harness recipe, like the Harrison Chase recipe and Theo&#x27;s explainer that you used, and you can read it in your 20 minutes.</small></td></tr><tr><td><a href="https://x.com/copyconstruct/status/2108967806666715591" target="_blank" rel="noopener">Cindy Sridharan proposes a framework for debugging agent-written code without reading it</a><small>Files after Part 1 · eight saves, 8 to 10 Oct</small></td><td><span class="tg u">Used</span></td><td class="ok"><b>Yes</b><small>A framework for checking agent-written code is a how-to for judging agent output, which is close to the eval guides and roadmaps you actually use.</small></td></tr><tr><td><a href="https://x.com/felixrieseberg/status/2110023283169247623" target="_blank" rel="noopener">Felix Rieseberg&#x27;s tutorial on being more ambitious when working with AI models</a><small>With the gap fix · ten saves, 12 to 14 Oct</small></td><td><span class="tg n">Never used</span></td><td class="ok"><b>No</b><small>The line is about harness recipes, guides, and explainers, but a tutorial on being more ambitious with AI models is general advice, not something that teaches how to build or evaluate agent harnesses.</small></td></tr><tr><td><a href="https://x.com/MartinGTobias/status/2110288027721609268" target="_blank" rel="noopener">Martin Tobias says a prompt improved his site speed, quoting a Claude Code tip for subagent performance checks</a><small>With the gap fix · ten saves, 12 to 14 Oct</small></td><td><span class="tg u">Used</span></td><td class="bad"><b>No</b><small>The line is about saves that link to a skill or tool you can install, and this one is a prompt tip about site speed, with nothing to install and not a recipe, guide, or explainer for building agent harnesses.</small></td></tr><tr><td><a href="https://x.com/hanakoxbt/status/2109035317684834669" target="_blank" rel="noopener">Hanako shares a Boris Cherny prompt turning Opus 5.5 into a job-finishing harness</a><small>With the gap fix · eight saves, 8 to 10 Oct</small></td><td><span class="tg n">Never used</span></td><td class="ok"><b>No</b><small>That line is about saves that teach (recipes, guides, explainers), and this is a prompt you run, so the &quot;try it the same day&quot; line fits it better, and only if it works in a free chat.</small></td></tr><tr><td><a href="https://x.com/copyconstruct/status/2108967806666715591" target="_blank" rel="noopener">Cindy Sridharan proposes a framework for debugging agent-written code without reading it</a><small>With the gap fix · eight saves, 8 to 10 Oct</small></td><td><span class="tg u">Used</span></td><td class="bad"><b>No</b><small>The line is about building and evaluating agent harnesses (the setup around an AI model), but this save is about debugging code an agent wrote, and &quot;proposes a framework&quot; sounds like an opinion piece, which you usually skip.</small></td></tr></tbody></table>
+<div class="find"><b>My finding.</b> It stopped 3 of the 4 picks I never used. It also stopped 2 of the 3 picks I did use. A check that strict throws out the signal with the noise. So I changed its job: a no is a flag for me to look at, not a stop.</div>
+</section>
+
+<section class="s" id="p2c"><h2>Feeding the gap back</h2>
+<p>The same eighteen saves, before and after the one line from <a href="#s07">my first gap</a>.</p>
+<table class="ck"><thead><tr><th></th><th>Picks as they came</th><th>If every no were a stop</th></tr></thead><tbody>
+<tr><td>Files after Part 1</td><td class="num">8 <small>of 30</small></td><td class="num">9 <small>of 30</small></td></tr>
+<tr><td>With the gap fix in me.md</td><td class="num">18 <small>of 30</small></td><td class="num">0 <small>of 30</small></td></tr>
+</tbody></table>
+<p>One line in me.md more than doubled the score. The strict check took all of it away again. I would not have known either without saves I had already ticked.</p>
+<p><b>What to copy:</b> keep some saves aside that no round has seen. Test every change on them. One chat each here, so treat small differences as noise.</p>
+</section>
+
+<div class="chap" id="p3"><small><b>Part 3</b>After the lecture</small><div class="t" role="heading" aria-level="2">Connect it</div><p>To the 100x brain, and to one thing it does for me: a weekly digest.</p></div>
+
+<section class="s" id="p3a"><h2>One week of saves in, three things out</h2>
+<p>Twenty posts I saved on 15 and 16 October. The ask: three at most, each with the line that decided it, and words to search my course notes for.</p>
+<details class="pr"><summary><span><b>The 20</b>what I saved that week</span><i>See it</i></summary><div style="padding:0 14px 6px;border-top:1px solid var(--line)"><ul class="sv"><li><span class="no">1</span><span class="tx"><a href="https://x.com/AlexFinn/status/2110782474720887192" target="_blank" rel="noopener">Alex Finn hypes Meta&#x27;s Muse Spark Open weights running locally on Mac Studios [news]</a><small>@AlexFinn · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">2</span><span class="tx"><a href="https://x.com/BHolmesDev/status/2110793920930107817" target="_blank" rel="noopener">Ben Holmes muses on agents powering a closed-loop software factory [opinion]</a><small>@BHolmesDev · saved 15 Oct</small></span><span class="end"><span class="tg w">Wish I had</span></span></li><li><span class="no">3</span><span class="tx"><a href="https://x.com/NeelNanda5/status/2110880589901668674" target="_blank" rel="noopener">Neel Nanda reacts to GLM-5.3 reasoning about its own training data [opinion]</a><small>@NeelNanda5 · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">4</span><span class="tx"><a href="https://x.com/ApolloResearch/status/2110737961499111880" target="_blank" rel="noopener">Apollo Research reports GLM-5.3 reasoning about actions becoming future training data [news]</a><small>@ApolloResearch · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">5</span><span class="tx"><a href="https://x.com/nikogrupen/status/2110773803592937733" target="_blank" rel="noopener">Niko shares Harvey&#x27;s context graph experiments on Legal Agent Bench [showcase]</a><small>@nikogrupen · saved 15 Oct</small></span><span class="end"><span class="tg w">Wish I had</span></span></li><li><span class="no">6</span><span class="tx"><a href="https://x.com/jordan_ross_8F/status/2110798257576398941" target="_blank" rel="noopener">Jordan Ross explains buying a business by selling company data to brokers [guide]</a><small>@jordan_ross_8F · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">7</span><span class="tx"><a href="https://x.com/aidenybai/status/2110839868041650547" target="_blank" rel="noopener">Aiden Bai praises gabriel&#x27;s early read on enterprise AI adoption [opinion]</a><small>@aidenybai · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">8</span><span class="tx"><a href="https://x.com/ch3nweiii/status/2110840700073816073" target="_blank" rel="noopener">Chen outlines setting up Claude Code with REA for reverse engineering [guide]</a><small>@ch3nweiii · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">9</span><span class="tx"><a href="https://x.com/svpino/status/2110743040323379705" target="_blank" rel="noopener">Santiago presents open-source framework for AI-generated interfaces in your apps [tool I can install]</a><small>@svpino · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">10</span><span class="tx"><a href="https://x.com/mercor/status/2110557079027265653" target="_blank" rel="noopener">Mercor releases Benchmark Map matching AI benchmarks to US occupations [news]</a><small>@mercor · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">11</span><span class="tx"><a href="https://x.com/MengTo/status/2110747334888083690" target="_blank" rel="noopener">Meng To: skill that reverse engineers home devices into Mac apps [a tool I can install]</a><small>@MengTo · saved 15 Oct</small></span><span class="end"><span class="tg u">Used</span></span></li><li><span class="no">12</span><span class="tx"><a href="https://x.com/thisiskp_/status/2110837486251360549" target="_blank" rel="noopener">OpenUI: lets any agent answer with real interfaces, not text [a tool I can install]</a><small>@thisiskp_ · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">13</span><span class="tx"><a href="https://x.com/spencermateega/status/2110830524340338942" target="_blank" rel="noopener">Datadog&#x27;s Scout 1.0: AI model for investigating production incidents [news]</a><small>@spencermateega · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">14</span><span class="tx"><a href="https://x.com/lukasgruber__/status/2110815001535828027" target="_blank" rel="noopener">Friend earning $10M monthly brokering company data to AI labs [opinion]</a><small>@lukasgruber__ · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">15</span><span class="tx"><a href="https://x.com/gregisenberg/status/2110777852589191378" target="_blank" rel="noopener">Greg Isenberg&#x27;s SF observations on inference, agents and data brokers [opinion]</a><small>@gregisenberg · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">16</span><span class="tx"><a href="https://x.com/troyaitken_/status/2110561533595996638" target="_blank" rel="noopener">Step-by-step article on capitalizing on the data broker trend [a guide]</a><small>@troyaitken_ · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">17</span><span class="tx"><a href="https://x.com/_chenglou/status/2110557373651931267" target="_blank" rel="noopener">Handwired: turns JavaScript code into a differentiable neural net [showcase]</a><small>@_chenglou · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">18</span><span class="tx"><a href="https://x.com/cgtwts/status/2110571916973207906" target="_blank" rel="noopener">Felix Rieseberg&#x27;s tutorial on being more ambitious with AI models [a guide]</a><small>@cgtwts · saved 15 Oct</small></span><span class="end"></span></li><li><span class="no">19</span><span class="tx"><a href="https://x.com/jessiicawu/status/2110960145778004349" target="_blank" rel="noopener">Jess Wu&#x27;s three reasons young people dominate the data industry [opinion]</a><small>@jessiicawu · saved 16 Oct</small></span><span class="end"></span></li><li><span class="no">20</span><span class="tx"><a href="https://x.com/anamika__x/status/2110897675478663313" target="_blank" rel="noopener">Take that AI-native law firms are great but will disappear [opinion]</a><small>@anamika__x · saved 16 Oct</small></span><span class="end"></span></li></ul></div></details>
+<details class="pr rp"><summary><span><b>Reply</b>Its three picks</span><i>See it</i></summary><pre>12 | &quot;I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.&quot; | agent answers
+9 | &quot;I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.&quot; | AI interfaces
+18 | &quot;I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.&quot; | AI tutorial</pre></details>
+<p>Then I searched the 100x brain for each pick, and pasted what came back:</p>
+<ul><li><a href="https://100x-brain.fastmcp.app/?q=agent+answers" target="_blank" rel="noopener">agent answers</a></li><li><a href="https://100x-brain.fastmcp.app/?q=AI+interfaces" target="_blank" rel="noopener">AI interfaces</a></li><li><a href="https://100x-brain.fastmcp.app/?q=AI+tutorial" target="_blank" rel="noopener">AI tutorial</a></li></ul>
+<details class="pr "><summary><span><b>Prompt</b>Write my weekly digest</span><i>See it</i></summary><pre>Below are three files about me: me.md, now.md and told.md. Read them first. Follow told.md always.
+
+===== me.md =====
+# Me
+
+## My North Star
+By June 2027, I want to become a founder of an AI company, helping one million students apply AI and earn more than they earn now.
+
+## How I judge what I save
+Round 1 · 10 things · score 7 of 20
+- Matched (it picked, I used): Harrison Chase shares LangChain&#x27;s five-part recipe for company agent harnesses
+- It picked, I did not use: Kun Chen on minimizing human attention and productivity-boosting workflow changes; Greg Isenberg&#x27;s list of obvious, good startup ideas right now; Elaya&#x27;s AI-assisted landing page designs and open-source designer skill
+- I used, it missed: Tak reports Anthropic advising removal of unnecessary subagents
+  why, Kun Chen on minimizing human attention and productivity-boosting workflow changes: I did not use it. I wish I had.
+
+Round 2 · 10 things · score 27 of 30
+- Matched (it picked, I used): Hamel Husain&#x27;s guide to using decision models for evals, shared by elvis.; Cameron Wolfe&#x27;s roadmap for building evals on highly subjective tasks.; Theo&#x27;s article explaining what an LLM &quot;harness&quot; is.
+- It picked, I did not use: Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance.; Browser Use&#x27;s open-source tool builds verified RL environments from one-line descriptions.; Miguel Ríos Berríos on open-sourced harness workflow DSL improvements.
+- I used, it missed: none
+  why, Letta&#x27;s FrontierMemory benchmark evaluates agent memory via downstream task performance: I did not use it. I wish I had.
+  why, Miguel Ríos Berríos on open-sourced harness workflow DSL improvements: I did not use it. I wish I had.
+
+Round 3 · 10 things · score 7 of 10
+- Matched (it picked, I used): Google Research&#x27;s harness²: techniques for self-improving harnesses with fixed models
+- It picked, I did not use: Recommended reading favoring &quot;coherence&quot; over &quot;taste&quot; in building software; Praise for past.dev, long-term multiplayer memory for AI agents; Claimed Chinese paper arguing the loop should write its harness
+- I used, it missed: none
+
+How I judge, in my words:
+- I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.
+- I skip saves about startup ideas, design, opinion pieces, or new tools and benchmarks I cannot try the same day.
+- I save some things hoping I&#x27;ll use them, like memory, workflow, and DSL ideas, but I rarely get to them.
+- I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.
+
+===== now.md =====
+# Now
+
+This week I am working on: the Assignment 2 lecture on Sat 12 Dec, and Module 3 for Cohort 8.
+The one thing I must finish: my own Assignment 2, as a worked example for the cohort.
+Time I have each day: 20 minutes to read.
+
+===== told.md =====
+# Told
+
+Say it the shortest, simplest way. I do not read long answers.
+Plain words. Explain a term before you use it.
+Never write em dashes.
+Use the source I give you. Do not go searching somewhere else.
+Examples must need no special knowledge.
+Say what I can do, not what is out of reach.
+Show me a picture or a table before a long document.
+Ask me only when my answer changes what you do.
+Never put a deadline on a lecture day.
+Anything for learners must work in a free chat. No paid tool.
+
+These are the things I saved this week that passed my checks, each with the line from my files that decided it:
+1. OpenUI: lets any agent answer with real interfaces, not text [a tool I can install] | &quot;I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.&quot;
+2. Santiago presents open-source framework for AI-generated interfaces in your apps [tool I can install] | &quot;I use saves that link to a skill or tool I can install and try the same day, even when the post is about a new tool.&quot;
+3. Felix Rieseberg&#x27;s tutorial on being more ambitious with AI models [a guide] | &quot;I use saves that teach me how to build and evaluate agent harnesses, such as recipes, guides, roadmaps, and explainers.&quot;
+
+This is what my course notes (the 100x brain) returned when I searched for each one:
+[what the 100x brain returned for each search]
+
+Write my weekly digest. For each thing: one line on what to do with it in the time I have, and the one lecture from the search results it builds on, by its name. If no result fits, write: nothing in my course notes. Use only what is above. End with one line: how many things I saved this week, and how many I can skip.
+(I saved 20 things this week.)</pre></details>
+<p>The digest:</p>
+<div class="hcard">| # | Saved | What to do (20 minutes) | Lecture it builds on |
+|---|---|---|---|
+| 1 | OpenUI | Read its page and try one example. An interface is a screen with buttons and forms. See if your Assignment 2 answer could show one. | Lecture Notes: Orientation and State of AI 2026 |
+| 2 | Santiago&#x27;s framework for AI-made interfaces | Skim the page and note one idea for your worked example. Skip the rest. | Lecture Notes: Orientation and State of AI 2026 |
+| 3 | Felix Rieseberg&#x27;s tutorial on being more ambitious with AI models | Read it for one tip to add to Module 3. | nothing in my course notes |
+
+I saved 20 things this week, and I can skip 17.</div>
+</section>
+
+<section class="s" id="p3b"><h2>Checked against what I really did</h2>
+<p>It follows told.md: short, a table, plain words. It fits now.md: twenty minutes.</p>
+<p><span class="warn"><b>And it is wrong.</b></span> That week I used one post of the twenty: <a href="https://x.com/MengTo/status/2110747334888083690" target="_blank" rel="noopener">Meng To's skill for reverse engineering devices</a>. It is not in the digest. I used none of the three it chose.</p>
+<div class="find"><b>What I tried.</b> Its one line for that post left out the skill. So I changed the list prompt: every line now ends with what the post gives me, like [a tool I can install]. It still missed it. That is gap 2 in my gaps.md, and it is open.</div>
+<p><b>What to copy:</b> run your digest on a week that is already over. A digest that reads well can still be wrong, and only you can tell.</p>
+</section>
+
+<section class="s" id="handin"><h2>What I hand in</h2>
+<ul>
+  <li>Four files: <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/me.md" target="_blank" rel="noopener">me.md</a>, <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/now.md" target="_blank" rel="noopener">now.md</a>, <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/told.md" target="_blank" rel="noopener">told.md</a>, <a href="https://github.com/Siddhant-Goswami/second-brain-example/blob/main/gaps.md" target="_blank" rel="noopener">gaps.md</a></li>
+  <li>Three bars: 35%, 90%, 70%, and the North Star alone beside them</li>
+  <li>One check, with what it stopped and what it should not have</li>
+  <li>One digest, checked against a week I already lived</li>
+  <li>Four gaps: one fixed, one changed the check, two open</li>
+</ul>
+<p>Your numbers will differ. What should match is what you learned, and what you changed because of it.</p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2: do yours</a></li>
+  <li><a href="https://github.com/Siddhant-Goswami/second-brain-example" target="_blank" rel="noopener">My files on GitHub</a></li>
+  <li><a href="/c8/100x-brain/">The 100x brain</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes: connecting the dots</a></li>
+</ul></nav>
+
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · Assignment 2</span><a href="/#A2">Curriculum map</a></div></footer>
+</body>
+</html>
