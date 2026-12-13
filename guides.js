@@ -169,6 +169,7 @@ var GUIDE_LINKS = {
   l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',  /* Assignment 2 */
   l15Brain3d: '/c8/100x-brain/',  /* the 3D map of the 100x brain */
   l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
+  bridgeNotes: '/c8/module-2/bridge-to-module-3/notes',  /* post-read of the Sat 12 Dec bridge lecture, the instructor's own copy, whiteboard inline */
   l11Checklist: '/c8/module-2/checklist/',  /* Before Lecture 11: everything from the probabilistic half so far, as ticks */
   groqPlay: 'https://console.groq.com/playground',
   l02Bridge: '/c8/module-2/lecture-02-what-is-an-interface/notes#s05',
@@ -908,7 +909,7 @@ GUIDES.L16 = { all: {
 
 /* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 are steps 9 to 14 since the 12 Dec lecture; deadline Sun 20 Dec, a first version by Thu 17 Dec is only recommended. Script assets/a2.js, guide assets/a2-guide.md. */
 GUIDES.A2 = { all: {
-  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: a second brain that knows what is worth your time', more:[['l15Brain3d','The 100x brain'],['l16Notes','Lecture 16 notes']]}
+  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: a second brain that knows what is worth your time', more:[['bridgeNotes','Lecture notes, 12 Dec'],['l15Brain3d','The 100x brain'],['l16Notes','Lecture 16 notes']]}
 }};
 
 /* No-code side of the separate practicals: each card opens that track's own notes page (notes-no-code, beside the code notes). */

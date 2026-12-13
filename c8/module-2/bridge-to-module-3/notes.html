@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lecture notes: The bridge to Module 3 and Assignment 2 | 100xEngineers</title>
+<meta name="description" content="Post-read notes for the bridge lecture of 12 December 2026, both tracks, with the whiteboard: the 100x lens, what still needs the editor, Assignment 2 with my own files as the worked example, the challenge for Module 3 and its calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+@media (max-width:560px){body.read table.dials.terms td:first-child{white-space:normal;width:34%}}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .ln .f-hum{fill:var(--hum-soft);stroke:var(--hum)}.wb .ln .c-hum{stroke:var(--hum)}.wb .tx .c-hum{fill:var(--hum-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="bridge-m3-notes" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 2</span></a>
+  <nav aria-label="Pages"><a href="/c8/module-2/bridge-to-module-3/notes">Notes</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Lecture notes · The bridge to Module 3 · 12 December 2026 · Both tracks</p>
+  <h1>Bridge to Module 3</h1>
+  <p class="dek">From a 2023 editor's last line to a second brain that learns your judgment, and why Module 3 exists</p>
+</div>
+
+<div class="call"><p class="kick">The one thing to keep</p><p>Module 3 is about the third box: the work that cannot be verified by a rule or by a judgment, where a human still has to spend time. Human attention is the scarcest resource in any system, so the job is to design the deterministic and probabilistic parts so that box stays as small as it can.</p><p>Some of what you believe lives in that box does not. You find out by writing your judgment down, letting an LLM try to match it, and correcting it one gap at a time. That is Assignment 2, the bridge into everything that comes next.</p></div>
+
+<p><b>How to read these notes.</b> This was a bridge, not a new concept. It stands on the <a href="/c8/module-2/lecture-01-orientation/notes#s12">orientation of 19 September</a> (the three boxes), <a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15</a> (the second brain) and <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16</a> (the harness). <a href="#s01">Sections 1 to 6</a> recap and end in why Module 3 exists. <a href="#s07">Sections 7 to 12</a> walk through Assignment 2 with my own files as the worked example. <a href="#s13">Section 13</a> is the challenge for Module 3. If you have not started Assignment 2, read <a href="#s07">Sections 7 to 11</a>, write your four files, then come back.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>Two Modules Down &amp; the Recall</h2>
+<p>We started by looking back. Everyone still here walked the whole climb, deterministic and then probabilistic, while a lot of people who started with us gave up. That happens on a real mountain too. What you did was hard.</p>
+<p>Then a recall test. On 19 September I drew three boxes and said every lecture would live in one of them. The chat first answered input, process and output: the first principle under all of computing, and a better answer than I asked for. Akash, Prateek and Sai recalled the boxes inside the process: <b>deterministic, probabilistic and human</b>. Back then many of you felt I had handed you the most boring three words possible; I got DMs asking for agents, LangChain, the framework trending on Twitter. Two modules later, almost nobody said it still does not make sense. If it does not for you, tell me where the gap is.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>The 100x Lens</h2>
+<p>Those three words are a mental model, and a mental model works like a lens. I am myopic, so I wear glasses that let me see what I otherwise could not. A mental model is a lens for the mind.</p>
+<p>Every conversation I have with a student, with alumni, or with myself has used the same lens. Someone has a problem, and the solution always comes back to: what are the inputs, the output and the process, and how can each part be verified?</p>
+<ul class="pt">
+  <li><b>Verified by rule</b> goes in the deterministic box.</li>
+  <li><b>Verified by judgment</b> goes in the probabilistic box.</li>
+  <li><b>Not verifiable</b> keeps a human in the loop.</li>
+</ul>
+<p>Wear this lens and every lecture of the last two and a half months has a place to live. It helps you find clarity when no one else in the room has it.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>The Editor's Last Line</h2>
+<p>Then <a href="/c8/module-2/lecture-01-orientation/notes#s02">the problem I opened Module 2 with</a>. In 2023 I took on a project for a publicly listed company that also published newspapers. The CEO wanted to show stakeholders that AI had cut time spent by more than 10%. I spent 8 months on it, stayed with them for close to a month to learn how the teams worked. We built a research tool and AI automation for the editors.</p>
+<p>The result was 2% time saved, and the project was abandoned. The last line I heard from the people I was building for came from an editor:</p>
+<blockquote class="q9">"This is good, but I still have to spend my time on it."</blockquote>
+<p>Every part of this program was designed from that lesson. The fancy tool and the latest research do not matter if your user still spends their time. If it does not create value, it is not useful.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>The Eye Test: What Would You Build Today?</h2>
+<p>When you buy glasses, you take an eye test. This was ours: with everything you have built since September, what would you build for that same editor today? The answers came from different minds and kept connecting.</p>
+<ul class="pt">
+  <li><b>Akash: RAG plus a fine-tuned model.</b> Specific, and the opposite of what the lens suggests, because it starts from the solution. He added a smart clause: if that was the problem we were solving. That "if" is the whole point.</li>
+  <li><b>Charu: define the atomic tasks first and sort them into buckets.</b> Exactly what I would do first today, and what I do every day with companies. I do not know every industry, but I can ask questions to find the atomic tasks, then ask how each is verified.</li>
+  <li><b>Shobhit: a rubric-based checklist of what qualifies as a good article.</b> Charu's answer leads straight to his.</li>
+  <li><b>Abhishek: map the process end to end, then its unit economics.</b> How often, how to verify, and how much it matters to the business.</li>
+  <li><b>Vineeth, Brajesh and Kandarp: define the verifiable tasks and bucket them.</b> Kandarp's version, run an MVP to define the verifier, recalls <a href="/c8/module-2/what-to-build/aarav-example">Discovery to MVP</a>, which came from what I did back then by hand.</li>
+</ul>
+<p>Put together: define the input and output, find the atomic tasks, ask whether each can be verified, bucket them, and write what a good article looks like. Then start from the left. The paper ran a 200-word column: that is a rule. One subject per article: a rule. What cannot be a rule but can be judged goes to the probabilistic box. What cannot be verified at all stays with a human.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="The editor's work sorted into three boxes, starting from the left. The first box, verified by rule, holds 200 words and one subject per article. The second, verified by judgment, holds the rubric for what a good article looks like. The third, not verifiable, stays with the editor. Arrows carry only what is left from one box to the next.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-det" x="20" y="62" width="200" height="130" rx="10"/>
+    <rect class="f-prob" x="280" y="62" width="200" height="130" rx="10"/>
+    <rect class="f-hum" x="540" y="62" width="200" height="130" rx="10"/>
+    <path class="arw" d="M226 127 H272" marker-end="url(#ah)"/>
+    <path class="arw" d="M486 127 H532" marker-end="url(#ah)"/>
+    <path class="arw c-act" d="M120 232 V200" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="120" y="26" class="m c-det">Deterministic</text>
+    <text x="120" y="49" class="xxs">verified by rule</text>
+    <text x="380" y="26" class="m c-prob">Probabilistic</text>
+    <text x="380" y="49" class="xxs">verified by judgment</text>
+    <text x="640" y="26" class="m c-hum">Human</text>
+    <text x="640" y="49" class="xxs">not verifiable</text>
+    <text x="120" y="118" class="xs">200 words</text>
+    <text x="120" y="148" class="xs">one subject</text>
+    <text x="380" y="118" class="xs">what a good</text>
+    <text x="380" y="148" class="xs">article looks like</text>
+    <text x="640" y="118" class="xs">what neither</text>
+    <text x="640" y="148" class="xs">can verify</text>
+    <text x="120" y="256" class="xs c-act">start here</text>
+    <text x="510" y="226" class="xxs c-mute">only what is left moves right</text>
+  </g>
+</svg>
+<figcaption>The same editor, with the lens on. The work is sorted before anything is built.</figcaption>
+</figure>
+<p class="pull">Write the rules first. What a rule cannot hold goes to judgment. What judgment cannot hold stays with the human, and only that.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>What Still Needs the Editor?</h2>
+<p>The second question was trickier: which part would still need a human editor?</p>
+<p>Vineeth said judgment. Others said the quality gate on the final output, or a human for whatever the probabilistic check cannot cover. Anupama put it most precisely: <b>the parts that cannot be verified by the rule-based or the judgment-based system.</b></p>
+<p>That is the whole of Module 3. Not agents, not fancy tools. If the third box did not exist, you could graduate today: you have the first principles of the first two, and can go as deep as your problem needs. The box verified by neither rule nor judgment is the one we have not discussed.</p>
+<p>It matters because <b>human attention</b> is the scarcest resource we have. We cannot spin up a hundred humans and let them go when the task is done. I learned this the hard way: in 2023 I played it very safe, and every output went back to the editor to recheck. If the human spends the same time as before, the system is not worth building.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 300" role="img" aria-label="Two rows. In 2023, the AI wrote a draft and every draft went to the editor to recheck, so 2 percent of time was saved. With the lens, a draft passes a rule, then a judgment, and only what neither can verify reaches the editor.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-prob" x="20" y="46" width="130" height="64" rx="10"/>
+    <path class="arw" d="M158 62 H602" marker-end="url(#ah)"/>
+    <path class="arw" d="M158 78 H602" marker-end="url(#ah)"/>
+    <path class="arw" d="M158 94 H602" marker-end="url(#ah)"/>
+    <rect class="f-hum" x="610" y="46" width="130" height="64" rx="10"/>
+    <path class="dash ink" d="M20 152 H740"/>
+    <rect class="f-prob" x="20" y="206" width="130" height="64" rx="10"/>
+    <rect class="f-det" x="220" y="206" width="120" height="64" rx="10"/>
+    <rect class="f-prob" x="410" y="206" width="130" height="64" rx="10"/>
+    <rect class="f-hum" x="610" y="206" width="130" height="64" rx="10"/>
+    <path class="arw" d="M158 222 H212" marker-end="url(#ah)"/>
+    <path class="arw" d="M158 238 H212" marker-end="url(#ah)"/>
+    <path class="arw" d="M158 254 H212" marker-end="url(#ah)"/>
+    <path class="arw" d="M348 230 H402" marker-end="url(#ah)"/>
+    <path class="arw" d="M348 246 H402" marker-end="url(#ah)"/>
+    <path class="arw c-act" d="M548 238 H602" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="20" y="28" class="xs l">In 2023</text>
+    <text x="85" y="84" class="xs c-prob">AI drafts</text>
+    <text x="380" y="46" class="xxs">every output goes back to recheck</text>
+    <text x="675" y="84" class="xs c-hum">the editor</text>
+    <text x="675" y="136" class="xxs">2% time saved</text>
+    <text x="20" y="186" class="xs l">With the lens</text>
+    <text x="85" y="244" class="xs c-prob">AI drafts</text>
+    <text x="280" y="244" class="xs c-det">a rule</text>
+    <text x="475" y="244" class="xs c-prob">judgment</text>
+    <text x="675" y="244" class="xs c-hum">the editor</text>
+    <text x="675" y="194" class="xxs c-act">only what is left</text>
+  </g>
+</svg>
+<figcaption>Same editor, same hours in the day. What changes is how much reaches them.</figcaption>
+</figure>
+<p class="pull">Some work cannot be verified by a rule or a judgment, and every minute a human spends there is the most expensive minute in the system. Module 3 designs everything around that scarce attention.</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Alex's Question: Derive Backwards From the Verifier</h2>
+<p>In the first Q&amp;A break, Alex pushed on the editor case: with this much data, wouldn't RAG be more expensive and less accurate than a fine-tuned model for trending articles?</p>
+<p>It depends on the verifier you write: what qualifies as a good article. Every architecture decision depends on that, which is why our first principles start from the <a href="/c8/module-2/lecture-01-orientation/notes#s05">Verifier's Law</a>. If I can write what makes a good article as rules, and the editors who will use the system approve them, I may not need RAG or fine-tuning at all. For one company the definition may truly need fine-tuning; for another, rules and judgment are enough. More than once, something I thought needed fine-tuning only needed a rubric compressed from enough examples, as in the second brain exercise.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 240" role="img" aria-label="Start by writing what good looks like. First ask if rules are enough. If yes, build that. If not, ask if rules plus judgment, a rubric, are enough. If yes, build that. Only if not, reach for RAG or fine-tuning.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-act" x="14" y="50" width="168" height="84" rx="10"/>
+    <rect class="f-det" x="228" y="50" width="140" height="84" rx="10"/>
+    <rect class="f-prob" x="414" y="50" width="140" height="84" rx="10"/>
+    <rect class="f-card" x="600" y="50" width="146" height="84" rx="10"/>
+    <path class="arw" d="M188 92 H220" marker-end="url(#ah)"/>
+    <path class="arw" d="M374 92 H406" marker-end="url(#ah)"/>
+    <path class="arw" d="M560 92 H592" marker-end="url(#ah)"/>
+    <path class="arw" d="M298 142 V186" marker-end="url(#ah)"/>
+    <path class="arw" d="M484 142 V186" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="98" y="86" class="xs c-act">What good</text>
+    <text x="98" y="112" class="xs c-act">looks like</text>
+    <text x="298" y="86" class="xs c-det">Rules</text>
+    <text x="298" y="112" class="xxs">enough?</text>
+    <text x="484" y="86" class="xs c-prob">+ a rubric</text>
+    <text x="484" y="112" class="xxs">enough?</text>
+    <text x="673" y="86" class="xs">RAG or</text>
+    <text x="673" y="112" class="xs">fine-tuning</text>
+    <text x="391" y="38" class="xxs c-mute">no</text>
+    <text x="577" y="38" class="xxs c-mute">no</text>
+    <text x="298" y="210" class="xxs">yes: build that</text>
+    <text x="484" y="210" class="xxs">yes: build that</text>
+    <text x="98" y="38" class="xxs">write this first</text>
+  </g>
+</svg>
+<figcaption>The technique comes last. The definition of good decides whether you need it.</figcaption>
+</figure>
+<p><b>Write what good looks like, and derive the solution backwards from there.</b> Not from the data you happen to have, or the technique you know.</p>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>The Bridge: Assignment 2 in One Picture</h2>
+<p>Rule and judgment are behind us; the human box is ahead. <a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a> stands on the bridge between them, and it is mandatory for everyone: code, no-code, entrepreneurship, career accelerator, and passive listeners too. It is also my answer to a question from our last discussion: how do you stay up to date once you graduate?</p>
+<p>It captures one practical judgment: is something I saved on the internet signal or noise for me? On the whiteboard, <b>green is you</b> with everything you have saved, <b>purple is what the LLM reads</b> (your North Star and how you judge), and <b>orange is the rule</b> that scores each pick. I did not write the rules myself: I let the LLM try to match my judgment, scored every attempt, and kept what it learned in a file.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 290" role="img" aria-label="A loop. You, in green, hold everything you have saved and mark what you used. The LLM, in purple, reads me.md, your North Star and how you judge, and picks. A rule, in orange, scores each pick against what you marked. The round is written into me.md, which the LLM reads next time.">
+  <g class="ln" filter="url(#wob)">
+    <use href="#person" transform="translate(66 46) scale(.62)" class="c-hum"/>
+    <rect class="f-prob" x="270" y="40" width="190" height="84" rx="10"/>
+    <rect class="f-det" x="560" y="40" width="180" height="84" rx="10"/>
+    <rect class="f-card" x="270" y="204" width="190" height="66" rx="10"/>
+    <path class="arw c-hum" d="M130 82 H262" marker-end="url(#ah)"/>
+    <path class="arw c-prob" d="M466 82 H552" marker-end="url(#ahv)"/>
+    <path class="arw c-det" d="M650 132 V237 H468" marker-end="url(#ahd)"/>
+    <path class="arw c-act" d="M365 196 V132" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="82" y="152" class="m c-hum">You</text>
+    <text x="82" y="176" class="xxs">all you have saved</text>
+    <text x="196" y="66" class="xxs">the list</text>
+    <text x="365" y="78" class="m c-prob">LLM</text>
+    <text x="365" y="104" class="xxs">which would I use?</text>
+    <text x="509" y="66" class="xxs">picks</text>
+    <text x="650" y="78" class="m c-det">A rule</text>
+    <text x="650" y="104" class="xxs">scores each pick</text>
+    <text x="365" y="234" class="mono">me.md</text>
+    <text x="365" y="257" class="xxs">how I judge</text>
+    <text x="560" y="224" class="xxs">the round, written in</text>
+    <text x="378" y="168" class="xxs c-act l">read next round</text>
+  </g>
+</svg>
+<figcaption>The LLM never changes. What it learned about you sits in a file.</figcaption>
+</figure>
+<p>Four files in all:</p>
+<table class="dials">
+  <tr><th>File</th><th>What it holds</th><th>Changes</th></tr>
+  <tr><td>me.md</td><td>Your North Star, and how you judge what you save</td><td>After every round</td></tr>
+  <tr><td>now.md</td><td>What you are working on this week, and the time you have</td><td>Every week</td></tr>
+  <tr><td>told.md</td><td>The rules it must always follow</td><td>Rarely</td></tr>
+  <tr><td>gaps.md</td><td>What it did, what you would have done, why, and the fix</td><td>Every time you use it</td></tr>
+</table>
+<p>The first three take about an hour. gaps.md takes the most time, and no, Anupama, it cannot be empty (<a href="#s11">Section 11</a> says why). Part 1 teaches it your judgment, Part 2 puts a harness on it, Part 3 connects it.</p>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>My North Star, and the Belief I Was Afraid to Write Down</h2>
+<p>me.md starts with your <a href="/c8/module-2/what-to-build/idea-to-app-notes#s02">North Star</a>, and it must be precise. Hand an LLM something vague and it fills the gaps with its own understanding, which is where hallucination comes from. Here is my North Star for the next 6 months.</p>
+<blockquote class="q9">By June 2027, I am the co-founder of 100xEngineers who teaches its live classes, taking C8 students from a written North Star to one AI system they ship and verify themselves by demo day, each one creating real-world impact.</blockquote>
+<p>Six months, because our work should not end with the cohort: the real output usually comes two to three months after the capstone. And real-world impact, because I do not want another demo built for validation on LinkedIn.</p>
+<p>Then how you judge what you save, and an honest disclosure. For almost 7 cohorts and three and a half years, whenever someone asked how I stay up to date, I said finding signal from noise is where human judgment lives. Unverifiable. The thing that made me valuable as an instructor.</p>
+<p>Doing this assignment myself, I found where that belief came from: fear. If I wrote it down, the skill would become a commodity and I would lose my credibility. That was false. Part of it can be written down, and now that it is, I feel more secure, not less. Copy it, clone it, teach with it. It is not the only thing that makes me who I am as an instructor; the assignment led me to deeper parts I have not found yet. Give it a true attempt. It can change your first brain, not just your second.</p>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>Three Rounds on My Own Bookmarks</h2>
+<p>To learn how you judge, it needs past data. I took my bookmarks on X, which anyone can check by date, and labeled each with one question: did I teach this?</p>
+<ul class="pt">
+  <li>A post saved on 12 October about Coinbase fine-tuning a small open model on internal data, beating frontier models at much lower cost: <b>taught</b>, in <a href="/c8/module-2/lecture-10-tool-calling-and-mcp/office-hour">an office hour on golden datasets</a>.</li>
+  <li>Aaron Levie of Box on agents choosing their own harness: <b>taught</b>.</li>
+  <li>Greg Isenberg on data as the last moat: <b>near</b>, I used the idea but not the post.</li>
+</ul>
+<p>(This is also why the curriculum keeps moving: same first principles, but what I saw on 12 October I taught three weeks later.)</p>
+<p>Then I pasted the list without my labels, gave the LLM my North Star, and asked which ones I would use. Plus 10 for a pick I taught, 0 for a near one, minus 1 for one I never used. After each round I told it what it missed and why, and the round went into me.md. Feedback plus a score works better with large models; with a small model the score alone works fine.</p>
+<table class="dials">
+  <tr><th>Round</th><th>Score</th><th>What happened</th></tr>
+  <tr><td>Round 1</td><td>minus 2 of 10</td><td>Picked things I never used, and missed the one post I taught</td></tr>
+  <tr><td>Round 2</td><td>10 of 40</td><td>One match; missed three posts I taught</td></tr>
+  <tr><td>Round 3</td><td>20 of 20</td><td>Matched both posts I taught</td></tr>
+</table>
+<p>Each round had ten saves, and the top score is 10 for each post I went on to teach. I do not celebrate it: a real version needs 200 or 300 examples. What matters is the direction. (The <a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example#s04">worked example page</a> also runs the North Star alone on the same lists, and most of the climb came from the North Star and easier lists. Report your bars as they came.)</p>
+<p>What it wrote about how I judge:</p>
+<ul class="pt">
+  <li>I save things that connect to what I am teaching C8 right now, like harnesses, evals, agent memory and data.</li>
+  <li>I use papers, benchmarks and explainers that give me a clear idea to hand students, not product launches or marketplace news.</li>
+  <li>I skip design tools, subagent advice and general productivity tips that don't tie to a lesson.</li>
+  <li>I save posts about reading and checking AI-written code myself, because I teach that skipping understanding builds debt.</li>
+</ul>
+<p>Not my whole judgment, but I agree with every line. It can apply these to the next batch and keep improving with my feedback: the <b>continual learning</b> trajectory. So I changed my stance. Part of how I find signal from noise is now verifiable.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>now.md and told.md: Owning the Memory</h2>
+<p>now.md is three lines: what you are working on this week, the one thing you must finish, the time you have each day. Mine: this lecture and Module 3; my own Assignment 2 as your worked example; 20 minutes a day, because last week was packed. With it, the LLM knew my priority, and I moved faster.</p>
+<p>told.md holds the rules your second brain must always follow. You have already told your chat app most of them. I ran <a href="/c8/module-2/lecture-16-deriving-harness-engineering/card#s06">the prompt from the assignment</a> live in ChatGPT and it listed rules I never wrote: never use em dashes, minimum sufficient words, simple English, no unnecessary introductions. It inferred them from my conversations. Keep what is true and still wanted. Mine includes "never put a deadline on a lecture day", because I teach every weekend and anything due that day slips.</p>
+<p>That is the point. ChatGPT's memory is its interpretation of what I want, and I do not control it or even agree with all of it: sometimes I want bold and chaotic, not calm. Most apps manage the memory layer for you. These files take that control back, and because they are just files, they work with Gemini, OpenAI, Claude or a local model.</p>
+<p class="pull">Memory an app keeps for you is its interpretation of you. Memory you keep in files is yours: you can read it, test it, fix it, and take it to any model.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>gaps.md: Where the Judgment Moves</h2>
+<p>gaps.md is the most important file of all. It is what you find when the brain performs a real task using all three files. Mine:</p>
+<blockquote class="q9">Here is what I saved today; pick the one most worth my time given my North Star and now.md; say why in one line and name the line in my files that decided it; if none, say none.</blockquote>
+<p>Every gap captures four things:</p>
+<ul class="pt">
+  <li><b>What it did.</b> Its pick, and how it judged.</li>
+  <li><b>What you would have done.</b> Your pick.</li>
+  <li><b>Why.</b> Your reasoning, in your words. This is what it learns from.</li>
+  <li><b>The fix.</b> What should change, and in which file.</li>
+</ul>
+<p>One of mine: it picked number 14 and missed number 1, a post about personally reviewing all AI-written code. I taught that idea on 10 October in <a href="/c8/module-2/lecture-06-databases-and-domain-modelling/notes#s02">Lecture 6</a>, so the fix went into me.md as the fourth line in <a href="#s09">Section 9</a>. That line exists only because of the gap. Another: it skipped an AEO (answer engine optimization) post I had used with Sai in an office hour. That fix is still open.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 300" role="img" aria-label="One of my gaps. What it did: picked number 14. What I would have done: pick number 1 too. Why: I taught that idea in Lecture 6. The fix: one new line in me.md. The fix goes back to the file, and the next answer reads it.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-prob" x="20" y="50" width="160" height="96" rx="10"/>
+    <rect class="f-hum" x="206" y="50" width="160" height="96" rx="10"/>
+    <rect class="f-hum" x="392" y="50" width="160" height="96" rx="10"/>
+    <rect class="f-act" x="578" y="50" width="162" height="96" rx="10"/>
+    <rect class="f-card" x="286" y="216" width="188" height="60" rx="10"/>
+    <path class="arw c-act" d="M659 154 V246 H482" marker-end="url(#ahc)"/>
+    <path class="arw" d="M278 246 H100 V154" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="100" y="36" class="xs c-prob">What it did</text>
+    <text x="286" y="36" class="xs c-hum">What I'd have done</text>
+    <text x="472" y="36" class="xs c-hum">Why</text>
+    <text x="659" y="36" class="xs c-act">The fix</text>
+    <text x="100" y="94" class="xs">picked</text>
+    <text x="100" y="120" class="xs">number 14</text>
+    <text x="286" y="94" class="xs">picked</text>
+    <text x="286" y="120" class="xs">number 1 too</text>
+    <text x="472" y="94" class="xs">I taught it</text>
+    <text x="472" y="120" class="xs">in Lecture 6</text>
+    <text x="659" y="94" class="xs">one new line</text>
+    <text x="659" y="120" class="xs">in me.md</text>
+    <text x="380" y="252" class="mono">me.md</text>
+    <text x="190" y="270" class="xxs">the next answer reads it</text>
+  </g>
+</svg>
+<figcaption>One gap, four lines. The why is in your words, and it ends up in a file.</figcaption>
+</figure>
+<p>All of it is manual, on purpose: this is where judgment moves from your first brain to your second. And the task can change. Tomorrow it can be an article, an email, or your capstone, from the same files.</p>
+</section>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Parts 2 and 3: A Harness, Then Connect It</h2>
+<p><b><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card#part2">Part 2</a> puts a harness on the brain</b> so it can act in the real world: for me, designing a lecture or reviewing a submission. Same principles as <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes#s10">Lecture 16</a>: tools, the second brain as memory, retrieval and evals, the system that took <a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">our bench</a> from 3 to 17 out of 18 with the same model. This week I will use my brain to design the next session and commit how it evolves so you can watch. With three files it will give me a terrible lesson plan; I will tell it why. I still hold a soft belief that I cannot write the criteria of a good lecture. This is a live experiment to see if the LLM falsifies it.</p>
+<p>Good job, I note it; bad job, I give the reason. That is what reinforcement learning from human feedback (RLHF) used to look like, done at the harness level without changing the model: <b>reinforcement learning of the harness</b>.</p>
+<p><b><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card#part3">Part 3</a> connects it</b> to everything you use. The agent I am testing reads my calendar, my email and the LMS, and my weekly to-dos are something it helps me finish, not a list I track. These files are the <b>minimal viable brain</b>. You can grow it into a wiki, but I start small because I can verify every part; a wiki is something the LLM controls. If your IT team blocks these models at work, run the same files on a local model: I use Ollama and Hermes. And you only need the four files; everything else in <a href="https://github.com/Siddhant-Goswami/second-brain-example" target="_blank" rel="noopener">my repository</a> is an artifact of the process.</p>
+<p>This is a different approach from <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener">Andrej Karpathy's LLM wiki</a>, and I have not found the same idea anywhere. I am writing research on continual learning harnesses that improve with minimal human intervention, and I am happy to co-author it with anyone who runs this experiment with me.</p>
+</section>
+
+<section class="s" id="s13"><h2><span class="n">13</span>The Last Mountain: List What You Think Is Unverifiable</h2>
+<p>Every Module 3 lecture follows one series: take what is in your second brain, use it for a task, and measure it against a human. All to answer Anupama's line: which parts of your job, or of the road to your North Star, cannot be verified by rule or judgment?</p>
+<p>It is harder than it sounds. It took me almost 9 cohorts to understand what is verifiable, and I still do not fully understand it. What I do have is a method: the scientific discovery process from <a href="/c8/module-2/what-to-build/assignment-1">Assignment 1</a>. What you think is verifiable, or not, is an assumption. Test it. The more of the human box moves into the other two, the less time a human spends in the loop. Verifiability comes first.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 250" role="img" aria-label="Two bars, each split into rule, judgment and human. In the first, what you believe today, the human part is the largest. In the second, after you test it, rule and judgment have grown and the human part is small. An arrow shows the human part shrinking.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-det" x="20" y="46" width="130" height="58" rx="6"/>
+    <rect class="f-prob" x="156" y="46" width="150" height="58" rx="6"/>
+    <rect class="f-hum" x="312" y="46" width="428" height="58" rx="6"/>
+    <rect class="f-det" x="20" y="170" width="236" height="58" rx="6"/>
+    <rect class="f-prob" x="262" y="170" width="280" height="58" rx="6"/>
+    <rect class="f-hum" x="548" y="170" width="192" height="58" rx="6"/>
+    <path class="arw c-act" d="M420 112 L534 162" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="20" y="32" class="xs l">What you believe today</text>
+    <text x="85" y="81" class="xs c-det">rule</text>
+    <text x="231" y="81" class="xs c-prob">judgment</text>
+    <text x="526" y="81" class="xs c-hum">only a human can judge this</text>
+    <text x="20" y="156" class="xs l">After you test it</text>
+    <text x="138" y="205" class="xs c-det">rule</text>
+    <text x="402" y="205" class="xs c-prob">judgment</text>
+    <text x="644" y="205" class="xs c-hum">human</text>
+    <text x="520" y="136" class="xxs c-act l">test one belief at a time</text>
+  </g>
+</svg>
+<figcaption>Every belief you falsify moves a piece of the human box to the left.</figcaption>
+</figure>
+<p class="pull">List the things you believe are unverifiable in your work today. Then try to falsify one with the Assignment 2 loop. I believed finding signal from noise was unverifiable, and this exercise falsified it.</p>
+</section>
+
+<section class="s" id="s14"><h2><span class="n">14</span>From the Q&amp;A</h2>
+<ul class="pt">
+  <li><b>Is Module 3 about automating updates to the .md files? (Prateek)</b> Correct, but limiting. It is a continuously improving harness that pulls more judgment from your first brain into your second, so you can scale yourself and delegate the verifiable part of your job. The wrappers that survived (Perplexity, Cursor, Lovable) kept improving the system around the model. So far you have been improving it. Module 3 asks whether the harness can improve itself: <b>recursive self-improvement</b>.</li>
+  <li><b>Many interests: one brain or several? (Prateek)</b> One brain, structured by North Star, as long as one identity holds them; identity as a layer of the second brain comes in Module 3. Split only if output quality suffers. And start with one thing: I tried a brain that knows everything on day one, and failed. Crack the self-improving loop first. That is my assumption, not yet evidence.</li>
+  <li><b>I barely scroll or bookmark.</b> Use your browser history. Or use this cohort as your source: which lectures were useful to you, and why? Anupama's suggestion: start with the 100x content.</li>
+  <li><b>My job is not tied to my North Star.</b> The North Star is a proxy for a clear, verifiable goal: the clearer the goal, the easier to verify and automate. Write another file with another North Star; it is all just files.</li>
+  <li><b>How will it prioritize many tasks?</b> That is what the North Star is for. These questions are your brain predicting whether this is worth your time; you only find out by doing it. Even at worst, you learn to build self-improving systems around a model, the most active research area at every lab.</li>
+  <li><b>I used the older version. Redo it? (Akash)</b> No. I made small changes after doing it myself as a student; the four files and the principles are the same.</li>
+  <li><b>Office hour on fine-tuning? (Sai)</b> You only learn fine-tuning by doing it, so I would rather run a practice session together than another lecture.</li>
+  <li><b>Will you cover skills.md? (Abhishek)</b> It applies what we derived in the memory lectures. We will run an office hour on turning a workflow into a skill file and solving one problem end to end, code and no-code together.</li>
+</ul>
+</section>
+
+<section class="s" id="s15"><h2><span class="n">15</span>The Calendar for Module 3</h2>
+<table class="dials">
+  <tr><th>Date</th><th>What happens</th></tr>
+  <tr><td>Thu 17 Dec</td><td>Soft deadline: a first version of Assignment 2</td></tr>
+  <tr><td>Fri 18 and Sat 19 Dec</td><td>Module 3 opens: the self-improving loop, our human input one step out</td></tr>
+  <tr><td><b>Sun 20 Dec</b></td><td><b>Assignment 2 deadline, on the LMS</b></td></tr>
+  <tr><td>Tue 22 Dec</td><td>Request for problem statements, capstone criteria, custom capstone form</td></tr>
+  <tr><td>25 Dec to 1 Jan</td><td>Holidays: no lectures, the team is off</td></tr>
+  <tr><td>Sat 2 Jan</td><td>Module 3 lecture</td></tr>
+  <tr><td>Thu 7 Jan</td><td>Due: custom capstone problem statements (feedback from 2 Jan)</td></tr>
+  <tr><td>Fri 8 and Sat 9 Jan</td><td>Module 3 lectures</td></tr>
+  <tr><td>Thu 14 Jan</td><td>Final lock for every capstone problem statement</td></tr>
+  <tr><td>Fri 15 Jan</td><td>Final lecture, then the 3-day final hackathon</td></tr>
+  <tr><td>Around 15 to 16 Feb</td><td>Capstone submission, 30 days after the lock</td></tr>
+  <tr><td>Sun 7 Mar</td><td>Demo Day and graduation, offline in Bangalore</td></tr>
+</table>
+<ul class="pt">
+  <li><b>The request for problem statements</b> works like YC's Request for Startups: problems our mentors and instructors would back you on. Pick one only if it fits your North Star. I hope most of you go custom, because that is where you get the most out of this; use the holidays to think about it.</li>
+  <li><b>The hackathon</b> is built for three days of real progress on your capstone. Since we added it in Cohort 6, completion went up, and those who attempt it are more likely to make the top 10.</li>
+  <li><b>Demo Day</b> has 10 slots, for a small curated audience; last time a CRM project got the marketing head of Zoho in the room, and founders come to hire. Book tickets early, and come even if you are not pitching.</li>
+</ul>
+<h3>Terms we derived (not defined)</h3>
+<table class="dials terms">
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Three boxes</td><td>The process, split by how it is verified: deterministic (by rule), probabilistic (by judgment), human (not verifiable).</td></tr>
+  <tr><td>Lens</td><td>A mental model you put on any problem to see what you otherwise could not.</td></tr>
+  <tr><td>Atomic task</td><td>The smallest unit of work with its own input and output, small enough to ask how it is verified.</td></tr>
+  <tr><td>Start from the left</td><td>Write the rules first; move to judgment only what rules cannot hold.</td></tr>
+  <tr><td>Human attention</td><td>The scarcest resource in the system, and what Module 3 designs around.</td></tr>
+  <tr><td>Signal from noise</td><td>The judgment of what is worth your time; the one Assignment 2 captures.</td></tr>
+  <tr><td>Minimal viable brain</td><td>me.md, now.md and told.md: the smallest set of files that lets an LLM act like you.</td></tr>
+  <tr><td>Gap</td><td>What the brain did, what you would have done, why, and the fix.</td></tr>
+  <tr><td>Owned memory</td><td>Memory in files you can read, test, fix and move, instead of memory an app manages for you.</td></tr>
+  <tr><td>Continual learning</td><td>Getting better from feedback over time, without retraining the model.</td></tr>
+  <tr><td>Reinforcement learning of the harness</td><td>Scoring and feedback, as in RLHF, applied to the files around the model instead of its weights.</td></tr>
+  <tr><td>Recursive self-improvement</td><td>A harness that improves itself, with the human one step further out.</td></tr>
+</table>
+</section>
+
+<section class="s" id="s16"><h2><span class="n">16</span>Action Block: Before Friday 18 December</h2>
+<p>The first two lectures of Module 3 run on your files. Arrive having done this:</p>
+<ol>
+  <li><b>Write your four files by Thursday.</b> A North Star someone else could check, now.md, told.md pulled from the app you use most, and gaps.md with at least one real gap. Hand in on the LMS by Sunday 20 December.</li>
+  <li><b>Run three rounds and report the bars as they came.</b> Plus 10, 0, minus 1, and the why under every miss.</li>
+  <li><b>Use it for one real task</b> from your job or your North Star, and log every miss in gaps.md.</li>
+  <li><b>Write your unverifiable list.</b> Three things you believe only a human can judge in your work. Try to falsify one before the first lecture.</li>
+  <li><b>Lock your calendar</b>: 18 and 19 December, 22 December, 7 and 14 January, the hackathon from 15 January, and Demo Day on 7 March.</li>
+</ol>
+<p><a class="btn" href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Open Assignment 2</a></p>
+<p><i>Write down what you think only you can judge. Then test it.</i></p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2: signal from noise</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example">My own Assignment 2, start to end</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes: connecting the dots</a></li>
+  <li><a href="/c8/module-2/lecture-15-building-a-second-brain/notes">Lecture 15 notes: from search to understanding</a></li>
+  <li><a href="/c8/module-2/lecture-01-orientation/notes">Lecture 1 notes: the verifier is the job</a></li>
+  <li><a href="/#A2">Curriculum map</a></li>
+</ul></nav>
+
+<p class="sig"><small>Next: Friday 18 December, Module 3 opens with the self-improving loop.</small></p>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 2 · The bridge to Module 3 and Assignment 2 · Both tracks</span><a href="/#A2">Curriculum map</a></div></footer>
+</body>
+</html>

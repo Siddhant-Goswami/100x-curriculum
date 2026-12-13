@@ -44,6 +44,17 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "What a good one has"
 - see "0%, 25%, 100%"
 
+## The bridge lecture notes open from Assignment 2 and from the map (13 Dec)
+- open /c8/module-2/lecture-16-deriving-harness-engineering/card
+- press "Read the notes"
+- see "The Editor's Last Line"
+- see "Assignment 2 deadline, on the LMS"
+- don't see "Lecture script"
+- open /#A2
+- press "Code"
+- press "Lecture notes, 12 Dec"
+- see "Bridge to Module 3"
+
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - see "Set the test"
