@@ -60,7 +60,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 ## The calendar opens from the map, and both show the same dates (17 Dec)
 - open /c8/calendar
 - see "Capstone due"
-- see "Sat 20 Feb"
+- see "Sun 21 Feb"
 - see "Sun 7 Mar"
 - see "Write any job as a loop"
 - open /#M3
@@ -71,7 +71,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - press "Open the calendar"
 - see "From here to Demo Day"
 - open /#cap
-- see "Due Sat 20 Feb"
+- see "Due Sun 21 Feb"
 
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
