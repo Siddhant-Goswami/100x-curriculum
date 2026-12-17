@@ -60,6 +60,16 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
 .ev.past{opacity:.5}
 .ev.on{background:var(--bg2)}
 
+.todo{list-style:none;margin:0;padding:0;max-width:640px}
+.todo label{display:grid;grid-template-columns:22px 118px 1fr;gap:0 10px;align-items:start;padding:9px 8px;border-radius:8px;cursor:pointer;font:500 15px/22px var(--sans)}
+.todo label:hover{background:var(--bg2)}
+.todo input{width:18px;height:18px;margin:2px 0 0;accent-color:#167A44;cursor:pointer}
+.todo .by{font:500 13.5px/22px var(--sans);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.todo small{display:block;font:400 13.5px/19px var(--sans);color:var(--ink2)}
+.todo input:checked~span{color:var(--ink3);text-decoration:line-through}
+.todo input:checked~span small{text-decoration:none}
+.more .n{font:500 13px var(--sans);color:var(--ink2)}
+
 @media (max-width:860px){
   .plan{columns:1}
   .cal .pr{display:none}
@@ -74,6 +84,9 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   button.day.split span:last-child{margin:0;width:auto}
   .top nav a+a{display:none}
   .ev{padding-left:0;padding-right:0}
+  .todo label{grid-template-columns:22px 1fr;padding-left:0;padding-right:0}
+  .todo .by{grid-column:2}
+  .todo label>span:last-child{grid-column:2}
   .plan h3{padding-left:0}
 }
 @media print{
@@ -81,7 +94,7 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   :root,:root[data-theme="dark"]{--bg:#fff;--bg2:#EDEBE5;--card:#fff;--ink:#1B1B1B;--ink2:#4A4A4A;--ink3:#777;--line:#DDD;--line2:#CCC;--det:#D98E00;--hum:#1E9B57;--coral:#F2603C}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff}
-  .top,footer,.pr,.ev a,.tag,.more{display:none!important}
+  .top,footer,.pr,.ev a,.tag,.more,.todo{display:none!important}
   .cal{padding:0;max-width:none}
   .cal h1{font-size:18px}.cal .hd{margin-bottom:6px}.key{font-size:10px}
   .day{height:8.2mm;padding:2px 5px}.wk{margin-bottom:2px}.wk,.dow{gap:2px}.day i{font-size:9.5px}.day span{font-size:9.5px}
@@ -104,6 +117,8 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   <div id="wall" role="group" aria-label="Calendar, December to March"></div>
   <div class="more"><h2>What each date is</h2><button class="pr" type="button" onclick="print()">Print or save as PDF</button></div>
   <div class="plan" id="plan" data-nolink></div>
+  <div class="more"><h2>Your checklist</h2><span class="n" id="todoN" aria-live="polite"></span></div>
+  <ol class="todo" id="todo" data-nolink></ol>
   <noscript><p>This calendar needs JavaScript. Key dates: Assignment 2 due Sun 20 Dec, capstone problem locked Thu 14 Jan, hackathon 15 to 18 Jan, capstone due Sun 21 Feb, Demo Day Sun 7 Mar.</p></noscript>
 </main>
 <script>
@@ -144,6 +159,22 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   }
   document.getElementById('wall').innerHTML=out;
   document.getElementById('key').innerHTML=[['lec','Lecture'],['due','Due'],['out','Released'],['hack','Hackathon'],['build','Build time'],['hol','Holiday'],['demo','Demo Day']].map(function(x){ return '<span class="'+x[0]+'">'+x[1]+'</span>'; }).join('');
+
+  /* the checklist: what a learner has to do, and by when. Ticks stay on this device. */
+  var TODO=[
+    ['block','Today','Block the six lecture days','18 and 19 Dec, 2, 8, 9 and 15 Jan.'],
+    ['a2','2026-12-20','Hand in Assignment 2','On the LMS. It unlocks Module 3.'],
+    ['pick','2027-01-07','Choose your capstone problem','From our list on 22 Dec, or hand in your own by this date.'],
+    ['lock','2027-01-14','Lock your capstone problem','No changes after this.'],
+    ['hack','2027-01-15','Keep 15 to 18 Jan free','The hackathon, Fri 9 PM to Mon 9 PM IST.'],
+    ['cap','2027-02-21','Hand in your capstone',''],
+    ['travel','2027-03-07','Be in Bangalore for Demo Day','Book your travel early.']
+  ], KEY='c8-cal-todo', done={}; try{ done=JSON.parse(localStorage.getItem(KEY))||{}; }catch(x){}
+  var tl=document.getElementById('todo');
+  tl.innerHTML=TODO.map(function(t){ return '<li><label><input type="checkbox" data-k="'+t[0]+'"'+(done[t[0]]?' checked':'')+'><span class="by">'+(t[1]==='Today'?'Today':'By '+fmt(day(t[1])))+'</span><span>'+t[2]+(t[3]?'<small>'+t[3]+'</small>':'')+'</span></label></li>'; }).join('');
+  function count(){ document.getElementById('todoN').textContent=tl.querySelectorAll('input:checked').length+' of '+TODO.length+' done'; }
+  tl.addEventListener('change',function(ev){ done[ev.target.dataset.k]=ev.target.checked; try{ localStorage.setItem(KEY,JSON.stringify(done)); }catch(x){} count(); });
+  count();
 
   /* press a day: its line lights up, and the other way round */
   function light(ids,scroll){

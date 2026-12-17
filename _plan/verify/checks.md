@@ -61,6 +61,8 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /c8/calendar
 - see "Capstone due"
 - see "Sun 21 Feb"
+- see "Your checklist"
+- see "Hand in your capstone"
 - see "Sun 7 Mar"
 - see "Write any job as a loop"
 - open /#M3
