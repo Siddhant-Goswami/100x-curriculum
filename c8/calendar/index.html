@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C8 calendar: from here to Demo Day | 100xEngineers</title>
+<meta name="description" content="Cohort 8, 17 December 2026 to 7 March 2027 on one page: the six Module 3 lectures, every hand-in, the hackathon, the capstone and Demo Day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<script src="/c8/docs.js"></script>
+<script src="/c8/calendar/dates.js"></script>
+<script src="/analytics.js" defer></script>
+<style>
+/* One page: the list on the left is the plan, the wall calendar on the right is its shape. Each lights up the other. On a phone the list leads. */
+.top .in{max-width:1200px}
+.cal{max-width:1200px;margin:0 auto;padding:28px 16px 48px}
+.cal h1{font:500 clamp(26px,3.4vw,36px)/1.15 var(--sans);letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.cal .dek{margin:0;color:var(--ink2);font-size:16px;line-height:1.5}
+.cal .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.cal .pr{flex:none;font:500 13px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:9px 14px;cursor:pointer}
+.cal .pr:hover{border-color:var(--ink3)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+
+.plan{list-style:none;margin:0;padding:0}
+.plan .grp{font:500 13px var(--sans);color:var(--ink2);padding:12px 10px 4px;border-bottom:1px solid var(--line)}
+.plan .grp:first-child{padding-top:0}
+.ev{display:grid;grid-template-columns:130px 1fr;gap:0 12px;padding:5px 10px;margin:0;border-radius:8px;position:relative}
+.ev .when{font:500 13.5px/21px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap;display:flex;gap:8px}
+.ev .when::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--k);border:1.5px solid var(--kb,var(--k));margin-top:5.5px;box-sizing:border-box}
+.ev>div{font-size:15px;line-height:21px}
+.ev b{font:500 15px/21px var(--sans);margin-right:8px}
+.ev p{margin:0;font-size:13.5px;line-height:19px;color:var(--ink2)}
+.ev a{color:inherit}
+.ev .tag{display:inline-block;font:500 12px/1 var(--sans);padding:4px 7px;border-radius:6px;background:var(--coral-soft);color:var(--coral-ink);vertical-align:1px;white-space:nowrap}
+.ev.past{opacity:.5}
+.ev.on{background:var(--bg2)}
+.lec{--k:#167A44;--kt:#fff}
+.due{--k:var(--ink);--kt:var(--bg)}
+.out,.soft{--k:var(--card);--kb:var(--ink);--kt:var(--ink)}
+.soft{--kb:var(--ink3);--kt:var(--ink2)}
+.hol{--k:var(--bg2);--kb:var(--line2);--kt:var(--ink2)}
+.hack{--k:var(--det);--kt:#1B1B1B}
+.build{--k:var(--det-soft);--kb:var(--line2);--kt:var(--det-ink)}
+.demo{--k:var(--coral);--kt:#1B1B1B}
+
+.wall{position:sticky;top:68px}
+.wk,.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow span{font:500 12px var(--sans);color:var(--ink2);text-align:center;padding-bottom:6px}
+.wk{margin-bottom:4px}
+.day{min-height:52px;border-radius:7px;border:1px solid var(--line);background:transparent;padding:5px;font:500 12px/1.2 var(--sans);color:var(--ink2);text-align:left;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.day i{font:500 12px/1.2 var(--mono);font-style:normal}
+.day span{font:500 11px/1.18 var(--sans)}
+button.day{cursor:pointer;background:var(--k);border-color:var(--kb,var(--k));color:var(--kt)}
+button.day.split{background:linear-gradient(#167A44 60%,var(--det) 60%);border-color:#167A44;color:#fff;justify-content:space-between;gap:2px;min-height:60px}
+button.day.split span:last-child{color:#1B1B1B;margin-top:auto}
+button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.day.past{opacity:.5}
+.day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--coral);opacity:1}
+.key{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:12px;font:13px var(--sans);color:var(--ink2)}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);border:1.5px solid var(--kb,var(--k));box-sizing:border-box;margin-right:6px;vertical-align:-1px}
+
+@media (max-width:860px){
+  .cols{grid-template-columns:minmax(0,1fr);gap:30px}
+  .wall{position:static}
+  .cal .pr{display:none}
+}
+@media (max-width:560px){
+  .day{min-height:44px;align-items:center;justify-content:center;padding:2px}
+  .day span{display:none}
+  .top nav a+a{display:none}
+  .day i{white-space:nowrap;font-size:11px}
+  button.day.split{min-height:44px;justify-content:center}
+  .ev{grid-template-columns:126px 1fr;padding-left:0;padding-right:0}
+  .plan .grp{padding-left:0}
+}
+@media print{
+  @page{size:A4 landscape;margin:9mm}
+  :root,:root[data-theme="dark"]{--bg:#fff;--bg2:#EDEBE5;--card:#fff;--ink:#1B1B1B;--ink2:#4A4A4A;--ink3:#777;--line:#DDD;--line2:#CCC;--det:#D98E00;--hum:#1E9B57;--coral:#F2603C}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .top,footer,.pr,.ev a,.tag{display:none!important}
+  .cal{padding:0;max-width:none}
+  .cal h1{font-size:20px;margin:0}.cal .dek{font-size:11px}.cal .hd{margin-bottom:8px}
+  .cols{grid-template-columns:1fr 1.1fr;gap:20px}
+  .wall{position:static}
+  .ev{padding:2px 0;grid-template-columns:100px 1fr}.ev>div{font-size:11.5px;line-height:14px}.ev b{font-size:11.5px;line-height:14px}.ev p{font-size:10px;line-height:13px}.ev .when{font-size:10px;line-height:14px}.ev .when::before{width:8px;height:8px;margin-top:3px}
+  .plan .grp{padding:4px 0 1px;font-size:10.5px}
+  .day,button.day.split{min-height:38px;padding:3px 4px}.wk{margin-bottom:3px}.wk,.dow{gap:3px}.day i{font-size:9.5px}.day span{font-size:9px}
+  .dow span{font-size:9.5px;padding-bottom:2px}.key{font-size:10px;margin-top:6px}
+  .past,.day.past{opacity:1}.day.today{box-shadow:none}.ev.on{background:none}button.day.on{outline:none}
+}
+</style>
+</head>
+<body data-page="c8-calendar">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 calendar</span></a>
+  <nav aria-label="Pages"><a href="/">Curriculum map</a><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+<main class="cal">
+  <div class="hd">
+    <div><h1>From here to Demo Day</h1><p class="dek">Six lectures, one capstone, and the dates to keep free.</p></div>
+    <button class="pr" type="button" onclick="print()">Print or save as PDF</button>
+  </div>
+  <div class="cols">
+    <ol class="plan" id="plan" data-nolink></ol>
+    <div class="wall" id="wall" role="group" aria-label="Calendar, December to March"></div>
+  </div>
+  <noscript><p>This calendar needs JavaScript. Key dates: Assignment 2 due Sun 20 Dec, capstone problem locked Thu 14 Jan, hackathon 15 to 18 Jan, capstone due Sat 20 Feb, Demo Day Sun 7 Mar.</p></noscript>
+</main>
+<script>
+(function(){
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function day(s){ var p=s.split('-'); return new Date(+p[0],p[1]-1,+p[2]); }
+  function fmt(d){ return WD[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]; }
+  function gap(a,b){ return Math.round((b-a)/864e5); }
+  /* ?now=YYYY-MM-DD shows the page as it will look on that day, as on the map */
+  var q=new URLSearchParams(location.search).get('now'), n=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?day(q):new Date(), today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  var E=C8_DATES.map(function(e,i){ e.i=i; e.a=day(e.date); e.b=e.end?day(e.end):e.a; return e; });
+  var now=E.filter(function(e){ return e.b>=today&&e.kind!=='hol'&&e.kind!=='build'; })[0];
+
+  /* the list */
+  var GROUPS=[['2026-12-17','Module 3 opens'],['2026-12-22','Pick your capstone problem'],['2027-01-02','Finish the lectures'],['2027-01-15','Build your capstone'],['2027-03-07','Show it']], html='', gi=0;
+  E.forEach(function(e){
+    /* the last group boundary sits between the final lecture and the hackathon, which share a day */
+    if(gi<GROUPS.length && e.a>=day(GROUPS[gi][0]) && !(gi===3 && e.kind!=='hack')) html+='<li class="grp">'+GROUPS[gi++][1]+'</li>';
+    var when=e.end ? (e.a.getMonth()===e.b.getMonth()? e.a.getDate() : e.a.getDate()+' '+MO[e.a.getMonth()])+' to '+e.b.getDate()+' '+MO[e.b.getMonth()] : fmt(e.a), g=gap(today,e.a);
+    var tag=e!==now?'':g<=0?(e.end&&gap(today,e.b)>0?'On now':'Today'):g===1?'Tomorrow':'In '+g+' days';
+    html+='<li class="ev '+e.kind+(e.b<today?' past':'')+'" data-i="'+e.i+'"><span class="when">'+when+'</span><div><b>'+e.t+'</b>'+(tag?'<span class="tag">'+tag+'</span>':'')+'<p>'+(e.m?'Lecture '+e.m+'. ':'')+e.note+(e.href?' <a href="'+e.href+'">'+e.link+'</a>':'')+'</p></div></li>';
+  });
+  document.getElementById('plan').innerHTML=html;
+
+  /* the wall: Monday-first weeks, 14 Dec to 7 Mar */
+  var out='<div class="dow" aria-hidden="true">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(x){ return '<span>'+x+'</span>'; }).join('')+'</div>';
+  for(var w=day('2026-12-14'), last=day('2027-03-07'); w<=last; w=new Date(w.getFullYear(),w.getMonth(),w.getDate()+7)){
+    var row='';
+    for(var k=0;k<7;k++){
+      var d=new Date(w.getFullYear(),w.getMonth(),w.getDate()+k), on=E.filter(function(e){ return e.a<=d&&d<=e.b; }), e=on[0];
+      var cls=(d<today?' past':'')+(+d===+today?' today':''), num='<i>'+d.getDate()+(d.getDate()===1||(k===0&&+w===+day('2026-12-14'))?' '+MO[d.getMonth()]:'')+'</i>';
+      if(!e){ row+='<div class="day'+cls+'">'+num+'</div>'; continue; }
+      row+='<button type="button" class="day '+(on.length>1?'split':e.kind)+cls+'" data-i="'+on.map(function(x){ return x.i; }).join(' ')+'" aria-label="'+fmt(d)+': '+on.map(function(x){ return x.t; }).join(', ')+'">'+num+''+on.map(function(x){ return x.kind==='build'&&+d!==+x.a ? '' : '<span>'+x.s+'</span>'; }).join('')+'</button>';
+    }
+    out+='<div class="wk">'+row+'</div>';
+  }
+  document.getElementById('wall').innerHTML=out+'<div class="key">'+[['lec','Lecture'],['due','Hand-in or lock'],['out','Released'],['hack','Hackathon'],['build','Build time'],['hol','Holiday'],['demo','Demo Day']].map(function(x){ return '<span class="'+x[0]+'">'+x[1]+'</span>'; }).join('')+'</div>';
+
+  /* press a day: its line lights up, and the other way round */
+  function light(ids,scroll){
+    document.querySelectorAll('[data-i]').forEach(function(x){ x.classList.toggle('on', x.dataset.i.split(' ').some(function(i){ return ids.indexOf(i)>=0; })); });
+    if(scroll){ var li=document.querySelector('.ev.on'), r=li.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight) li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+  }
+  document.getElementById('wall').addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(b) light(b.dataset.i.split(' '),true); });
+  document.getElementById('plan').addEventListener('mouseover',function(ev){ var l=ev.target.closest('.ev'); if(l) light([l.dataset.i]); });
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="guides.js"></script>
+<script src="/c8/calendar/dates.js"></script>
 <style>
 :root{
   --bg:#F4F3EF; --bg2:#EDEBE5; --card:#FFFFFF; --ink:#1B1B1B; --ink2:#5A5A5A; --ink3:#8A8A8A; --line:#E2E0DA;
@@ -252,6 +253,7 @@ button{font:inherit;color:inherit}
 .bands i{display:block;height:100%}
 .ticks{position:absolute;left:0;right:0;top:20px;height:12px}
 .ticks span{position:absolute;transform:translateX(-50%);font:500 9.5px var(--mono);color:var(--ink3)}
+.ticks span.off{display:none}
 .ticks span.now{color:var(--coral);font-weight:700}
 .todaymark{position:absolute;top:6px;width:2px;height:16px;background:var(--coral);border-radius:1px;transform:translateX(-50%)}
 .scrub input{position:absolute;left:-8px;right:-8px;top:0;width:calc(100% + 16px);height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
@@ -645,6 +647,7 @@ body.drive .dkeys{display:flex}
     </div>
     <div class="chips" id="chips">
       <button class="chip hot" type="button" data-act="next"><span class="d"></span><span id="chipNext">Next stop</span></button>
+      <a class="chip" href="/c8/calendar" style="color:inherit;text-decoration:none" title="Every date from here to Demo Day">▦ Calendar</a>
       <button class="chip" type="button" data-act="in">◉ You, today</button>
       <button class="chip" type="button" data-act="camp">⛺ What to build</button>
       <button class="chip" type="button" data-act="checkpoints">⚑ Checkpoints</button>
@@ -831,8 +834,8 @@ if(params.has('reset')){ try{ Object.keys(localStorage).forEach(function(k){ if(
 var NOW = new Date(), qn = params.get('now');
 if(qn && /^\d{4}-\d{2}-\d{2}$/.test(qn)){ var qp=qn.split('-'); NOW=d(+qp[0],+qp[1],+qp[2]); }
 var TODAY = new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());
-var WEEKS=15; /* 13 teaching weeks plus the catch-up week (23 Oct) and the Diwali break (6 Nov) */
-var START=d(2026,9,14), T0=d(2026,9,7), END=d(2026,12,28), P3_OPEN=d(2026,12,11), FIRST_PROOF=d(2026,10,9);
+var WEEKS=25; /* 14 Sep 2026 to Demo Day, Sun 7 Mar 2027 */
+var START=d(2026,9,14), T0=d(2026,9,7), END=d(2027,3,8), P3_OPEN=d(2026,12,11), FIRST_PROOF=d(2026,10,9);
 var WEEK = TODAY<START ? 0 : Math.min(WEEKS, Math.floor(days(START,TODAY)/7)+1);
 var P3_UNLOCKED = TODAY >= P3_OPEN;
 function dateFor(w,dn){ return addDays(START,(w-1)*7+(dn==='Fri'?4:5)); }
@@ -848,8 +851,8 @@ var CONTS = {
   judgment:{id:'judgment',name:'Probabilistic',sub:'Probabilistic · Weeks 5 to 13',verif:'Verifiable by judgment',q:'Which steps deserve a model?',c:'#6E4BE8',soft:'#ECE6FB',ci:'#5332C9',
     desc:'Writable and handable, but the output can vary for the same input. LLM primitives and tool calling, then context through retrieval and memory, the harness that connects them, and model behavior: clean data, fine-tuning only when that is the right answer, and an eval against a rubric written before you see any output.',
     label:[2240,1000], extra:[[2250,1330]], r:175, seed:37},
-  intuition:{id:'intuition',name:'Human',sub:'Module 3 · About 3 weeks, 6 lectures',verif:'In the loop, not verifiable yet',q:'Which steps stay human?',c:'#1E9B57',soft:'#E1F4E8',ci:'#167A44',
-    desc:'Module 3. About three weeks and six lectures on agents built for humans: intuition you can perform but not articulate, agents of two kinds, artificial and human, and a process for finding which tasks do not transfer. You get here by crossing the Assignment 2 bridge, and you leave by the capstone bridge to your North Star.',
+  intuition:{id:'intuition',name:'Human',sub:'Module 3 · 18 Dec to 15 Jan, 6 lectures',verif:'In the loop, not verifiable yet',q:'Which steps stay human?',c:'#1E9B57',soft:'#E1F4E8',ci:'#167A44',
+    desc:'Module 3. Six lectures from 18 December to 15 January on agents built for humans: intuition you can perform but not articulate, agents of two kinds, artificial and human, and a process for finding which tasks do not transfer. You get here by crossing the Assignment 2 bridge, and you leave by the capstone bridge to your North Star.',
     label:[3150,1075], extra:[[3060,1080],[3230,1070]], r:100, seed:51}
 };
 /* Bridges are not territories: they join two of them. */
@@ -870,7 +873,7 @@ var REGIONS = [
   {id:'retrieval',c:'judgment',name:'Context',stops:['L13','L14','L15'],desc:'Why the model cannot answer from your documents by default, and what retrieval and memory change.'},
   {id:'harness',c:'judgment',name:'Harness',stops:['L16'],desc:'Connecting the dots. The arrangement of rule, model and human nodes, not the model, decides reliability.'},
   {id:'measure',c:'judgment',name:'Model behavior',stops:['L17','L18','L19'],desc:'Fine-tune only when it is the right answer, prepare clean data, and judge the judge.'},
-  {id:'agents',c:'intuition',name:'Module 3 · Agents for humans',stops:['M1','M2','M3','M4','M5','M6'],desc:'Six lectures over about three weeks. Where a person has to stay, and how agents are built for humans. Locked until you cross the Assignment 2 bridge.'}
+  {id:'agents',c:'intuition',name:'Module 3 · Agents for humans',stops:['M1','M2','M3','M4','M5','M6'],desc:'Six lectures, Fri 18 Dec to Fri 15 Jan. Where a person has to stay, and how agents are built for humans. Handing in Assignment 2 unlocks them.'}
 ];
 
 /* ============ Stops, in route order ============ */
@@ -916,21 +919,24 @@ var STOPS = [
   {id:'L17',n:17,w:12,d:'Fri',x:2545,y:785,kw:'fine-tuning lora catastrophic forgetting'},
   {id:'L18',n:18,w:12,d:'Sat',x:2615,y:940,nocode:{},code:{},kw:'data preparation dataset clean'},
   {id:'L19',n:19,w:13,d:'Fri',x:2545,y:1105,kw:'evaluation evals rubric llm as judge golden dataset'},
-  {id:'A2',kind:'bridge',br:'a2',num:'A2',t:'Assignment 2: the bridge to agents',type:'Assignment 2 · Bridge',x:2850,y:985,
-    can:'Released after Lecture 16, three parts over three weeks, due Sun 20 Dec. Build a second brain that knows what is worth your time: teach an LLM your judgment from what you saved and actually used. Handing it in unlocks Module 3.',
-    kw:'assignment 2 bridge unlock agents module 3'},
+  {id:'A2',kind:'bridge',br:'a2',lec:20,num:'20',t:'The bridge to Module 3',type:'Lecture and assignment',date:d(2026,12,12),w:13,due2:d(2026,12,20),x:2850,y:985, /* held as Lecture 20; Assignment 2 lives on the same stop */
+    can:'Assignment 2: released after Lecture 16, three parts over three weeks, due Sun 20 Dec. Build a second brain that knows what is worth your time: teach an LLM your judgment from what you saved and actually used. Handing it in unlocks Module 3.',
+    kw:'lecture 20 assignment 2 a2 bridge unlock agents module 3 second brain gaps north star signal noise 12 dec'},
   {id:'M1',kind:'m3',m:1,num:'M1',x:3000,y:905},
-  {id:'M2',kind:'m3',m:2,num:'M2',x:3030,y:775},
+  {id:'M2',kind:'m3',m:2,num:'M2',x:3030,y:768},
   {id:'M3',kind:'m3',m:3,num:'M3',x:3140,y:715},
-  {id:'M4',kind:'m3',m:4,num:'M4',x:3250,y:770},
-  {id:'M5',kind:'m3',m:5,num:'M5',x:3265,y:890},
+  {id:'M4',kind:'m3',m:4,num:'M4',x:3250,y:812},
+  {id:'M5',kind:'m3',m:5,num:'M5',x:3265,y:908},
   {id:'M6',kind:'m3',m:6,num:'M6',x:3310,y:995},
   {id:'cap',kind:'bridge',br:'cap',num:'★',t:'Final capstone',type:'Capstone · Final bridge',x:3475,y:955,
-    can:'After Module 3 you build your final capstone. It is the last bridge on the map, the one that takes you from what you can now build to your North Star.',
-    kw:'capstone final project bridge north star'},
+    due2:d(2027,2,20),can:'One problem, yours or one of ours, built for the North Star you wrote at the start.',
+    kw:'capstone final project bridge north star hackathon 72 hours demo day graduation calendar dates bangalore 20 feb 7 mar'},
   {id:'ns',kind:'ns',x:3740,y:900}
 ];
-STOPS.forEach(function(s){ if(s.kind==='m3'){ s.t='Module 3, lecture '+s.m; s.type='Locked lecture'; s.kw='module 3 agents human locked lecture'; } });
+/* Module 3 and capstone dates come from c8/calendar/dates.js, the file the calendar page reads too. */
+function isoDay(x){ var p=x.split('-'); return d(+p[0],+p[1],+p[2]); }
+STOPS.forEach(function(s){ if(s.kind!=='m3') return; var e=C8_DATES.filter(function(x){ return x.m===s.m; })[0];
+  s.t=e.t; s.date=isoDay(e.date); s.w=Math.floor(days(START,s.date)/7)+1; s.can=e.note; s.type='Lecture '+s.m+' of 6'; s.kw='module 3 agents human calendar dates lecture '+s.m; });
 /* ============ Merge the sheet into the stops ============ */
 var EVENTS = [];
 var SHEET_OK = false;
@@ -940,7 +946,7 @@ function tidyDone(t){ return String(t||'').replace(/^ARC\s*\d+\s*DONE EQUALS:\s*
 function applySheet(sh){
   if(!sh || !sh.lectures.length) return;
   var st = parseDay(sh.start); if(st){ START=st; WEEK = TODAY<START ? 0 : Math.min(WEEKS, Math.floor(days(START,TODAY)/7)+1); }
-  var byN = {}; STOPS.forEach(function(s){ if(s.n) byN[s.n]=s; });
+  var byN = {}; STOPS.forEach(function(s){ if(s.n||s.lec) byN[s.n||s.lec]=s; });
   sh.lectures.forEach(function(r){
     var s = byN[r.n]; if(!s){ console.warn('Sheet lecture '+r.n+' has no stop on the map yet: '+r.title); return; }
     var dt = parseDay(r.date);
@@ -990,7 +996,7 @@ STOPS.forEach(function(s,i){
 REGIONS.forEach(function(r){ r.stops.forEach(function(id){ ST[id].region=r; ST[id].cont=CONTS[r.c]; }); });
 STOPS.forEach(function(s){ if(s.br) s.cont=BRIDGES[s.br]; });
 var LECS = STOPS.filter(function(s){ return s.kind==='lec'; });
-var NEXT = null; for(var i=0;i<LECS.length;i++){ if(LECS[i].date>=TODAY){ NEXT=LECS[i]; break; } }
+var NEXT = null, DATED = STOPS.filter(function(s){ return s.kind==='lec'||s.kind==='m3'; }); for(var i=0;i<DATED.length;i++){ if(DATED[i].date>=TODAY){ NEXT=DATED[i]; break; } }
 var TRAVEL = STOPS.filter(function(s){ return s.kind!=='in' && s.kind!=='ns'; });
 
 /* ============ Track layer ============ */
@@ -1014,9 +1020,8 @@ function status(s){
     if(days(TODAY,d(2026,11,12))>=0) return {cls:'st-active',txt:'Due before L11, Thu 12 Nov',hot:true};
     return {cls:'st-held',txt:'After Lecture 10 · practice set'};
   }
-  if(s.id==='A2') return {cls:'st-next',txt:'Open now · due Sun 20 Dec · unlocks Module 3',hot:true};
-  if(s.kind==='m3') return {cls:'st-locked',txt:'Locked · Module 3'};
-  if(s.id==='cap') return {cls:'st-locked',txt:'After Module 3'};
+  if(s.id==='A2') return days(TODAY,s.due2)>=0 ? {cls:'st-next',txt:'Held '+fmt(s.date)+' · Assignment 2 due '+fmt(s.due2),hot:true} : {cls:'st-held',txt:'Held · '+fmt(s.date)};
+  if(s.id==='cap') return days(TODAY,s.due2)>=0 ? {cls:'st-up',txt:'Due '+fmt(s.due2)+' · Demo Day Sun 7 Mar'} : {cls:'st-held',txt:'Closed '+fmt(s.due2)+' · Demo Day Sun 7 Mar'};
   if(s.id==='b2') return TODAY<=FIRST_PROOF ? {cls:'st-active',txt:'Self-paced · Week 0'} : {cls:'st-held',txt:'Week 0 · done'};
   if(s.due){ var dl=days(TODAY,s.due); return dl>=0 ? {cls:'st-active',txt:'Due '+fmt(s.due)+(dl===0?' · today':' · in '+dl+(dl===1?' day':' days')),hot:dl<=7} : {cls:'st-held',txt:'Was due '+fmt(s.due)}; }
   var dd = days(TODAY,s.date);
@@ -1233,8 +1238,8 @@ var rnode = document.getElementById('routeRest'), LEN = rnode.getTotalLength(), 
 for(var si=0;si<=NS;si++){ var pt=rnode.getPointAtLength(LEN*si/NS); SAMP.push([pt.x,pt.y]); }
 (function(){ var from=0; STOPS.forEach(function(s){ var best=from, bd=1e9; for(var j=from;j<=NS;j++){ var dd2=(SAMP[j][0]-s.x)*(SAMP[j][0]-s.x)+(SAMP[j][1]-s.y)*(SAMP[j][1]-s.y); if(dd2<bd){ bd=dd2; best=j; } if(bd<4 && dd2>bd*50) break; } s.s=best/NS; from=best; }); })();
 function pointAt(s){ var p=rnode.getPointAtLength(LEN*clamp(s,0,1)); return [p.x,p.y]; }
-var TAIL = ['A2','M1','M2','M3','M4','M5','M6','cap'].map(function(id){ return ST[id]; }), TAIL0 = addDays(LECS[LECS.length-1].date,2);
-TAIL.forEach(function(s,i){ s.adate = new Date(TAIL0.getTime()+(END-TAIL0)*i/TAIL.length); });
+var TAIL = ['A2','M1','M2','M3','M4','M5','M6','cap'].map(function(id){ return ST[id]; });
+TAIL.forEach(function(s){ s.adate = s.id==='cap' ? s.due2 : s.date; });
 var ANCH = [[T0,0],[ST.b1.date,ST.b1.s]].concat(LECS.map(function(l){ return [l.date,l.s]; }), [[new Date((ST.HK.date.getTime()+ST.HK.end.getTime())/2),ST.HK.s], [addDays(ST.L11.date,-1),ST.P2.s]]).sort(function(a,b){ return a[1]-b[1]; }).concat(TAIL.map(function(s){ return [s.adate,s.s]; })).concat([[END,1]]);
 function sForDate(t){
   if(t<=ANCH[0][0]) return 0;
@@ -1303,8 +1308,8 @@ REGIONS.forEach(function(r){ var C=CONTS[r.c];
 });
 /* Bridge labels (level 1+) */
 TRAVEL.filter(function(s){ return s.kind==='bridge'; }).forEach(function(s){ var B=s.cont;
-  var sub = s.id==='b3' ? 'Due '+fmt(s.due)+' · into Deterministic' : s.id==='HK' ? 'After Lecture 8 · '+fmt(s.date)+' to '+fmt(s.end) : s.id==='A2' ? 'Due Sun 20 Dec · unlocks Module 3' : 'After Module 3 · to your North Star';
-  addItem('<span class="k">Bridge</span><span class="n">'+esc(B.name)+'</span><span class="m">'+sub+'</span>', s.blabel[0], s.blabel[1], 1, 3, 'bl halo', {tag:'button','data-stop':s.id,'aria-label':'Bridge: '+B.name+'. '+sub});
+  var sub = s.id==='b3' ? 'Due '+fmt(s.due)+' · into Deterministic' : s.id==='HK' ? 'After Lecture 8 · '+fmt(s.date)+' to '+fmt(s.end) : s.id==='A2' ? 'Due Sun 20 Dec · unlocks Module 3' : 'Due '+fmt(s.due2)+' · Demo Day Sun 7 Mar';
+  addItem('<span class="k">'+(s.lec?'Lecture '+s.lec+' · Bridge':'Bridge')+'</span><span class="n">'+esc(B.name)+'</span><span class="m">'+sub+'</span>', s.blabel[0], s.blabel[1], 1, 3, 'bl halo', {tag:'button','data-stop':s.id,'aria-label':(s.lec?'Lecture '+s.lec+', bridge: ':'Bridge: ')+B.name+'. '+sub});
 });
 /* Stop pins */
 var FLAG = '<svg class="flag" viewBox="0 0 14 18" aria-hidden="true"><path class="pole" d="M2 17V1.5"/><path class="cloth" d="M2.5 2h9l-2.2 3.2L11.5 8.5h-9z"/></svg>';
@@ -1316,7 +1321,7 @@ function renderPin(s){
   var st = status(s), el = s.item.el, C = s.cont;
   s.item.plw = 0;
   el.className = 'ov pin k-'+s.kind+' '+(s.item.fl?'flip ':'')+st.cls+(s.item.on?' on':'')+(s.done?' is-cp':'')+(s.done&&cpDone(s)?' cleared':'')+(sget('c8m2-note-'+s.id)?' has-note':'')+(selected===s.id?' sel':'');
-  var label = s.kind==='lec' ? 'Lecture '+s.n : s.kind==='step' ? (s.self?'Self-paced':'Practice set') : s.kind==='camp' ? 'What to build' : s.kind==='m3' ? 'Module 3' : 'Bridge';
+  var label = s.kind==='lec' ? 'Lecture '+s.n : s.kind==='step' ? (s.self?'Self-paced':'Practice set') : s.kind==='camp' ? 'What to build' : s.kind==='m3' ? 'Module 3, lecture '+s.m : s.lec ? 'Lecture '+s.lec : 'Bridge';
   var P = workProgress(s), ring = '';
   if(P && P.done){ var rr=16.5, f=P.done/P.total, a=f*2*Math.PI, ex=(19+rr*Math.sin(a)).toFixed(2), ey=(19-rr*Math.cos(a)).toFixed(2);
     ring = '<svg class="ring" viewBox="0 0 38 38" aria-hidden="true"><circle class="bg" cx="19" cy="19" r="'+rr+'"/>'+(f>=1 ? '<circle class="fg" cx="19" cy="19" r="'+rr+'"/>' : '<path class="fg" d="M19 '+(19-rr)+' A'+rr+' '+rr+' 0 '+(f>0.5?1:0)+' 1 '+ex+' '+ey+'"/>')+'</svg>'; }
@@ -1448,7 +1453,7 @@ function updateStatus(){
   var n = CHECKS.filter(cpDone).length;
   document.getElementById('flagN').textContent = n+'/'+CHECKS.length;
   document.getElementById('flags').innerHTML = CHECKS.map(function(s){ return '<i class="'+(cpDone(s)?'on':'')+'"></i>'; }).join('');
-  document.getElementById('chipNext').textContent = NEXT ? (status(NEXT).cls==='st-today'?'Today':'Next')+': Lecture '+NEXT.n : 'Assignment 2';
+  document.getElementById('chipNext').textContent = NEXT ? (status(NEXT).cls==='st-today'?'Today':'Next')+': '+(NEXT.kind==='m3' ? 'Module 3, Lecture '+NEXT.m : 'Lecture '+NEXT.n) : 'Capstone';
   document.getElementById('epInM').textContent = obsText();
   document.getElementById('epOutM').textContent = nsText();
   if(DRIVE.refresh) DRIVE.refresh();
@@ -1546,7 +1551,7 @@ function loHTML(s){
 }
 function formatLabel(s){
   var t=s.type||'';
-  if(s.kind!=='lec') return t;
+  if(s.kind!=='lec') return s.lec ? t+' · <i>both tracks together</i>' : t;
   if(/theory and practical/i.test(t)) return t+' · <i>tools differ by track</i>';
   if(/combined practical/i.test(t)) return t+' · <i>both tracks together</i>';
   if(/practical/i.test(t)) return t+' · <i>tools differ by track</i>';
@@ -1554,7 +1559,7 @@ function formatLabel(s){
   return t;
 }
 function agendaHTML(s){
-  var when = s.kind==='lec' ? fmt(s.date)+' · Week '+s.w : s.self ? 'Self-paced · before Lecture 11, '+fmt(ST.L11.date) : s.kind==='step' ? 'Office hour '+fmt(s.date)+' · practice set due '+fmt(d(2026,11,12)) : s.due ? 'Due '+fmt(s.due) : s.date ? fmt(s.date) : s.id==='b2' ? 'Self-paced · Week 0' : (s.type||'');
+  var when = s.kind==='lec'||s.lec ? fmt(s.date)+' · Week '+s.w : s.self ? 'Self-paced · before Lecture 11, '+fmt(ST.L11.date) : s.kind==='step' ? 'Office hour '+fmt(s.date)+' · practice set due '+fmt(d(2026,11,12)) : s.due ? 'Due '+fmt(s.due) : s.date ? fmt(s.date) : s.id==='b2' ? 'Self-paced · Week 0' : (s.type||'');
   var rows = [['When', esc(when)], ['Format', formatLabel(s)]];
   var lead = track==='code' && s.codeOwner ? s.codeOwner : s.owner;
   if(lead) rows.push(['Led by', esc(lead)]);
@@ -1582,6 +1587,10 @@ function p2HTML(){
 }
 /* The first-principles course stop, just before Lecture 11: the course home and lesson 1.1. */
 function fpHTML(){ var u=gl('fpHub'), a=gl('fpStart'); return u ? '<a class="hub" href="'+esc(u)+'"><span><b>Open the course</b><i>Eight chapters, 48 short lessons, one idea per page</i></span><em aria-hidden="true">→</em></a>'+(a?'<div class="hubs"><a href="'+esc(a)+'">Start with lesson 1.1</a></div>':'') : ''; }
+/* Lecture 20 leads its stop; Assignment 2, taught in it, sits right under the notes. */
+function a2HTML(){ var u=gl('l16Card'); return u ? '<a class="hub" href="'+esc(u)+'"><span><b>Open Assignment 2</b><i>Signal from noise: your second brain, in three parts</i></span><em aria-hidden="true">→</em></a>'+(gl('l15Brain3d')?'<div class="hubs"><a href="'+esc(gl('l15Brain3d'))+'">The 100x brain</a></div>':'') : ''; }
+/* The one-page calendar, linked from Module 3, the capstone and the directions list. */
+function calHTML(){ return '<a class="hub" href="/c8/calendar"><span><b>Open the calendar</b><i>Every date to Demo Day, on one page</i></span><em aria-hidden="true">→</em></a>'; }
 /* The hackathon page sits on the hackathon bridge. */
 function hackHTML(){ var u=gl('hackathon'); return u ? '<a class="hub" href="'+esc(u)+'"><span><b>Open the hackathon page</b><i>Pick a problem, the five moves, timeline, rules, submit</i></span><em aria-hidden="true">→</em></a>' : ''; }
 /* A lecture that has happened shows one line and four key points from its notes (RECAP in guides.js); the pages hold the rest. */
@@ -1597,8 +1606,8 @@ function trackSwHTML(s){
   return '<h3>Your track <span class="tsw" role="radiogroup" aria-label="Track"><button type="button" role="radio" data-track="nocode" aria-checked="'+(track==='nocode')+'">No-code</button><button type="button" role="radio" data-track="code" aria-checked="'+(track==='code')+'">Code</button></span></h3>';
 }
 function trackBitsHTML(s){
-  var r = s.kind==='lec' ? recapFor(s) : null;
-  var h = notesHTML(s) + (s.id==='b3' ? wtbA1HTML() : '') + (s.id==='b2' ? wtbExampleHTML() : '') + (s.id==='HK' ? hackHTML() : '') + hubHTML(s) + (s.id==='P2' ? p2HTML() : '') + (s.id==='FP' ? fpHTML() : '') + (s.kind==='bridge' ? '' : agendaHTML(s));
+  var r = s.kind==='lec'||s.lec ? recapFor(s) : null;
+  var h = notesHTML(s) + (s.id==='b3' ? wtbA1HTML() : '') + (s.id==='b2' ? wtbExampleHTML() : '') + (s.id==='HK' ? hackHTML() : '') + hubHTML(s) + (s.id==='P2' ? p2HTML() : '') + (s.id==='FP' ? fpHTML() : '') + (s.id==='A2' ? a2HTML() : '') + (s.kind==='bridge' && !s.lec ? '' : agendaHTML(s));
   if(r) return h + recapHTML(r) + trackSwHTML(s);
   h += canHTML(s) + loHTML(s) + toolsHTML(s);
   var cl = (s.nocode && track!=='code' && s.nocode.cliff) || s.cliff;
@@ -1607,12 +1616,15 @@ function trackBitsHTML(s){
 }
 function stopCard(s, focus){
   var C=s.cont, st=status(s);
-  var kick = s.kind==='lec' ? 'Lecture '+s.n+' · Week '+s.w : s.kind==='step' ? (s.self?'Self-paced · before Lecture 11':'Practice set · after Lecture 10') : s.kind==='camp' ? 'What to build · Week 0' : s.kind==='m3' ? 'Human · Module 3' : 'Bridge · '+C.name;
+  var kick = s.kind==='lec' ? 'Lecture '+s.n+' · Week '+s.w : s.kind==='step' ? (s.self?'Self-paced · before Lecture 11':'Practice set · after Lecture 10') : s.kind==='camp' ? 'What to build · Week 0' : s.kind==='m3' ? 'Module 3 · Lecture '+s.m : s.lec ? 'Lecture '+s.lec+' · Week '+s.w : 'Bridge · '+C.name;
   var h = '<h2 id="ptitle">'+esc(s.t)+'</h2>';
   h += '<div class="pills"><span class="pill '+(st.hot?'hot':st.cls==='st-held'?'ok':'')+'">'+(st.cls==='st-held'?'✓ ':'')+esc(st.txt)+'</span><span class="pill">'+esc(s.type)+'</span>'+(C.bridge?'<span class="pill terr">'+esc(C.verif)+'</span>':'<button type="button" class="pill terr" data-cont="'+C.id+'">'+esc(C.name)+' · '+esc(C.verif)+'</button>')+tickPillHTML(s)+'</div>';
   if(s.kind==='m3'){
-    h += '<p>Module 3 runs for about three weeks: <b>six lectures</b> on agents built for humans. They are locked until you cross the <b>Assignment 2</b> bridge after Lecture 19. Titles, tools and dates appear here when they open.</p>';
-    h += '<p>After the sixth lecture you start your <b>final capstone</b>, the last bridge to your North Star.</p>';
+    h += '<p><b>'+fmt(s.date)+'.</b> '+esc(s.can)+'</p>';
+    if(days(TODAY,ST.A2.due2)>=0) h += '<p>Handing in <a href="'+esc(gl('l16Card')||'#A2')+'" style="color:inherit">Assignment 2</a> by '+fmt(ST.A2.due2)+' unlocks Module 3.</p>';
+    h += calHTML();
+  } else if(s.id==='cap'){
+    h += calHTML() + canHTML(s) + '<h3>Dates</h3><dl class="ag">'+C8_DATES.filter(function(e){ return e.cap; }).map(function(e){ return '<dt>'+(e.end ? isoDay(e.date).getDate()+' to '+fmt(isoDay(e.end)).slice(4) : fmt(isoDay(e.date)))+'</dt><dd>'+esc(e.t)+'<br><i>'+esc(e.note)+'</i></dd>'; }).join('')+'</dl>';
   } else if(upcomingLec(s)){
     h += hubHTML(s) + '<p class="soon"><span class="pill hot">Coming soon</span></p>';
   } else {
@@ -1620,7 +1632,7 @@ function stopCard(s, focus){
   }
   if(s.id==='b3') h += '<div class="law"><b>WHY A BRIDGE</b>What to build ends with a process you have run once by hand, with a number attached. Do not automate anything on the card during the 21 days: it is the input to Week 1, where Deterministic starts turning it into a system.</div>';
   if(s.id==='HK') h += '<div class="law"><b>WHY A BRIDGE</b>Deterministic ends with Lecture 8 and a deployed MVP. The hackathon runs '+fmt(s.date)+' to '+fmt(s.end)+(s.results?', with results on '+fmt(s.results):'')+'. Then Lecture 9 opens Probabilistic, where nothing is guaranteed to repeat.</div>';
-  if(s.id==='A2') h += '<div class="law"><b>WHY A BRIDGE</b>Released after Lecture 16, three parts over three weeks, due Sun 20 Dec. You build a second brain that knows what is worth your time, then put a harness on it. Handing it in is what unlocks Module 3.</div>';
+  if(s.id==='A2') h += '<div class="law"><b>WHY A BRIDGE</b>Lecture 20 closes Module 2 and teaches Assignment 2, due Sun 20 Dec. You build a second brain that knows what is worth your time, then put a harness on it. Handing it in is what unlocks Module 3.</div>';
   if(s.id==='cap') h += '<div class="law"><b>THE LAST BRIDGE</b>Module 3 ends, the capstone begins. It is built for the North Star you wrote at the start, and measured against it.</div>';
   if(s.done && !upcomingLec(s)){
     var open=cpOpen(s), on=cpDone(s);
@@ -1638,7 +1650,7 @@ function rowHTML(s){
 }
 function regionCard(r){
   var C=CONTS[r.c];
-  var h = '<h2 id="ptitle">'+esc(r.name)+'</h2><div class="pills"><button type="button" class="pill terr" data-cont="'+C.id+'">'+esc(C.name)+' · '+esc(C.verif)+'</button></div><p>'+esc(r.desc)+'</p>'+(r.c==='camp'?wtbExampleHTML():'')+'<h3>Stops</h3><div class="rows">'+r.stops.map(function(id){ return rowHTML(ST[id]); }).join('')+'</div>';
+  var h = '<h2 id="ptitle">'+esc(r.name)+'</h2><div class="pills"><button type="button" class="pill terr" data-cont="'+C.id+'">'+esc(C.name)+' · '+esc(C.verif)+'</button></div><p>'+esc(r.desc)+'</p>'+(r.c==='camp'?wtbExampleHTML():r.c==='intuition'?calHTML():'')+'<h3>Stops</h3><div class="rows">'+r.stops.map(function(id){ return rowHTML(ST[id]); }).join('')+'</div>';
   openPanel('region:'+r.id, C.name+' · Region', C, h);
 }
 function contCard(C){
@@ -1646,6 +1658,7 @@ function contCard(C){
   var h = '<h2 id="ptitle">'+esc(C.name)+'</h2><div class="pills"><span class="pill terr">'+esc(C.verif)+'</span><span class="pill">'+esc(C.sub.split(' · ')[1])+'</span></div><p>'+esc(C.desc)+'</p>';
   h += '<div class="law"><b>THE QUESTION HERE</b>'+esc(C.q)+(C.id==='camp'?' If you cannot test it by hand, do not build it.':' Ask it of every step: how do I verify whether this output is correct?')+'</div>';
   if(C.id==='camp') h += wtbExampleHTML();
+  if(C.id==='intuition') h += calHTML();
   REGIONS.filter(function(r){ return r.c===C.id; }).forEach(function(r){ h += '<div class="grp" style="--ci:'+C.ci+';--soft:'+C.soft+'">'+esc(r.name)+'</div><div class="rows">'+r.stops.map(function(id){ return rowHTML(ST[id]); }).join('')+'</div>'; });
   openPanel('cont:'+C.id, 'Territory · '+stops.length+(stops.length===1?' stop':' stops'), C, h);
 }
@@ -1654,7 +1667,8 @@ function directionsCard(onlyChecks){
   var h = '<h2 id="ptitle">'+(onlyChecks?'Checkpoints':'Your route')+'</h2>';
   h += '<div class="fromto"><span class="a"></span><span>'+esc(obsText())+'</span><span class="v"></span><span></span><span class="b">★</span><span>'+esc(nsText())+'</span></div>';
   if(onlyChecks) h += '<p>Pass or fail, nothing in between. Each flag is planted only when the artefact exists and someone who did not build it can check it.</p>';
-  else h += '<div class="stats"><div><b>12</b><i>weeks</i></div><div><b>18</b><i>lectures</i></div><div><b>'+CHECKS.length+'</b><i>checkpoints</i></div></div>';
+  else h += '<div class="stats"><div><b>18</b><i>weeks</i></div><div><b>'+(DATED.length+TRAVEL.filter(function(s){ return s.lec; }).length)+'</b><i>lectures</i></div><div><b>'+CHECKS.length+'</b><i>checkpoints</i></div></div>';
+  if(!onlyChecks) h += calHTML();
   var last=null;
   list.forEach(function(s){ if(s.cont!==last){ last=s.cont; h += '<div class="grp" style="--ci:'+s.cont.ci+';--soft:'+s.cont.soft+'">'+esc(s.cont.name)+' · '+esc(s.cont.verif)+'</div>'; } h += rowHTML(s); });
   if(!onlyChecks && EVENTS.length){
@@ -1675,7 +1689,7 @@ function inCard(){
   var st = NEXT ? status(NEXT) : null;
   var h = '<h2 id="ptitle">Where you stand</h2><p>Your input is your <b>observation</b>: a detailed record of a real person\'s problem, from your own lived experience, with no solution in it. It is the one input that is not in any model\'s training data.</p>';
   h += '<div class="field"><label class="vh" for="obsIn">Your observation</label><textarea id="obsIn" data-save="c8m2-observation" placeholder="It is 12.38 AM in Pune. Aarav has three tabs open…">'+esc(sget('c8m2-observation')||'')+'</textarea><div class="saved"></div></div>';
-  h += '<h3>Today</h3><div class="rows">'+(NEXT?rowHTML(NEXT):'')+rowHTML(ST.b3)+'</div>';
+  h += '<h3>Today</h3><div class="rows">'+(NEXT?rowHTML(NEXT):'')+rowHTML(days(TODAY,ST.b3.due)>=0 ? ST.b3 : days(TODAY,ST.A2.due2)>=0 ? ST.A2 : ST.cap)+'</div>';
   h += '<p style="margin-top:12px"><button type="button" class="btn" data-act="me">Show me on the map</button></p>';
   openPanel('in', 'Input · Start', NEUTRAL, h);
 }
@@ -1699,7 +1713,7 @@ function act(a){
     case 'open': closePanel(); openProcess(); break;
     case 'overview': closePanel(); overview(); break;
     case 'me': if(panelOpen && vp().mob) closePanel(); locate(); break;
-    case 'next': selectStop(NEXT ? NEXT.id : 'A2'); break;
+    case 'next': selectStop(NEXT ? NEXT.id : 'cap'); break;
     case 'camp': selectCont('camp'); break;
     case 'checkpoints': directionsCard(true); break;
     case 'star': starCard(); flyTo(NSX,900,Math.max(K0*1.6,0.5)); break;
@@ -1782,7 +1796,7 @@ if(track){ $$('.lopt').forEach(function(b){ b.setAttribute('aria-checked', b.dat
 var INDEX = [];
 TRAVEL.forEach(function(s){
   var tools = [s.tools, s.nocode&&s.nocode.tools, s.code&&s.code.tools].filter(Boolean).join(', ').replace(/\[TO NAME\]|TBD/g,'');
-  INDEX.push({stop:s, label:s.t, sub:(s.kind==='lec'?'Lecture '+s.n+' · ':'')+s.cont.name+' · '+status(s).txt, ic:s.num, c:s.cont, hay:(s.t+' '+(s.tCode||'')+' '+(s.kw||'')+' '+tools+' lecture '+(s.n||'')).toLowerCase(), go:function(){ selectStop(s.id); }});
+  INDEX.push({stop:s, label:s.t, sub:(s.kind==='lec'||s.lec?'Lecture '+(s.n||s.lec)+' · ':'')+s.cont.name+' · '+status(s).txt, ic:s.num, c:s.cont, hay:(s.t+' '+(s.tCode||'')+' '+(s.kw||'')+' '+tools+' lecture '+(s.n||'')).toLowerCase(), go:function(){ selectStop(s.id); }});
   tools.split(/,\s*/).forEach(function(tl){ tl=tl.trim(); if(tl) INDEX.push({toolOf:s, label:tl, sub:'Tool · '+s.t, ic:'⚙', c:s.cont, hay:tl.toLowerCase(), go:function(){ selectStop(s.id); }}); });
 });
 REGIONS.forEach(function(r){ INDEX.push({label:r.name, sub:'Region · '+CONTS[r.c].name, ic:'◌', c:CONTS[r.c], hay:(r.name+' '+r.desc).toLowerCase(), go:function(){ selectRegion(r.id); }}); });
@@ -1820,11 +1834,11 @@ document.addEventListener('pointerdown', function(e){
 });
 
 /* ============ Week scrubber ============ */
-var scr=document.getElementById('scr'), scrubLbl=document.getElementById('scrubLbl'), SPAN=days(T0,END);
+var scr=document.getElementById('scr'), scrubLbl=document.getElementById('scrubLbl'), SPAN=days(T0,END); scr.max=SPAN;
 (function(){
   var bands=[['camp',0,7],['rules',7,days(T0,d(2026,10,17))],['judgment',days(T0,d(2026,10,17)),days(T0,P3_OPEN)],['intuition',days(T0,P3_OPEN),SPAN]];
   document.getElementById('bands').innerHTML = bands.map(function(b){ return '<i style="width:'+((b[2]-b[1])/SPAN*100)+'%;background:'+CONTS[b[0]].c+';opacity:'+(b[0]==='intuition'&&!P3_UNLOCKED?.35:.8)+'"></i>'; }).join('');
-  var tk=''; for(var w=0;w<=WEEKS;w++){ var dd2=w*7; tk += '<span class="'+(w%2?'odd':'')+(w===WEEK?' now':'')+'" style="left:'+(dd2/SPAN*100)+'%">W'+w+'</span>'; }
+  var tk=''; for(var w=0;w<=WEEKS;w++){ var dd2=w*7; tk += '<span class="'+(w===WEEK?'now':w%2||Math.abs(w-WEEK)===1?'off':w%4?'odd':'')+'" style="left:'+(dd2/SPAN*100)+'%">W'+w+'</span>'; }
   document.getElementById('ticks').innerHTML = tk;
   document.getElementById('todayMark').style.left = (clamp(days(T0,TODAY),0,SPAN)/SPAN*100)+'%';
 })();
@@ -1992,7 +2006,7 @@ function buildLand(){
     place(tplane({w:18,align:'center',lines:[
       {t:C.name,s:2.1,wt:600,c:C.ci,max:1},
       {t:C.verif,s:.46,wt:700,mono:true,up:true,ls:.12,c:C.ci,mt:.1},
-      {t:lock?'Opens after Lecture 19':C.sub.split(' · ')[1],s:.4,mono:true,c:'#8A8A8A',mt:.06}]}), top.x, top.z+1.1, 'tc');
+      {t:lock?'Opens after Lecture 20':C.sub.split(' · ')[1],s:.4,mono:true,c:'#8A8A8A',mt:.06}]}), top.x, top.z+1.1, 'tc');
   });
   REGIONS.forEach(function(r){ var C=CONTS[r.c];
     var pts=r.stops.map(function(id){ return U(ST[id].x,ST[id].y); });
@@ -2042,7 +2056,7 @@ function stopLook(s){
   if(st.hot) return {coin:'#F2603C',num:'#F2603C',st:st};
   return {coin:C.c,num:C.ci,st:st};
 }
-function kickFor(s){ return s.kind==='lec' ? 'Lecture '+s.n+' · Week '+s.w+' · '+fmt(s.date) : s.kind==='step' ? (s.self?'Self-paced · before Lecture 11':'Practice set · after Lecture 10') : s.kind==='camp' ? 'What to build · '+s.type : s.kind==='m3' ? 'Module 3 · locked' : s.type; }
+function kickFor(s){ return s.kind==='lec' ? 'Lecture '+s.n+' · Week '+s.w+' · '+fmt(s.date) : s.kind==='step' ? (s.self?'Self-paced · before Lecture 11':'Practice set · after Lecture 10') : s.kind==='camp' ? 'What to build · '+s.type : s.kind==='m3' ? 'Module 3 · Lecture '+s.m+' · '+fmt(s.date) : s.lec ? 'Lecture '+s.lec+' · Week '+s.w+' · '+fmt(s.date) : s.type; }
 function stopLabel(a){
   var s=a.s, lk=stopLook(s);
   a.label = retext(a.label, {w:5.4,lines:[
@@ -2076,7 +2090,7 @@ function buildAreas(){
       box(.07,2.2,.07,'#5A5A5A', a.half-.25,1.1,-a.half+.25, a.g);
       a.flag=box(.72,.44,.05,'#D9D5CC', a.half-.25+.39,.6,-a.half+.25, a.g);
     }
-    if(s===NEXT || (!NEXT && s.id==='A2')){
+    if(s===NEXT || (!NEXT && s.id==='cap')){
       var ring=new THREE.Mesh(new THREE.RingGeometry(2.05,2.3,64), flat('#F2603C',.6)); ring.rotation.x=-Math.PI/2; ring.position.y=.03; ring.renderOrder=4; a.g.add(ring); a.pulse=ring;
     }
     stopLabel(a);
@@ -2254,7 +2268,7 @@ function frame(now){
   cam.position.copy(camT).addScaledVector(OFF,camD); cam.lookAt(camT);
   R.render(scene,cam);
 }
-function areaName(a){ return a.kind==='in' ? 'Start · your observation' : a.kind==='ns' ? 'Your North Star' : (a.s.kind==='lec'?'Lecture '+a.s.n:a.s.kind==='step'?(a.s.self?'Self-paced':'Practice set'):a.s.kind==='camp'?'What to build '+a.s.num:a.s.kind==='m3'?'Module 3':'Bridge')+' · '+a.s.t; }
+function areaName(a){ return a.kind==='in' ? 'Start · your observation' : a.kind==='ns' ? 'Your North Star' : (a.s.kind==='lec'?'Lecture '+a.s.n:a.s.kind==='step'?(a.s.self?'Self-paced':'Practice set'):a.s.kind==='camp'?'What to build '+a.s.num:a.s.kind==='m3'?'Module 3':a.s.lec?'Lecture '+a.s.lec:'Bridge')+' · '+a.s.t; }
 function setCur(a){
   cur=a; var km=DRIVE.key;
   if(a){ km.visible=true; km.scale.set(.2,.075,1); km.position.set(a.x+a.half-1.05, .05, a.z+a.half-.5);

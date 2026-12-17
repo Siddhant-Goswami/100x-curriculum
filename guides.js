@@ -907,9 +907,9 @@ GUIDES.L16 = { all: {
   hub: {link:'l16Notes', title:'Open the Lecture 16 notes', sub:'The LLM never changed: the harness, with the whiteboard', more:[['l16Bench','Harness Bench'],['l16Card','Assignment 2: signal from noise']]}
 }};
 
-/* Assignment 2, the bridge to Module 3: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 are steps 9 to 14 since the 12 Dec lecture; deadline Sun 20 Dec, a first version by Thu 17 Dec is only recommended. Script assets/a2.js, guide assets/a2-guide.md. */
+/* Lecture 20 (Sat 12 Dec 2026, both tracks), the bridge to Module 3, and Assignment 2 on the same stop: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 are steps 9 to 14 since the 12 Dec lecture; deadline Sun 20 Dec, a first version by Thu 17 Dec is only recommended. Script assets/a2.js, guide assets/a2-guide.md. */
 GUIDES.A2 = { all: {
-  hub: {link:'l16Card', title:'Open Assignment 2', sub:'Signal from noise: a second brain that knows what is worth your time', more:[['bridgeNotes','Lecture notes, 12 Dec'],['l15Brain3d','The 100x brain'],['l16Notes','Lecture 16 notes']]}
+  hub: {link:'bridgeNotes', title:'Open the Lecture 20 notes', sub:'The bridge to Module 3, with the whiteboard'} /* Assignment 2 and the 100x brain follow from a2HTML in the map */
 }};
 
 /* No-code side of the separate practicals: each card opens that track's own notes page (notes-no-code, beside the code notes). */
@@ -1055,6 +1055,14 @@ var RECAP = {
       'Three files, me.md, told.md and now.md, took the 100x brain from 15 to 17 of 18.',
       'Context is the input to the LLM. Verification by rule is orange; verification by judgment is purple.',
       'One wrong answer passed the rule, failed the judgment and was held back: 17 right, 0 wrong.'
+    ]}},
+  A2: { all: {
+    line: 'Module 3 is about the third box: the work neither a rule nor a judgment can verify, where a human still has to spend time. Assignment 2 is how you start to shrink it.',
+    points: [
+      'The same 2023 editor, with the lens on: define the output, find the atomic tasks, ask how each is verified.',
+      'Start from what good looks like and derive backwards. The technique comes last.',
+      'Four files hold your judgment: me.md, now.md, told.md and gaps.md. The LLM never changes.',
+      'Some of what you call unverifiable is only a belief. Write it down, score it, and try to prove it wrong.'
     ]}}
 };
 

@@ -52,8 +52,26 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - don't see "Lecture script"
 - open /#A2
 - press "Code"
-- press "Lecture notes, 12 Dec"
+- see "Open Assignment 2"
+- don't see "Lecture 16 notes"
+- press "Open the Lecture 20 notes"
 - see "Bridge to Module 3"
+
+## The calendar opens from the map, and both show the same dates (17 Dec)
+- open /c8/calendar
+- see "Capstone due"
+- see "Sat 20 Feb"
+- see "Sun 7 Mar"
+- see "Write any job as a loop"
+- open /#M3
+- press "Code"
+- see "Say which steps stay yours"
+- see "Sat 2 Jan"
+- don't see "Locked"
+- press "Open the calendar"
+- see "From here to Demo Day"
+- open /#cap
+- see "Due Sat 20 Feb"
 
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
