@@ -6,10 +6,11 @@
 (function () {
   var KEY = 'c8.m3.l1', KEYS = 'c8.l11.key', API = '/api/loop', EX = window.LoopExample, L = window.Loop;
   var stage = document.getElementById('stage');
-  var fresh = function () { return { v: 1, at: 'start', src: '', job: EX.job, about: '', list: '', most: 3, rule: false, second: false, tries: 0, replies: [], seen: 0, t0: 0, mins: 0, result: null, mine: null, why: '', auto: null }; };
+  var fresh = function () { return { v: 1, at: 'start', src: '', job: EX.job, about: '', list: '', most: 3, rule: false, second: false, tries: 0, replies: [], seen: 0, t0: 0, mins: 0, result: null, mine: null, why: '', auto: null, draft: '' }; };
   var S = fresh();
   try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(S, raw); } catch (e) { /* start new */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  var soon = 0; function saveSoon() { clearTimeout(soon); soon = setTimeout(save, 300); }   /* what is typed is kept as it is typed, so a refresh loses nothing */
   var CUR = { t: 0, box: '', back: false, auto: false }, REC = [], RUN = 0, NOCOUNT = false;   /* ?new is the link test runs use: it starts clean and is not counted */
 
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -34,7 +35,7 @@
     var running = at === 'run' || CUR.auto;
     document.getElementById('pic').innerHTML =
       '<div class="try"><span>' + (running && CUR.t ? 'Try ' + CUR.t + ' of ' + S.tries : 'The loop') + '</span><span>' + (S.tries ? S.tries + ' tries at most' : '') + '</span></div>' +
-      '<div class="boxes">' + [['reads', 'Reads', 'my files'], ['does', 'Does', 'an LLM picks'], ['checks', 'Checks', 'rule, 2nd chat'], ['stops', 'Stops', 'D · T · M']].map(function (b) {
+      '<div class="boxes">' + [['reads', 'Reads', 'my files'], ['does', 'Does', 'an LLM picks'], ['checks', 'Checks', 'rule, 2nd chat'], ['stops', 'Stops', ORDER.indexOf(at) >= 4 ? 'D · T · M' : '3 ways out']].map(function (b) {
         return '<span class="' + b[0] + (box === b[0] ? ' on' : '') + '">' + b[1] + '<small>' + b[2] + '</small></span>'; }).join('') + '</div>' +
       '<div class="back' + (CUR.back ? ' on' : '') + '">← not passed: go again, with the reason</div>' +
       (running ? '<div class="who' + (CUR.auto ? ' auto' : '') + '">' + (CUR.auto ? 'Nobody in between. The same loop, without you.' : 'You carry the text between the boxes.') + '</div>' : '');
@@ -87,23 +88,24 @@
     show('<h1 class="do">Say the job in one line.</h1><p class="ctx">A loop does one job. Keep this one, or say it your way.</p>' +
       '<label class="f">Job<input class="t" id="job" maxlength="160" value="' + e(S.job) + '"></label>' +
       '<p class="small">Any list works: posts you saved, videos to watch, tasks for the week.</p><p class="nudge" id="nudge"></p>');
+    $('#job').oninput = function () { S.job = $('#job').value; saveSoon(); };
     forward('Continue', function () { var v = $('#job').value.trim(); if (v.length < 8) { $('#nudge').textContent = 'Write the job as one full line.'; shake($('#job')); return; } S.job = v; reached(1); go('reads'); });
   };
   SCREEN.reads = function () {
-    show('<h1 class="do">Give it what it reads.</h1><p class="ctx">Two things: your files, and this week\'s list.</p>' +
+    show('<h1 class="do">Give it what it reads.</h1><p class="ctx">' + (S.src === 'example' && S.about === EX.about ? 'These are the instructor\'s files and list. Run with them, or put yours in their place.' : 'Two things: your files, and this week\'s list.') + '</p>' +
       '<label class="f">My files<span>Paste me.md, now.md, told.md and gaps.md, one after the other. No files yet? Three lines are enough: your North Star, what you are working on this week, how you choose what is worth your time.</span>' +
       '<textarea class="t" id="about" spellcheck="false" placeholder="# me.md&#10;My North Star: By June 2027, I am ...">' + e(S.about) + '</textarea></label>' +
-      '<label class="f">My list<span>Ten things you saved this week, one per line. Titles are enough.</span>' +
+      '<label class="f">My list<span>About ten things, one per line: posts you saved, videos, tasks. Titles are enough.</span>' +
       '<textarea class="t" id="list" spellcheck="false" placeholder="One thing per line">' + e(S.list) + '</textarea></label>' +
       '<div class="row"><button class="btn link" id="ex">Use the example for both</button><span class="small" id="count"></span></div><p class="nudge" id="nudge"></p>');
     var a = $('#about'), l = $('#list'), row;
-    function check() { var n = L.listOf(l.value).length, w = L.words(a.value); $('#count').textContent = plural(w, 'word') + ' in my files · ' + plural(n, 'thing') + ' in my list'; var ok = w >= 15 && n >= 4; row.hidden = !ok; return ok; }
+    function check() { var n = L.listOf(l.value).length, w = L.words(a.value); $('#count').textContent = plural(w, 'word') + ' in my files · ' + plural(n, 'thing') + ' in my list'; var ok = w >= 15 && n >= 4; row.hidden = !ok; $('#ex').hidden = a.value === EX.about && l.value === EX.list; return ok; }
     row = forward('Continue', function () { S.about = a.value.trim(); S.list = L.listOf(l.value).slice(0, 20).join('\n'); if (S.about.length > 14000) { $('#nudge').textContent = 'Your files are very long. Keep the parts that say how you choose: about two pages at most.'; return; } reached(2); go('checks'); }, false);
-    a.oninput = l.oninput = check; $('#ex').onclick = function () { a.value = EX.about; l.value = EX.list; S.src = 'example'; check(); };
+    a.oninput = l.oninput = function () { S.about = a.value; S.list = l.value; saveSoon(); check(); }; $('#ex').onclick = function () { a.value = EX.about; l.value = EX.list; S.src = 'example'; check(); };
     check();
   };
   SCREEN.checks = function () {
-    show('<h1 class="do">How will it know a pick is right? Tap both checks.</h1><p class="ctx">A job is done when a check passes. Your loop gets two.</p>' +
+    show('<h1 class="do">How will it know a pick is right? Tap both checks.</h1><p class="ctx">A job is done when every check passes. Your loop gets two.</p>' +
       '<div class="opts"><button class="opt rule' + (S.rule ? ' on' : '') + '" data-k="rule"><i class="tap">' + (S.rule ? 'added' : 'tap') + '</i><b>1. A rule</b><span>Every pick must quote one line from my files, word for word. This page checks it.</span></button>' +
       '<button class="opt llm' + (S.second ? ' on' : '') + '" data-k="second"><i class="tap">' + (S.second ? 'added' : 'tap') + '</i><b>2. A second chat</b><span>A new chat reads the pick and the line. Does the line support the pick? Yes or no.</span></button></div>');
     var row = forward('Continue', function () { reached(3); go('stops'); }, S.rule && S.second);
@@ -118,7 +120,7 @@
     [].forEach.call(stage.querySelectorAll('.nums button'), function (b) { b.onclick = function () { S.tries = +b.dataset.n; save(); [].forEach.call(stage.querySelectorAll('.nums button'), function (x) { x.classList.toggle('on', x === b); }); side(); row.hidden = false; }; });
   };
   SCREEN.page = function () {
-    show('<h1>That is your loop page. Now run it by hand.</h1><p class="ctx">This time you are the loop: you carry the text between the boxes.</p>' +
+    show('<h1>That is your loop page. Now run it by hand.</h1><p class="ctx">This time you are the loop: you carry the text between the boxes. The fifth line, writes back, is yours after the run.</p>' +
       '<div class="how"><span><b>Copy</b>the message this page writes</span><span><b>Paste</b>it into a free chat</span><span><b>Paste back</b>the reply. The page checks it.</span></div>');
     forward('Start try 1', function () { S.replies = []; S.seen = 0; S.result = null; S.t0 = 0; go('run'); });
   };
@@ -126,19 +128,20 @@
   /* ---------- screens: run it by hand ---------- */
   function sayScreen(m, done) {
     var first = m.chat === 'do' && m.t === 1, check = m.chat === 'check', fails = 0;
-    var where = first ? 'a new chat' : check ? 'a second new chat' : 'the first chat';
+    var again = check && m.t > 1;
+    var where = first ? 'a new chat' : again ? 'a new chat again' : check ? 'a second new chat' : 'the first chat, the one that picked';
     var head = check ? 'Now the second check. Copy this and paste it into ' + where + '.' : 'Try ' + m.t + ' of ' + S.tries + '. Copy this and paste it into ' + where + '.';
-    var ctx = first ? 'It holds your job, your files and your list.' : check ? 'A new chat, so it has not seen the first one. It only judges.' : 'It holds the reasons. The first chat still has your files.';
+    var ctx = first ? 'It holds your job, your files and your list.' : again ? 'Not the chat that checked last time. A new one every try, so it has seen nothing before.' : check ? 'A new chat, so it has not seen the first one. It only judges.' : 'It holds the reasons. The first chat still has your files.';
     show((check && CUR.rule ? '<div class="mini"><b>Check 1, the rule. This page did it.</b>' + CUR.rule.map(function (p) { return '<span><i class="chip ' + (p.rule ? 'ok r' : 'no') + '">' + (p.rule ? 'in my files' : 'not in my files') + '</i>' + (p.i + 1) + '. ' + e(p.title) + '</span>'; }).join('') + '</div>' : '') +
       '<h1 class="do">' + head + '</h1><p class="ctx">' + ctx + '</p>' +
       '<div class="row"><button class="btn go" id="copy">Copy the message</button>' +
       (m.fresh ? '<span class="chats">Open one: <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></span>' : '') + '</div>' +
       '<details class="msg"><summary>See the message</summary><pre>' + e(m.prompt) + '</pre></details>' +
-      '<div id="after"><label class="f">The reply<span>Paste the whole reply here.</span><textarea class="t reply" id="reply" spellcheck="false"></textarea></label></div>' +
+      '<div id="after"><label class="f">The reply<span>Paste the whole reply here.</span><textarea class="t reply" id="reply" spellcheck="false">' + e(S.draft || '') + '</textarea></label></div>' +
       '<p class="nudge" id="nudge"></p><div class="row" id="alt" hidden></div>');
     var cp = $('#copy'), after = $('#after'), row;
     cp.onclick = function () { copy(m.prompt, cp, function () { if (!S.t0) { S.t0 = Date.now(); save(); } cp.classList.remove('go'); $('#reply').focus({ preventScroll: true }); }); };
-    function accept(text) { reached(5); done(text); }
+    function accept(text) { S.draft = ''; reached(5); done(text); }
     row = forward('Check it', function () {
       var text = $('#reply').value.trim(), items = L.listOf(S.list);
       if (check) {
@@ -156,17 +159,19 @@
       if ($('#anyway')) $('#anyway').onclick = function () { accept(text); };
     }, false);
     after.appendChild(row);
-    $('#reply').oninput = function () { row.hidden = $('#reply').value.trim().length < 2; };
+    $('#reply').oninput = function () { S.draft = $('#reply').value; saveSoon(); row.hidden = $('#reply').value.trim().length < 2; };
+    row.hidden = $('#reply').value.trim().length < 2;
   }
-  function verdictScreen(ev, done) {
+  function verdictScreen(ev, done, flips) {
     var bad = ev.picks.filter(function (p) { return !p.ok; }).length;
     var h = !ev.picks.length ? 'No pick came back in the right shape.' : ev.pass ? 'Every pick passed. The loop stops.' : plural(bad, 'pick') + ' did not pass.';
     var c = ev.pass ? 'Both checks said yes to every pick.' : ev.more ? 'So it goes again, and this time it gets the reason.' : 'And the tries are used. The loop stops.';
-    show('<h1>' + h + '</h1><p class="ctx">' + c + '</p>' + pickRows(ev.picks, true));
+    show('<h1>' + h + '</h1><p class="ctx">' + c + '</p>' + pickRows(ev.picks, true) +
+      (flips && flips.length ? '<p class="small">On ' + flips.join(', ') + ' the second chat changed its answer from the last try, on the same line. An LLM check can do that. It is why the record keeps every step.</p>' : ''));
     forward(ev.pass || !ev.more ? 'See how it stopped' : 'Go again: try ' + (ev.t + 1), function () { reached(6); done(); });
   }
   function startRun() {
-    var my = ++RUN, idx = 0, verdicts = 0;
+    var my = ++RUN, idx = 0, verdicts = 0, said = {};
     CUR = { t: 0, box: 'reads', back: false, auto: false }; REC = [];
     L.run(cfg(), {
       log: function (line, rec) { if (my === RUN) { REC = rec.slice(); } },
@@ -182,8 +187,10 @@
         if (ev.type === 'rule') CUR.rule = ev.picks;
         if (ev.type === 'verdict') {
           verdicts++; CUR.box = ev.pass || !ev.more ? 'stops' : 'checks'; CUR.back = false;
+          var flips = [];
+          ev.picks.forEach(function (p) { if (p.judge === null) return; var k = p.i + '|' + L.norm(p.line); if (k in said && said[k] !== p.judge) flips.push(p.i + 1); said[k] = p.judge; });
           if (verdicts <= S.seen) return;
-          return new Promise(function (res) { verdictScreen(ev, function () { S.seen = verdicts; save(); res(); }); });
+          return new Promise(function (res) { verdictScreen(ev, function () { S.seen = verdicts; save(); res(); }, flips); });
         }
         if (ev.type === 'stop') {
           var r = ev.result;
@@ -198,14 +205,22 @@
   }
   SCREEN.run = function () { stage.innerHTML = ''; startRun(); };
 
-  var STOP = { D: ['Done', 'Every pick passed both checks.'], T: ['Tries used', 'It ran out of tries before every pick passed.'], M: ['It asked me', 'It would have had to guess, so it stopped and asked.'] };
+  var STOP = { D: ['Done', 'Every pick passed both checks.'], T: ['Tries used', 'It used all its tries. The limit did its job: without it, this could go on for ever.'], M: ['It asked me', 'It would have had to guess, so it stopped and asked.'] };
   SCREEN.stopped = function () {
-    var r = S.result;
-    show('<h1 class="do">It stopped. Type ' + r.stop + ' in the chat of the call.</h1>' +
+    var r = S.result, kept = r.picks.filter(function (p) { return p.ok; });
+    show('<h1 class="do">It stopped. Type ' + r.stop + ' in the Zoom chat.</h1>' +
       '<div class="big ' + r.stop + '"><i>' + r.stop + '</i><p><b>' + STOP[r.stop][0] + '</b>' + STOP[r.stop][1] + (r.question ? ' It asked: “' + e(r.question) + '”' : '') + '</p></div>' +
       '<div class="stats"><span><b>' + r.tries + '</b>' + (r.tries === 1 ? 'try' : 'tries') + '</span><span><b>' + r.chats + '</b>' + (r.chats === 1 ? 'message you carried' : 'messages you carried') + '</span><span><b>' + S.mins + ' min</b>of you</span></div>' +
+      (kept.length ? '<p class="ctx">Passed both checks: ' + kept.map(function (p) { return (p.i + 1) + '. ' + e(p.title); }).join(' · ') + '</p>' : r.stop === 'T' ? '<p class="ctx">On the last try no pick passed both checks. On the next screen you judge the list yourself.</p>' : '') +
+      (r.stop === 'M' ? '<label class="f">Your answer, in one line<span>It goes into your files. Then the loop runs again and reads it.</span><input class="t" id="ans" maxlength="200"></label><div class="row"><button class="btn" id="rerun">Add my answer and run again</button></div><p class="nudge" id="nudge"></p>' : '') +
       '<p class="small">The record on this page is every step it took. Tomorrow a small program writes the same record.</p>');
-    forward('Continue', function () { go('back'); });
+    if ($('#ans')) $('#ans').oninput = function () { $('#nudge').textContent = ''; };
+    if ($('#rerun')) $('#rerun').onclick = function () {
+      var v = $('#ans').value.trim(); if (v.length < 2) { $('#nudge').textContent = 'Write your answer first.'; shake($('#ans')); return; }
+      S.about = S.about.trim() + '\n\n# asked.md\nThe loop asked me: ' + r.question + '\nMy answer: ' + v;
+      S.replies = []; S.seen = 0; S.result = null; S.mine = null; S.touched = false; S.why = ''; S.t0 = 0; go('run');
+    };
+    forward(r.stop === 'M' ? 'Continue without answering' : 'Continue', function () { go('back'); });
   };
 
   /* ---------- writes back ---------- */
@@ -221,7 +236,7 @@
   SCREEN.back = function () {
     var items = L.listOf(S.list), its = finalPicks();
     if (!S.mine) S.mine = [];
-    show('<h1 class="do">Was it right? Tick what you would pick yourself.</h1><p class="ctx">No check can do this part. Only you know what was worth your time.</p>' +
+    show('<h1 class="do">' + (its.length ? 'Was it right?' : 'Nothing passed this time.') + ' Tick what you would pick yourself.</h1><p class="ctx">No check can do this part. Only you know what was worth your time.</p>' +
       '<ul class="ticks">' + items.map(function (t, i) { var on = S.mine.indexOf(i) >= 0; return '<li><label class="' + (on ? 'on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (on ? ' checked' : '') + '><span>' + e(t) + '</span>' + (its.indexOf(i) >= 0 ? '<span class="chip ok l">it picked</span>' : '') + '</label></li>'; }).join('') + '</ul>' +
       '<div id="gap"></div>');
     var row = forward('Continue', function () { S.why = ($('#why') && $('#why').value.trim()) || S.why; save(); reached(8); go('keep'); }, S.touched === true);
@@ -229,7 +244,7 @@
       var g = gapLine(), box = $('#gap');
       if (!S.touched) { box.innerHTML = '<button class="btn link" id="none">I would pick none of these</button>'; $('#none').onclick = function () { S.touched = true; save(); gap(); row.hidden = false; }; return; }
       if (!g) { box.innerHTML = '<p class="small">Same picks as yours. Nothing to write back this time.</p>'; return; }
-      if (!$('#why')) { box.innerHTML = '<label class="f">Why? One line.<input class="t" id="why" maxlength="200" value="' + e(S.why) + '" placeholder="I am teaching this next week"></label><p class="small" style="margin-top:12px">This line goes into gaps.md. Next week the loop reads it.</p><div class="gapline" id="gl"></div>'; $('#why').oninput = function () { S.why = $('#why').value.trim(); $('#gl').textContent = gapLine(); }; }
+      if (!$('#why')) { box.innerHTML = '<label class="f">Why? One line.<input class="t" id="why" maxlength="200" value="' + e(S.why) + '" placeholder="I am teaching this next week"></label><p class="small" style="margin-top:12px">This line goes into gaps.md. Next week the loop reads it.</p><div class="gapline" id="gl"></div>'; $('#why').oninput = function () { S.why = $('#why').value.trim(); saveSoon(); $('#gl').textContent = gapLine(); }; }
       $('#gl').textContent = g;
     }
     [].forEach.call(stage.querySelectorAll('.ticks input'), function (c) { c.onchange = function () { var i = +c.dataset.i; S.mine = S.mine.filter(function (x) { return x !== i; }); if (c.checked) S.mine.push(i); S.mine.sort(function (a, b) { return a - b; }); c.parentNode.classList.toggle('on', c.checked); S.touched = true; save(); gap(); row.hidden = false; }; });
@@ -246,7 +261,7 @@
       { did: 'You gave it what it reads.', yours: 'Your files (' + plural(L.words(S.about), 'word') + ') and your list (' + plural(n, 'thing') + ').',
         teach: 'An LLM knows only what is put in front of it. Your files are the reason it picks like you, and not like anyone.' },
       { did: 'You added two checks.', yours: 'In your run the rule stopped ' + plural(c.rule, 'pick') + ' and the second chat stopped ' + plural(c.second, 'pick') + '.',
-        teach: 'A job is done when a check passes. A rule checks what has one right answer: is the line in my files? An LLM checks what needs judgment: is the line a good reason?' },
+        teach: 'A job is done when every check passes. A rule checks what has one right answer: is the line in my files? An LLM checks what needs judgment: is the line a good reason?' },
       { did: 'You said when it stops.', yours: 'Yours stopped on ' + r.stop + ': ' + stopWhy + '.',
         teach: 'A loop needs a way out. There are three: done, tries used, it asks me. Without a limit it can go on for ever.' },
       { did: 'You ran it by hand.', yours: plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of you.',
@@ -254,11 +269,11 @@
       { did: 'You judged it yourself, and wrote back.', yours: g || (S.mine && S.mine.length ? 'Your picks were the same as its picks.' : kept ? 'You would have picked none of its picks.' : 'Nothing to write back this time.'),
         teach: 'No check saw what you saw. One line in gaps.md is how next week\'s run starts better than this one.' }];
     var know = [
-      ['The LLM never changed. ', 'What it read changed, and the reason sent back changed. You improve the loop by changing files.'],
-      ['The checks decide the quality. ', 'A better ask helps a little. A check that says no, with a reason, is what made it try again.'],
+      ['Inside your run, the LLM never changed. ', 'What it read changed, and the reason sent back changed. You improve the loop by changing files.'],
+      ['The checks decide what passes. ', 'A check that says no, with a reason, is what made it try again. Passing is not the same as right: that last call stayed with you.'],
       ['Most of what you did was carrying text. ', 'Copy, paste, compare, paste again. A program can do all of that.'],
       ['Two parts stayed yours. ', 'Writing the page, and judging the result. That is where your time goes from now on.']];
-    var map = [['Job', 'the goal you give it'], ['Reads', 'what it knows: your files, and what it can look up'], ['Does', 'the LLM, and the things it can ask for'],
+    var map = [['Job', 'the goal you give it'], ['Reads', 'what it knows: your files, and what it can look up'],
       ['Checks', 'how it knows it is right, without you'], ['Stops', 'when it ends, and when it comes to you'], ['Writes back', 'what it remembers for next time']];
     return { sum: 'You wrote a job as five lines, then carried it through ' + plural(r.tries, 'try') + ' by hand until it stopped. Read this once: it is the whole lecture, in what you just did.',
       steps: steps, know: know, map: map,
@@ -267,10 +282,10 @@
   }
   function notesMd() {
     var N = notes();
-    return '# What I did in Lecture 1: I built a loop and ran it\n\n' + N.sum + '\n\n## Step by step\n\n' +
+    return '# What you did in Lecture 1: you built a loop and ran it\n\n' + N.sum + '\n\n## Step by step\n\n' +
       N.steps.map(function (x, k) { return (k + 1) + '. **' + x.did + '** ' + x.yours + '\n   What it teaches: ' + x.teach; }).join('\n') +
-      '\n\n## What I now know\n\n' + N.know.map(function (k) { return '- **' + k[0].trim() + '** ' + k[1]; }).join('\n') +
-      '\n\n## What I built has a name\n\n' + N.agent[0] + '\n\n' + N.map.map(function (m) { return '- **' + m[0] + ':** ' + m[1]; }).join('\n') + '\n\n' + N.agent[1] + '\n';
+      '\n\n## What you now know\n\n' + N.know.map(function (k) { return '- **' + k[0].trim() + '** ' + k[1]; }).join('\n') +
+      '\n\n## What you built has a name\n\n' + N.agent[0] + '\n\n' + N.map.map(function (m) { return '- **' + m[0] + ':** ' + m[1]; }).join('\n') + '\n\n' + N.agent[1] + '\n';
   }
 
   /* ---------- keep it, then take yourself out ---------- */
@@ -286,31 +301,49 @@
       '<ul class="know">' + N.know.map(function (k) { return '<li><b>' + e(k[0]) + '</b>' + e(k[1]) + '</li>'; }).join('') + '</ul>' +
       '<div class="card"><h2>Now take yourself out.</h2><p class="ctx">The same loop, the same checks. This time nobody carries the text. It needs the free Groq key from Lecture 11.</p>' +
       '<label class="f">Groq key<span>It stays in this tab. Get one free at console.groq.com/keys.</span><input class="t" id="gk" type="password" autocomplete="off" placeholder="gsk_..." value="' + e(key) + '"></label>' +
-      '<div class="row"><button class="btn go" id="auto">Run it without me</button><span class="small" id="astat"></span></div><p class="nudge" id="nudge"></p><div id="vs"></div></div>' +
+      '<div class="row"><button class="btn go" id="auto">Run it without me</button><button class="btn link" id="played">No key? Play a recorded run</button><span class="small" id="astat"></span></div><p class="nudge" id="nudge"></p><div id="vs"></div></div>' +
       '<h2 class="sec">What you built has a name</h2>' +
       '<p class="ctx">' + e(N.agent[0]) + '</p>' +
       '<div class="map">' + N.map.map(function (m) { return '<div><i>' + e(m[0]) + '</i><span>' + e(m[1]) + '</span></div>'; }).join('') + '</div>' +
       '<p class="ctx">' + e(N.agent[1]) + '</p>' +
       '<h2 class="sec">Keep it</h2>' +
+      (gapLine() ? '<div class="gapline">' + e(gapLine()) + '</div><div class="row"><button class="btn" id="cpg">Copy this line for my gaps.md</button><span class="small">Paste it at the end of gaps.md. No gaps.md yet? Make a file with that name: this is its first line.</span></div>' : '') +
       '<div class="row"><button class="btn go" id="dl1">Download my loop page</button><button class="btn" id="dl3">Download these notes</button><button class="btn" id="dl2">Download the record</button><button class="btn link" id="cp">Copy all three</button></div>' +
       '<div class="sat">Bring loop-page.md on Sat 19 Dec. It becomes a small program that runs this loop and shows every step.</div>' +
-      '<div class="row"><button class="btn link" id="again">Run it by hand again</button><button class="btn link" id="reset">Start a new loop</button></div>');
-    var files = function () { return [notesMd(), L.pageMd(cfg()), L.runMd(r, 'By hand: ' + plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of me. Stopped: ' + STOP[r.stop][0] + '.')]; };
+      '<div class="row"><button class="btn link" id="again">' + (gapLine() ? 'Run it by hand again, with that line in my files' : 'Run it by hand again') + '</button><button class="btn link" id="reset">Start a new loop</button></div>');
+    var files = function () {
+      var x = S.auto, run = L.runMd(r, 'By hand: ' + plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of me. Stopped: ' + STOP[r.stop][0] + '.');
+      if (x && x.record) run += '\n## Without me' + (x.recorded ? ' (a recorded run, on the example files)' : '') + '\n\n' + plural(x.tries, 'try') + ', ' + plural(x.chats, 'message') + ', ' + x.secs + ' seconds. Stopped: ' + STOP[x.stop][0] + '.\n\n```\n' + x.record.join('\n') + '\n```\n';
+      return [notesMd(), L.pageMd(cfg()), run];
+    };
+    if ($('#cpg')) $('#cpg').onclick = function () { copy(gapLine(), $('#cpg')); };
     $('#dl1').onclick = function () { download('loop-page.md', files()[1]); reached(9); };
     $('#dl3').onclick = function () { download('loop-notes.md', files()[0]); reached(9); };
     $('#dl2').onclick = function () { download('run.md', files()[2]); reached(9); };
     $('#cp').onclick = function () { copy(files().join('\n\n'), $('#cp'), function () { reached(9); }); };
-    $('#again').onclick = function () { S.replies = []; S.seen = 0; S.result = null; S.mine = null; S.touched = false; S.why = ''; S.t0 = 0; go('run'); };
-    $('#reset').onclick = function () { S = fresh(); CUR = { t: 0, box: '', back: false, auto: false }; REC = []; go('start'); };
+    $('#again').onclick = function () {
+      var g = gapLine();   /* the line written back goes into the files, so the next run reads it */
+      if (g && S.about.indexOf(g) < 0) { var heads = S.about.match(/^# .*$/gm) || []; S.about = S.about.trim() + (/gaps/i.test(heads[heads.length - 1] || '') ? '\n' : '\n\n# gaps.md\n') + g; }
+      S.replies = []; S.seen = 0; S.result = null; S.mine = null; S.touched = false; S.why = ''; S.t0 = 0; go('run'); };
+    $('#reset').onclick = function () { var b = $('#reset'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Press again to clear everything'; return; } S = fresh(); CUR = { t: 0, box: '', back: false, auto: false }; REC = []; go('start'); };
     function vs() {
       if (!S.auto) return;
-      var x = S.auto; $('#vs').innerHTML = '<div class="vs"><div class="you"><b>By hand</b><strong>' + S.mins + ' min of you</strong>' + plural(r.tries, 'try') + ' · ' + plural(r.chats, 'message') + ' · stopped ' + r.stop + '</div>' +
-        '<div class="auto"><b>Without you</b><strong>' + x.secs + ' seconds</strong>' + plural(x.tries, 'try') + ' · ' + plural(x.chats, 'message') + ' · stopped ' + x.stop + '</div></div>' +
-        '<p class="small" style="margin-top:12px">Same page, same checks. Read its record on this page before you trust it: did it stop where you would have?</p>';
+      var x = S.auto, nums = function (a) { return a.length ? a.map(function (i) { return i + 1; }).join(', ') : 'none'; };
+      var mine = finalPicks(), its = (x.picks || []).filter(function (p) { return p.ok; }).map(function (p) { return p.i; });
+      var same = mine.slice().sort().join() === its.slice().sort().join();
+      var said = x.recorded ? 'This is one real run on the example files, kept for you. Read what it quoted and why the second check said no.'
+        : 'Same page, same checks, but another LLM did the reading: Groq\'s, not your chat. ' + (same ? 'It kept the same picks as your run: ' + nums(its) + '.' : 'By hand kept ' + nums(mine) + '. Without you kept ' + nums(its) + '. Read the reasons below: which check would you trust?');
+      $('#vs').innerHTML = '<div class="vs"><div class="you"><b>By hand</b><strong>' + S.mins + ' min of you</strong>' + plural(r.tries, 'try') + ' · ' + plural(r.chats, 'message') + ' · stopped ' + r.stop + '</div>' +
+        '<div class="auto"><b>' + (x.recorded ? 'Without anyone (recorded)' : 'Without you') + '</b><strong>' + x.secs + ' seconds</strong>' + plural(x.tries, 'try') + ' · ' + plural(x.chats, 'message') + ' · stopped ' + x.stop + '</div></div>' +
+        '<p class="small" style="margin-top:12px">' + said + (x.question ? ' It stopped to ask: “' + e(x.question) + '”' : '') + '</p>' +
+        (x.picks && x.picks.length ? '<p class="small" style="margin-top:12px"><b>Its last try</b></p>' + pickRows(x.picks, true) : '') +
+        (x.record ? '<details class="msg" style="margin-top:12px"><summary>Its record, every step</summary><pre>' + e(x.record.join('\n')) + '</pre></details>' : '');
     }
     vs();
+    $('#played').onclick = function () { S.auto = Object.assign({ recorded: true }, EX.recorded); save(); $('#nudge').textContent = ''; vs(); reached(9); };
     $('#auto').onclick = function () {
       var k = $('#gk').value.trim(), btn = $('#auto'), stat = $('#astat'), nudge = $('#nudge');
+      if (!k) { nudge.textContent = 'Paste your Groq key first. No key? Play a recorded run.'; shake($('#gk')); return; }
       if (!/^gsk_[A-Za-z0-9]{20,}$/.test(k)) { nudge.textContent = 'A Groq key starts with gsk_. Copy the whole key.'; shake($('#gk')); return; }
       try { sessionStorage.setItem(KEYS, k); } catch (x) { /* ignore */ }
       nudge.textContent = ''; btn.disabled = true; var my = ++RUN, t0 = Date.now(), chat = [];
@@ -336,7 +369,8 @@
         }
       }).then(function (out) {
         if (my !== RUN) return;
-        S.auto = { stop: out.stop, tries: out.tries, chats: out.chats, secs: Math.max(1, Math.round((Date.now() - t0) / 1000)) }; save();
+        S.auto = { stop: out.stop, tries: out.tries, chats: out.chats, secs: Math.max(1, Math.round((Date.now() - t0) / 1000)), question: out.question, record: out.record,
+          picks: out.picks.map(function (p) { return { i: p.i, title: p.title, line: p.line, rule: p.rule, judge: p.judge, why: p.why, ok: p.ok }; }) }; save();
         CUR.box = 'stops'; CUR.back = false; side(); stat.textContent = 'It stopped: ' + STOP[out.stop][0] + '.'; btn.disabled = false; btn.textContent = 'Run it again'; vs(); reached(9);
         try { window.posthog && posthog.capture('loop_auto', { stop: out.stop, tries: out.tries }); } catch (x) { /* ignore */ }
       }, function (err) { if (my !== RUN) return; CUR.auto = false; side(); stat.textContent = ''; nudge.textContent = err.message; btn.disabled = false; });
@@ -352,7 +386,7 @@
     (SCREEN[S.at] || SCREEN.start)();
   }
   /* Enter continues, except inside a box you type in */
-  addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !/TEXTAREA/.test(ev.target.tagName) && ev.target.id !== 'gk') { var f = document.getElementById('forward'); if (f && !f.parentNode.hidden && !f.closest('[hidden]')) { ev.preventDefault(); f.click(); } } });
+  addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !/TEXTAREA/.test(ev.target.tagName) && ev.target.id !== 'gk' && ev.target.id !== 'ans') { var f = document.getElementById('forward'); if (f && !f.parentNode.hidden && !f.closest('[hidden]')) { ev.preventDefault(); f.click(); } } });
   if (innerWidth < 1000) document.getElementById('pagefold').open = false;
   if (/[?&]new\b/.test(location.search)) { NOCOUNT = true; S = fresh(); save(); try { history.replaceState(null, '', location.pathname); } catch (x) { /* ignore */ } }
   render();

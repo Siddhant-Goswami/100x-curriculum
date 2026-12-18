@@ -10,6 +10,12 @@ My files (below) and my list (below).
 - Rule: every pick quotes one line that is in my files, word for word.
 - Second chat: does that line support the pick? Yes or no.
 
+## Shape of a reply
+- A pick: number | the line from my files, word for word
+- 3 picks at most.
+- When it would have to guess: ASK | one question for me
+- The second chat: number | yes or no | why, in a few words
+
 ## Stops
 - Done: every pick passes every check.
 - Tries used: after 3 tries.

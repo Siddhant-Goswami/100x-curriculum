@@ -65,7 +65,7 @@ number | yes or no | why, in a few words
 ## Did every pick pass both checks?
 
 - **Yes:** the loop stops. Type **D** (done).
-- **No, and you have tries left:** paste this into the first chat. Then do both checks again.
+- **No, and you have tries left:** paste this into the first chat. Then do both checks again, the second one in a new chat every time.
 
 ```
 These picks did not pass my checks:
@@ -73,6 +73,9 @@ These picks did not pass my checks:
 Pick again from my whole list. 3 at most.
 Reply with one line per pick, in this shape and nothing else:
 number | the line from my files, word for word
+
+If you would have to guess, do not pick. Reply with this one line instead:
+ASK | your one question for me
 ```
 
 - **No, and that was try 3:** the loop stops. Type **T** (tries used).

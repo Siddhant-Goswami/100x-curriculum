@@ -14,6 +14,7 @@
   function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function tidy(s) { return String(s || '').replace(/[*`_]/g, '').replace(/^[\s"'“”‘’]+|[\s"'“”‘’.]+$/g, '').trim(); }
   function words(s) { var n = norm(s); return n ? n.split(' ').length : 0; }
+  function clip(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   /* the list: one thing per line; "1." "-" and "•" at the start are dropped */
   function listOf(text) {
@@ -64,6 +65,7 @@
 
   /* ---------- the three messages ---------- */
   var SHAPE = 'number | the line from my files, word for word';
+  var GUESS = '\nIf you would have to guess, do not pick. Reply with this one line instead:\nASK | your one question for me\n';
   function files(S) { return '--- my files\n' + String(S.about).trim() + '\n--- end of my files'; }
   function numbered(items) { return items.map(function (t, k) { return (k + 1) + '. ' + t; }).join('\n'); }
 
@@ -75,8 +77,7 @@
       'My list:\n' + numbered(items) + '\n\n' +
       'Pick the things from my list that are worth my time. ' + S.most + ' at most.\n' +
       'For each pick, quote the one line from my files that decided it. Copy the line word for word. Do not reword it.\n\n' +
-      'Reply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n\n' +
-      'If you would have to guess, do not pick. Reply with this one line instead:\nASK | your one question for me\n';
+      'Reply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n' + GUESS;
   }
 
   function judgePrompt(S, picks) {
@@ -95,13 +96,13 @@
   }
   function againPrompt(S, last) {
     var items = listOf(S.list);
-    if (!last.picks.length) return 'Your reply was not in the shape I asked for. Pick again from my whole list. ' + S.most + ' at most.\nReply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n';
+    if (!last.picks.length) return 'Your reply was not in the shape I asked for. Pick again from my whole list. ' + S.most + ' at most.\nReply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n' + GUESS;
     var bad = last.picks.filter(function (p) { return !p.ok; }), ok = last.picks.filter(function (p) { return p.ok; });
     return 'These picks did not pass my checks:\n' +
       bad.map(function (p) { return '- ' + (p.i + 1) + '. ' + items[p.i] + ': ' + reason(p); }).join('\n') + '\n' +
       (ok.length ? 'These passed: ' + ok.map(function (p) { return p.i + 1; }).join(', ') + '.\n' : '') +
       'Pick again from my whole list. ' + S.most + ' at most.\n' +
-      'Reply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n';
+      'Reply with one line per pick, in this shape and nothing else:\n' + SHAPE + '\n' + GUESS;
   }
 
   /* ---------- the loop ----------
@@ -132,6 +133,7 @@
       if (got.ask) { log('got', 'a question, no picks'); last = { t: t, picks: [] }; history.push(last); return end('M', t, { question: got.ask }); }
       var picks = got.picks.slice(0, Math.max(S.most, 1) + 2);
       log('got', picks.length ? picks.length + (picks.length === 1 ? ' pick: ' : ' picks: ') + picks.map(function (p) { return p.i + 1; }).join(', ') : 'no picks in the shape I asked for');
+      picks.forEach(function (p) { head('           ' + (p.i + 1) + ' | ' + clip(p.line, 96)); });   /* the line each pick quoted: a record you can check */
       await on({ type: 'box', box: 'checks', t: t });
 
       picks.forEach(function (p) { p.title = items[p.i]; p.rule = S.rule ? inFiles(S.about, p.line) : null; p.judge = null; p.why = ''; });
@@ -145,6 +147,7 @@
         var v = parseJudge(jr, toJudge.map(function (p) { return p.i; })).verdicts;
         toJudge.forEach(function (p) { var x = v[p.i]; p.judge = !!(x && x.yes); p.why = x ? x.why : 'the second chat gave no answer for it'; });
         log('check', 'second chat: ' + toJudge.map(function (p) { return (p.i + 1) + (p.judge ? ' yes' : ' no'); }).join(' · '));
+        toJudge.forEach(function (p) { if (!p.judge) head('           ' + (p.i + 1) + ' no: ' + clip(p.why, 110)); });
       }
       picks.forEach(function (p) { p.ok = p.rule !== false && p.judge !== false; });
       last = { t: t, picks: picks }; history.push(last);
@@ -165,6 +168,7 @@
       '## Job\n' + String(S.job).trim() + '\n\n' +
       '## Reads\nMy files (below) and my list (below).\n\n' +
       '## Checks\n' + (checks.length ? checks.map(function (c) { return '- ' + c; }).join('\n') : '- none') + '\n\n' +
+      '## Shape of a reply\n- A pick: ' + SHAPE + '\n- ' + S.most + ' picks at most.\n- When it would have to guess: ASK | one question for me\n' + (S.second ? '- The second chat: number | yes or no | why, in a few words\n' : '') + '\n' +
       '## Stops\n- Done: every pick passes every check.\n- Tries used: after ' + S.tries + ' tries.\n- It asks me: when it would have to guess.\n\n' +
       '## Writes back\nWhat I disagreed with, into gaps.md.\n' + (S.gap ? '\nThis run: ' + S.gap + '\n' : '') +
       '\n---\n\n## My files\n' + String(S.about).trim() + '\n\n## My list\n' + numbered(listOf(S.list)) + '\n';

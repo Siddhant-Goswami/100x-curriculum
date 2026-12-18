@@ -49,7 +49,7 @@ ${fence(judge)}
 ## Did every pick pass both checks?
 
 - **Yes:** the loop stops. Type **D** (done).
-- **No, and you have tries left:** paste this into the first chat. Then do both checks again.
+- **No, and you have tries left:** paste this into the first chat. Then do both checks again, the second one in a new chat every time.
 
 ${fence(again)}
 
