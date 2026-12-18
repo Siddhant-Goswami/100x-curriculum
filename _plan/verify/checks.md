@@ -82,3 +82,17 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "Copy my Assignment 2"
 - press "What if I miss Sun 20 Dec?"
 - see "You can still watch every Module 3 session"
+
+## A learner writes a loop and gets to the first message (18 Dec)
+- open /c8/module-3/lecture-01-write-any-job-as-a-loop/build?new
+- press "Start with the example files"
+- press "Continue"
+- press "Continue"
+- press "1. A rule"
+- press "2. A second chat"
+- press "Continue"
+- press "3"
+- press "Continue"
+- press "Start try 1"
+- see "Try 1 of 3. Copy this and paste it into a new chat."
+- see "Copy the message"
