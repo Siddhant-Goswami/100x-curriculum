@@ -24,7 +24,7 @@
 
   /* ---------- the right side ---------- */
   var ORDER = ['start', 'job', 'reads', 'checks', 'stops', 'page', 'run', 'stopped', 'back', 'keep'];
-  var NAMES = { start: '', job: 'Step 1 of 4 · Job', reads: 'Step 2 of 4 · Reads', checks: 'Step 3 of 4 · Checks', stops: 'Step 4 of 4 · Stops', page: 'Your loop page', run: 'Run it by hand', stopped: 'It stopped', back: 'Writes back', keep: 'Keep it' };
+  var NAMES = { start: '', job: 'Step 1 of 4 · Job', reads: 'Step 2 of 4 · Reads', checks: 'Step 3 of 4 · Checks', stops: 'Step 4 of 4 · Stops', page: 'Your loop page', run: 'Run it by hand', stopped: 'It stopped', back: 'Writes back', keep: 'What you did' };
   function side() {
     var at = S.at, part = ORDER.indexOf(at) <= 5 ? 0 : ORDER.indexOf(at) <= 8 ? 1 : 2;
     [].forEach.call(document.getElementById('seg').children, function (li, k) { li.className = k < part ? 'done' : k === part && at !== 'start' ? 'on' : ''; });
@@ -187,7 +187,8 @@
         }
         if (ev.type === 'stop') {
           var r = ev.result;
-          S.result = { stop: r.stop, tries: r.tries, chats: r.chats, question: r.question, record: r.record, picks: r.picks.map(function (p) { return { i: p.i, title: p.title, line: p.line, rule: p.rule, judge: p.judge, why: p.why, ok: p.ok }; }) };
+          var all = [].concat.apply([], r.history.map(function (h) { return h.picks; }));
+          S.result = { stop: r.stop, tries: r.tries, chats: r.chats, question: r.question, record: r.record, caught: { rule: all.filter(function (p) { return p.rule === false; }).length, second: all.filter(function (p) { return p.judge === false; }).length }, picks: r.picks.map(function (p) { return { i: p.i, title: p.title, line: p.line, rule: p.rule, judge: p.judge, why: p.why, ok: p.ok }; }) };
           S.mins = S.t0 ? Math.max(1, Math.round((Date.now() - S.t0) / 60000)) : 1;
           reached(7); post({ op: 'stop', stop: r.stop }); go('stopped');
         }
@@ -235,19 +236,69 @@
     gap();
   };
 
+  /* ---------- the notes on the last screen: what you did, with your own numbers, and what each step teaches ---------- */
+  function notes() {
+    var r = S.result, n = L.listOf(S.list).length, c = r.caught || { rule: 0, second: 0 }, g = gapLine(), kept = finalPicks().length;
+    var stopWhy = { D: 'every pick passed both checks', T: 'it used all ' + S.tries + ' tries before every pick passed', M: 'it would have had to guess, so it asked you' }[r.stop];
+    var steps = [
+      { did: 'You said the job in one line.', yours: '“' + S.job + '”',
+        teach: 'A loop does one job. If you cannot say the job in one line, the LLM cannot do it either.' },
+      { did: 'You gave it what it reads.', yours: 'Your files (' + plural(L.words(S.about), 'word') + ') and your list (' + plural(n, 'thing') + ').',
+        teach: 'An LLM knows only what is put in front of it. Your files are the reason it picks like you, and not like anyone.' },
+      { did: 'You added two checks.', yours: 'In your run the rule stopped ' + plural(c.rule, 'pick') + ' and the second chat stopped ' + plural(c.second, 'pick') + '.',
+        teach: 'A job is done when a check passes. A rule checks what has one right answer: is the line in my files? An LLM checks what needs judgment: is the line a good reason?' },
+      { did: 'You said when it stops.', yours: 'Yours stopped on ' + r.stop + ': ' + stopWhy + '.',
+        teach: 'A loop needs a way out. There are three: done, tries used, it asks me. Without a limit it can go on for ever.' },
+      { did: 'You ran it by hand.', yours: plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of you.',
+        teach: r.tries > 1 ? 'Between two tries, one thing changed: the reason you sent back. That is how a loop gets better inside one run.' : 'It passed on the first try, so no reason had to go back. When a check says no, the reason goes back and it tries again.' },
+      { did: 'You judged it yourself, and wrote back.', yours: g || (S.mine && S.mine.length ? 'Your picks were the same as its picks.' : kept ? 'You would have picked none of its picks.' : 'Nothing to write back this time.'),
+        teach: 'No check saw what you saw. One line in gaps.md is how next week\'s run starts better than this one.' }];
+    var know = [
+      ['The LLM never changed. ', 'What it read changed, and the reason sent back changed. You improve the loop by changing files.'],
+      ['The checks decide the quality. ', 'A better ask helps a little. A check that says no, with a reason, is what made it try again.'],
+      ['Most of what you did was carrying text. ', 'Copy, paste, compare, paste again. A program can do all of that.'],
+      ['Two parts stayed yours. ', 'Writing the page, and judging the result. That is where your time goes from now on.']];
+    var map = [['Job', 'the goal you give it'], ['Reads', 'what it knows: your files, and what it can look up'], ['Does', 'the LLM, and the things it can ask for'],
+      ['Checks', 'how it knows it is right, without you'], ['Stops', 'when it ends, and when it comes to you'], ['Writes back', 'what it remembers for next time']];
+    return { sum: 'You wrote a job as five lines, then carried it through ' + plural(r.tries, 'try') + ' by hand until it stopped. Read this once: it is the whole lecture, in what you just did.',
+      steps: steps, know: know, map: map,
+      agent: ['An LLM, the things it can read and ask for, a loop, and a check that says stop: together they are called an agent. You were the loop today. When a program carries the text for you, the same five lines run by themselves.',
+        'So a better agent is a better page. Say the job more clearly, give it the right things to read, write a check you trust, set the stop, and write back what it got wrong. That is what you build in Module 3.'] };
+  }
+  function notesMd() {
+    var N = notes();
+    return '# What I did in Lecture 1: I built a loop and ran it\n\n' + N.sum + '\n\n## Step by step\n\n' +
+      N.steps.map(function (x, k) { return (k + 1) + '. **' + x.did + '** ' + x.yours + '\n   What it teaches: ' + x.teach; }).join('\n') +
+      '\n\n## What I now know\n\n' + N.know.map(function (k) { return '- **' + k[0].trim() + '** ' + k[1]; }).join('\n') +
+      '\n\n## What I built has a name\n\n' + N.agent[0] + '\n\n' + N.map.map(function (m) { return '- **' + m[0] + ':** ' + m[1]; }).join('\n') + '\n\n' + N.agent[1] + '\n';
+  }
+
   /* ---------- keep it, then take yourself out ---------- */
   SCREEN.keep = function () {
     var r = S.result, a = S.auto, key = ''; try { key = sessionStorage.getItem(KEYS) || ''; } catch (x) { /* ignore */ }
-    show('<h1>You built a loop and ran it.</h1><p class="ctx">Keep the two files. Tomorrow your loop page becomes a small program.</p>' +
-      '<div class="row"><button class="btn go" id="dl1">Download my loop page</button><button class="btn" id="dl2">Download the record</button><button class="btn link" id="cp">Copy both</button></div>' +
-      '<div class="sat">Bring loop-page.md on Sat 19 Dec.</div>' +
+    var N = notes();
+    show('<h1>You built a loop and ran it. Here is what you did.</h1>' +
+      '<p class="ctx">' + e(N.sum) + '</p>' +
+      '<div class="stats"><span><b>' + r.tries + '</b>' + (r.tries === 1 ? 'try' : 'tries') + '</span><span><b>' + r.chats + '</b>' + (r.chats === 1 ? 'message you carried' : 'messages you carried') + '</span><span><b>' + r.stop + '</b>' + STOP[r.stop][0].toLowerCase() + '</span></div>' +
+      '<h2 class="sec">Step by step</h2>' +
+      '<ol class="recap">' + N.steps.map(function (x) { return '<li><b>' + e(x.did) + '</b><span class="yours">' + e(x.yours) + '</span><p><i>What it teaches</i>' + e(x.teach) + '</p></li>'; }).join('') + '</ol>' +
+      '<h2 class="sec">What you now know</h2>' +
+      '<ul class="know">' + N.know.map(function (k) { return '<li><b>' + e(k[0]) + '</b>' + e(k[1]) + '</li>'; }).join('') + '</ul>' +
       '<div class="card"><h2>Now take yourself out.</h2><p class="ctx">The same loop, the same checks. This time nobody carries the text. It needs the free Groq key from Lecture 11.</p>' +
       '<label class="f">Groq key<span>It stays in this tab. Get one free at console.groq.com/keys.</span><input class="t" id="gk" type="password" autocomplete="off" placeholder="gsk_..." value="' + e(key) + '"></label>' +
       '<div class="row"><button class="btn go" id="auto">Run it without me</button><span class="small" id="astat"></span></div><p class="nudge" id="nudge"></p><div id="vs"></div></div>' +
+      '<h2 class="sec">What you built has a name</h2>' +
+      '<p class="ctx">' + e(N.agent[0]) + '</p>' +
+      '<div class="map">' + N.map.map(function (m) { return '<div><i>' + e(m[0]) + '</i><span>' + e(m[1]) + '</span></div>'; }).join('') + '</div>' +
+      '<p class="ctx">' + e(N.agent[1]) + '</p>' +
+      '<h2 class="sec">Keep it</h2>' +
+      '<div class="row"><button class="btn go" id="dl1">Download my loop page</button><button class="btn" id="dl3">Download these notes</button><button class="btn" id="dl2">Download the record</button><button class="btn link" id="cp">Copy all three</button></div>' +
+      '<div class="sat">Bring loop-page.md on Sat 19 Dec. It becomes a small program that runs this loop and shows every step.</div>' +
       '<div class="row"><button class="btn link" id="again">Run it by hand again</button><button class="btn link" id="reset">Start a new loop</button></div>');
-    var files = function () { return [L.pageMd(cfg()), L.runMd(r, 'By hand: ' + plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of me. Stopped: ' + STOP[r.stop][0] + '.')]; };
-    $('#dl1').onclick = function () { download('loop-page.md', files()[0]); reached(9); };
-    $('#dl2').onclick = function () { download('run.md', files()[1]); reached(9); };
+    var files = function () { return [notesMd(), L.pageMd(cfg()), L.runMd(r, 'By hand: ' + plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of me. Stopped: ' + STOP[r.stop][0] + '.')]; };
+    $('#dl1').onclick = function () { download('loop-page.md', files()[1]); reached(9); };
+    $('#dl3').onclick = function () { download('loop-notes.md', files()[0]); reached(9); };
+    $('#dl2').onclick = function () { download('run.md', files()[2]); reached(9); };
     $('#cp').onclick = function () { copy(files().join('\n\n'), $('#cp'), function () { reached(9); }); };
     $('#again').onclick = function () { S.replies = []; S.seen = 0; S.result = null; S.mine = null; S.touched = false; S.why = ''; S.t0 = 0; go('run'); };
     $('#reset').onclick = function () { S = fresh(); CUR = { t: 0, box: '', back: false, auto: false }; REC = []; go('start'); };
