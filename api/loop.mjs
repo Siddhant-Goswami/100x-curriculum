@@ -25,7 +25,7 @@ const HEAD = {
   'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-groq-key'
 };
 const reply = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: Object.assign({}, HEAD, extra || {}) });
-const k = part => 'loop:m3l1:' + part;
+const k = part => 'loop:m3l1b:' + part;
 
 async function redis(cmds) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3000);

@@ -10,7 +10,7 @@
   var S = fresh();
   try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) S = Object.assign(S, raw); } catch (e) { /* start new */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
-  var CUR = { t: 0, box: '', back: false, auto: false }, REC = [], RUN = 0;
+  var CUR = { t: 0, box: '', back: false, auto: false }, REC = [], RUN = 0, NOCOUNT = false;   /* ?new is the link test runs use: it starts clean and is not counted */
 
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function $(sel) { return stage.querySelector(sel); }
@@ -19,7 +19,7 @@
   /* ---------- counts ---------- */
   var sent = {};
   function ckid() { try { var id = localStorage.getItem('c8.ckid'); if (!id) { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('c8.ckid', id); } return id; } catch (x) { return ''; } }
-  function post(body) { var id = ckid(); if (!id || /^(localhost|127\.)/.test(location.hostname) && !window.LOOP_COUNT) return; body.id = id; try { fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (x) { /* ignore */ } }
+  function post(body) { var id = ckid(); if (!id || NOCOUNT || /^(localhost|127\.)/.test(location.hostname) && !window.LOOP_COUNT) return; body.id = id; try { fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (x) { /* ignore */ } }
   function reached(n) { if (sent[n]) return; sent[n] = 1; post({ op: 'step', step: n }); try { window.posthog && posthog.capture('loop_step', { step: n }); } catch (x) { /* ignore */ } }
 
   /* ---------- the right side ---------- */
@@ -303,7 +303,7 @@
   /* Enter continues, except inside a box you type in */
   addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !/TEXTAREA/.test(ev.target.tagName) && ev.target.id !== 'gk') { var f = document.getElementById('forward'); if (f && !f.parentNode.hidden && !f.closest('[hidden]')) { ev.preventDefault(); f.click(); } } });
   if (innerWidth < 1000) document.getElementById('pagefold').open = false;
-  if (/[?&]new\b/.test(location.search)) { S = fresh(); save(); try { history.replaceState(null, '', location.pathname); } catch (x) { /* ignore */ } }
+  if (/[?&]new\b/.test(location.search)) { NOCOUNT = true; S = fresh(); save(); try { history.replaceState(null, '', location.pathname); } catch (x) { /* ignore */ } }
   render();
   window.__loop = { state: function () { return S; } };
 })();
