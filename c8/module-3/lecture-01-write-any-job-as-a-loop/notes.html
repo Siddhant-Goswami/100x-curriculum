@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lecture Notes: Write any job as a loop | 100xEngineers</title>
+<meta name="description" content="Post-read notes for Module 3, Lecture 1, both tracks, with the whiteboard: from prompts to context to the harness, the loop that writes the prompts for you, what is still worth learning, and the first loop we ran by hand and then without me.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="m3-l01-notes" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 3</span></a>
+  <nav aria-label="Lecture 1 pages"><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Notes</a><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Lecture notes · Module 3, Lecture 1 · 18 December 2026 · Both tracks</p>
+  <h1>Write any job as a loop</h1>
+  <p class="dek">From the prompts I wrote in 2023 to a loop that writes them for me, and the first loop we ran by hand and then without me</p>
+</div>
+
+<div class="call"><p class="kick">The one thing to keep</p><p>An agent is an LLM plus a harness, running in a loop. The loop has three parts: a goal, a way to verify the goal, and a stop condition. LLMs can now write the prompts and even maintain the harness, so the work that stays with you sits one level up: define the goal, define the verification, and capture your judgment where a rule cannot check the work.</p><p>We ran one loop by hand on my saved posts. It passed both checks and still got 1 of 2 right. The miss went into gaps.md. Then the same loop ran without me, in 6 seconds.</p></div>
+
+<p><b>Where we left off.</b> In <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16</a> we named the harness: everything around the LLM that took 18 questions from 3 right to 17. The <a href="/c8/module-2/bridge-to-module-3/notes">bridge lecture</a> and Assignment 2 started writing your judgment into files. This is session one of Module 3, and I have rewritten every lecture in it. It is not what I taught the last eight cohorts, so tell me where it does not land.</p>
+
+<p><b>How to read these notes.</b> <a href="#s01">Sections 1 to 7</a> are the history: how the work moved from prompts to context to the harness, and then to the loop. <a href="#s08">Sections 8 and 9</a> are the question I put to you and my answer. <a href="#s10">Sections 10 to 13</a> are the live build. Come back to <a href="#s11">Section 11</a> before tomorrow's session.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>2023: I Wrote Prompts</h2>
+<p>I built my first agent in 2023. I call that year level one. I had ChatGPT, I wrote a prompt, and it gave me an answer. That was the whole system. The LLM could not take any action.</p>
+<p>People predicted that prompt engineering would become a big thing, and for a while engineers were placed as prompt engineers. It did not last. Prompting is not an engineering skill. It is an articulation skill: understanding the intent and writing it down clearly for the machine. That is how you communicate any idea, which makes it the bare minimum for every job now.</p>
+<p>Why start here? Because history tells us which mistakes to avoid. If you can see how the last three years moved, you can predict a lot of what 2027 will look like, and use it in your capstone.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Then Context, and a Bigger Window</h2>
+<p>Level two came around 2024 and 2025. I asked you who coined the term context engineering. Many of you said Andrej Karpathy. As far as I remember, it was Tobi Lutke, the Shopify CEO, who made it mainstream. Karpathy amplified it and wrote about it at length. Tobi's line was that <b>context engineering</b> describes the core skill better than prompt engineering: the art of providing all the context for the task to be plausibly solvable by the LLM.</p>
+<p>Something else changed in those two years. The first ChatGPT, on GPT-3.5, had a context window of about 4,000 tokens. Imagine working with that today. Then the window grew to over one million tokens, with Gemini first and the others catching up. Now you could fit far more than a one-page instruction.</p>
+<p>So people supplied more. First plain files, which we later called skills: how I write my video, how I want this text generated. Then MCP, the Model Context Protocol you already know, connected the LLM to every app and every pile of data. People connected everything, and even one million tokens started to feel small.</p>
+<p>And more context became its own problem. Give the LLM too much and the quality of its output goes down. Some papers call it context pollution. The LLM could finally take actions, but who manages everything that goes into the window?</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>The System Around the LLM</h2>
+<p>To manage all that context, we started building better and better parts around the LLM. This is late 2025 into 2026. An LLM only predicts tokens; it cannot do anything by itself. So it needs tools. It needs an environment to run things in: your computer or a machine on the internet, with a file system. That is the server from Module 2. And because it now has access to a whole machine, it needs rules: permissions, guardrails, and a way to observe what it did.</p>
+<p>I showed you my breakdown of Claude Code, the coding tool from Anthropic, because much of it <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">is on GitHub</a>. A lot of people assume these terminal tools hide very sophisticated techniques, especially for retrieval. When I read the code and how it evolved, it was simpler than what everybody else was building. The first version could do five things:</p>
+<ul class="pt">
+  <li><b>Read and search the source code.</b> Which is reading files.</li>
+  <li><b>Edit multiple files.</b></li>
+  <li><b>Run commands on your machine</b>, through the command line.</li>
+  <li><b>Read and write tests.</b> Which is reading and writing files again.</li>
+  <li><b>Work with Git and GitHub.</b> Which are command line tools too.</li>
+</ul>
+<p>No fancy RAG framework. No MCP. The LLM gets a prompt, picks a tool, reads, writes or runs something, observes the result, and repeats. MCP, skills and subagents came later, and the harness got fatter with every release.</p>
+<p>This was an epiphany for me. I used to teach a lot of agent frameworks. Then your alumni told me that when they took those frameworks to production, the frameworks did not help. Many of them rewrote everything and made it simple: one LLM, let it read and write files, let it run commands. So I threw away every agent framework I was teaching in 2024 and 2025 and went back to first principles. It is also why I never asked you to install a harness. We have been building one by hand since day one.</p>
+<p><b>A way to learn any software.</b> Take its commit history (Claude Code has more than 1,000 commits on its main branch), paste it into an LLM, and ask it to explain how the project evolved. Nobody can read that many commits by hand.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>OpenClaw: Same LLM, Better Harness</h2>
+<p>Until then, a lab had one job: release a better LLM. Now the labs started releasing harnesses, and that became the race.</p>
+<p>Then came OpenClaw. An engineer, Peter Steinberger, started it as a weekend experiment in November 2025. It went from zero to almost 400,000 GitHub stars and became one of the fastest growing open source projects ever. For a fair comparison, Claude Code, the project that inspired it, was sitting at 160,000. It even passed Linux, which surprised me, because Linux is the default of open source for me.</p>
+<p>What did OpenClaw change? Not the LLM. It took the same basic loop (read and write files, run commands, observe, repeat) and worked on what was around it. It made the loop more reliable, and it connected it to Telegram and WhatsApp so you could use it every day. A scratchy prototype became something fun to use.</p>
+<p>Peter did not build an LLM. He engineered the harness. Companies picked this up: they took OpenClaw as a base, put in their own tools and their own environment, and built custom harnesses. That is where <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes#s10">harness engineering</a> became a job title, the way prompt engineer was in 2023 and context engineer after it.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>The Bottleneck Was Me</h2>
+<p>When I first used these harnesses in 2026, I connected everything. Every tool I had. For that time it was the ideal setup. And my productivity did not actually increase.</p>
+<p>Why? Because I was still the one writing every instruction and telling the LLM what to do. I knew it could run a long task. But how do I verify the output is correct? How do I know everything went as planned?</p>
+<p>And there was more work around it. Find the right MCP and connect it. Write the permissions. Keep the machine safe, because a system connected to the whole internet can be attacked, and people did lose data that way. I was engineering the prompt and configuring the harness at the same time. The system around the LLM had become a whole software project of its own.</p>
+<p>To be honest, I gave up for a while. I went back to my normal subscription and did the long tasks myself.</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>One Level Up: Design the Loop</h2>
+<p>In mid 2026 the same Peter said it in public: if you are still using a harness this way, you will not get the best results. You have to take yourself out of the system. His post from 7 June 2026:</p>
+<blockquote class="q9">"Here's your monthly reminder. You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents."</blockquote>
+<p>But somebody still has to write the prompt. So how do you take yourself out?</p>
+<p>You move one level up. You still define the goal. You still define how to verify it: how do I know the output is good or bad? Then you hand both to an LLM, the same one or a different one, and that LLM writes the prompts for the harness. It runs the task, checks the result against your verification, and goes again.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 250" role="img" aria-label="On the left, you write two things: the goal and how to verify it. They go to an LLM, which writes the prompts. The prompts go to the harness: tools, rules and an environment. The result comes back to the LLM, which checks it against your verification and tries again.">
+  <g class="ln" filter="url(#wob)">
+    <use href="#person" x="24" y="46" transform="translate(24 46) scale(.7) translate(-24 -46)"/>
+    <rect class="f-card" x="110" y="50" width="170" height="90" rx="10"/>
+    <rect class="f-prob" x="340" y="50" width="160" height="90" rx="10"/>
+    <rect class="f-det" x="560" y="50" width="180" height="90" rx="10"/>
+    <path class="arw" d="M286 95 H332" marker-end="url(#ah)"/>
+    <path class="arw c-prob" d="M506 95 H552" marker-end="url(#ahv)"/>
+    <path class="arw dash ink" d="M650 146 V195 H420 V146" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="42" y="170" class="xxs">you</text>
+    <text x="195" y="88" class="m">Goal</text>
+    <text x="195" y="116" class="xxs">+ how to verify it</text>
+    <text x="420" y="88" class="m c-prob">LLM</text>
+    <text x="420" y="116" class="xxs">writes the prompts</text>
+    <text x="650" y="88" class="m c-det">Harness</text>
+    <text x="650" y="116" class="xxs">tools, rules, environment</text>
+    <text x="535" y="222" class="xxs c-mute">checks the result, goes again</text>
+  </g>
+</svg>
+<figcaption>You write the goal and the verification once. The LLM writes the prompts.</figcaption>
+</figure>
+<p>That was the mistake I made in the first half of the year. I was the human writing prompts for every LLM, harness and tool. Once I defined only the goal and the verification, the whole system ran much more smoothly. People call this <b>loop engineering</b>.</p>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Then the LLM Maintains the Harness Too</h2>
+<p>Loops were clearly better. Then a new problem showed up. Not every goal needs the same tools.</p>
+<p>If my goal is one LinkedIn post, I can guess the tools on day one: something to post, something to read and write files, maybe search. What if the goal is to publish a research paper, or build a whole product? I cannot list every tool on day one. I find out as the work goes. Each new tool needs its permissions and its environment.</p>
+<p>So the LLM was writing the prompts, and I was back to maintaining the harness. I was working for my agents. That did not last, because agents move much faster than I do, and I became the bottleneck again.</p>
+<p>My last change in 2026: design the loop to write the harness as well. Which tool to choose, which rules to set, which environment to run in: the LLM decides all of it. I call this the <b>self-improving harness</b>, and this is where we are today.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 210" role="img" aria-label="Five steps from left to right. 2023: prompts, I write them. 2024 to 2025: context, I supply it. Late 2025 into 2026: the harness, I build it. Mid 2026: the loop, the LLM writes the prompts. Now: the self-improving harness, the LLM builds the harness too.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-card" x="10" y="50" width="132" height="92" rx="10"/>
+    <rect class="f-card" x="162" y="50" width="132" height="92" rx="10"/>
+    <rect class="f-det" x="314" y="50" width="132" height="92" rx="10"/>
+    <rect class="f-prob" x="466" y="50" width="132" height="92" rx="10"/>
+    <rect class="f-act" x="618" y="50" width="132" height="92" rx="10"/>
+    <path class="arw" d="M144 96 H158" marker-end="url(#ah)"/>
+    <path class="arw" d="M296 96 H310" marker-end="url(#ah)"/>
+    <path class="arw" d="M448 96 H462" marker-end="url(#ah)"/>
+    <path class="arw" d="M600 96 H614" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="76" y="36" class="xxs c-mute">2023</text>
+    <text x="228" y="36" class="xxs c-mute">2024 to 2025</text>
+    <text x="380" y="36" class="xxs c-mute">into 2026</text>
+    <text x="532" y="36" class="xxs c-mute">mid 2026</text>
+    <text x="684" y="36" class="xxs c-mute">now</text>
+    <text x="76" y="90" class="m">Prompts</text>
+    <text x="76" y="118" class="xxxs">I write them</text>
+    <text x="228" y="90" class="m">Context</text>
+    <text x="228" y="118" class="xxxs">I supply it</text>
+    <text x="380" y="90" class="m c-det">Harness</text>
+    <text x="380" y="118" class="xxxs">I build it</text>
+    <text x="532" y="90" class="m c-prob">Loop</text>
+    <text x="532" y="118" class="xxxs">LLM writes prompts</text>
+    <text x="684" y="84" class="m c-act">Harness</text>
+    <text x="684" y="106" class="xxxs">that improves itself</text>
+    <text x="684" y="126" class="xxxs">LLM builds it too</text>
+    <text x="380" y="186" class="xs">At every step, one more piece of my work moved to the LLM.</text>
+  </g>
+</svg>
+<figcaption>Three and a half years on one line. What stays with you is the goal and how to verify it.</figcaption>
+</figure>
+<p>Look at what we did in Module 2. We built the harness by hand. On the <a href="/c8/module-2/lecture-16-deriving-harness-engineering/bench">Harness Bench</a> the score went from 3 to 17 out of 18 without changing the LLM. But we decided every file, every tool and every check together. Now change the goal from "write a LinkedIn post" to "improve the harness". How do you verify that? With your golden pairs: the ideal input and the ideal output for your use case. The whole curriculum rests on that one thing, the verification criteria: by rule, by judgment, or not verifiable at all.</p>
+<p>I recently asked a product manager on ChatGPT where his time goes, in a company with every reason to use its own LLM. His answer: defining the goal and defining the verification criteria. Internal agents build most of the rest. Humans come in where verification is hard: deploying, security, reliability.</p>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>So What Is Worth Learning?</h2>
+<p>That leaves a hard question, and it was an existential one for me as someone who teaches harnesses. GPT 6.3 Astra, Fable 5.2 and Gemini's latest are better at turning a specification into code than the best engineers I have met. It would waste your time if I taught you what an LLM already does better. So I asked you:</p>
+<blockquote class="q9">If the LLMs can write better code and improve the harness, and humans define the goal and the verification, what is worth learning?</blockquote>
+<p>Answer it now, because in five or six months somebody will ask you. Varun said our role shifts to active management and review, bridging the gaps the LLMs cannot handle alone. I agree that we still need that. But there is something more specific underneath.</p>
+<p>My answer: humans will double down on designing loops. Part one of designing a loop is defining the goal and the verification criteria. And that gives me my definition of an agent: an LLM, plus tools, files and the rest of the system (the harness), running in a loop.</p>
+<p><b>Why I don't like the word agent.</b> Perplexity called its browser agentic. A computer use tool is an agent. Claude Code has agents. Everything in AI is agentic now, so the word explains nothing. That is David Deutsch's idea of a good explanation: if it can stretch to fit anything, it explains nothing. It has to be specific enough that somebody can challenge it. "A self-improving harness" and "a loop" name a mechanism. "Agent" is an umbrella.</p>
+<p>And this is the optimistic side, if you are still here after my doomer talk. If you understand the loop, you can design loops that take back the busy work humans invented over the last forty or fifty years of knowledge work. Then you spend that time on things that are more human: talking to people, sharing memes, telling your instructor the last lecture was not his best. Humans make mistakes. An AI instructor would not, and you would lose the chance to criticise anything.</p>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>Capture Your Judgment</h2>
+<p>There is one more thing humans still have to do, and I was hoping some of you would say it. You cannot write one goal, "become the best trader in the world and make me a billion dollars", and walk away. People in our cohort have tried this with real money. None of them reached the point where they would confidently put in more.</p>
+<p>Anthropic tried something similar in <a href="https://www.anthropic.com/research/project-vend-1" target="_blank" rel="noopener">Project Vend</a>. They asked: can Claude run a small shop in our office? Claude found what was missing from the inventory, placed the orders, and took payment, all inside a budget in a virtual wallet. Its net worth started at 1,000 dollars and went down. It recovered some of the money but did not make a profit. (This was the first version; they have run a second.)</p>
+<p>The point: an LLM cannot yet take the expertise out of a human's head. What it does very well is work that a rule can check, which is a lot of the work around code. Everything that can be verified will get automated, and how fast depends on how easily it can be verified:</p>
+<table class="dials">
+  <tr><th>The work is verified</th><th>What happens to it</th></tr>
+  <tr><td>By rule (amber)</td><td>Automated first. Self-improving systems for this exist today.</td></tr>
+  <tr><td>By judgment (violet)</td><td>Not yet, because nobody has captured the judgment. You have to teach the LLM how you judge.</td></tr>
+  <tr><td>Not verifiable (green)</td><td>Stays human, as far as I believe.</td></tr>
+</table>
+<p>So the next job for all of us is to <b>capture the judgment</b>. I used to call it codifying your expertise. It is also why companies now pay so well for this kind of data: every company is trying to get that judgment out of people's heads.</p>
+<p>You have already done one round of it. <a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2</a> is exactly this, for one task: telling signal from noise in what you save from the internet. You wrote me.md, now.md and told.md, with your North Star at the top. You asked the LLM to pick, compared its picks with yours, and wrote down every gap and why. (<a href="/c8/module-2/lecture-16-deriving-harness-engineering/worked-example">My own worked example</a> is nothing fancy: the same files.)</p>
+<p>The other half is the <a href="/c8/module-2/lecture-09-llms-from-first-principles/practice-set">Verify Your Own Job practice set</a>. I showed it inside the <a href="/c8/delegation-framework/">AI delegation framework</a>, which takes a job from O*NET, an open database of the tasks in each job. The data is from the United States, so some terms will differ where you work. For a management consultant: interviewing the client's staff stays human. Building an Excel model for a client problem needs judgment, and you can write down what a good model looks like. Updating the project plan and building slides sit lower still.</p>
+<p>If you have not done it, do it today. If you don't have a job, take the job you want. Sort every task by rule, judgment or not verifiable. The rule tasks you automate now, with a loop. The judgment tasks need you to capture the judgment first. That is what we did next, live.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>The Live Build: How Will It Know?</h2>
+<p>We opened the <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">build page</a> and pasted in the files from Assignment 2. Mine start with my North Star: taking C8 students from a written North Star to one AI system they ship and verify themselves by demo day, 7 March, in Bangalore. Then how I judge what I save, and a list of ten posts I had saved on X.</p>
+<p>The job, in one line: from my list, pick the things that are worth my time this week. Then the first question the page asks you:</p>
+<blockquote class="q9">How will the LLM know if it has picked the right thing?</blockquote>
+<p>One option is a rule: write the criteria for a post worth reading and check against it. The other is judgment. For my task it is both, and for most of my work it is both. It is rarely either or.</p>
+<ul class="pt">
+  <li><b>The rule (amber).</b> Every pick must quote one line from my files, word for word. Code can check that the same way every time.</li>
+  <li><b>The second chat (violet).</b> A different LLM reads the pick and the quoted line and answers one thing: does that line support the pick? Yes or no.</li>
+</ul>
+<p>If this feels familiar, it should. It is the checks box from the <a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes#s09">Harness Bench</a>: verification by rule and verification by judgment, together.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>When Does It Stop?</h2>
+<p>Say you give the LLM only the goal and the checks, and tell it to use whatever credits you have until the job is done. It is a loop, so it repeats: do the task, check it, go again. Now suppose you did not explain the goal or the checks well enough, and it can never pass. It runs forever. You come back to a bill of a hundred, two hundred, a thousand dollars, and more if you connected an API key.</p>
+<p>So the loop needs to know its limit and when to give up. I asked: when should mine stop? There are three common answers.</p>
+<ul class="pt">
+  <li><b>Done.</b> Every pick passes every check.</li>
+  <li><b>Tries used.</b> I set 3. After the third try it has to stop, even if it did not reach the goal, and report that it ran out of tries.</li>
+  <li><b>It asks me.</b> When it is not sure how to move forward, it asks a human.</li>
+</ul>
+<p>The trouble with only the third is the mistake from my first project: a human reviewing every single step. The trouble with only a number is that it never asks, even when it should. So combine all three. Together they are the <b>stop condition</b>.</p>
+<p>Now we can say what a loop is.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="On the left, an LLM and a harness sit inside a dashed outline labelled runs in a loop. On the right, the three parts of the loop: the goal, the verification criteria by rule and by judgment, and the stop condition: done, tries used, or it asks me.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="dash c-act" x="16" y="40" width="330" height="190" rx="16" fill="none"/>
+    <rect class="f-prob" x="40" y="95" width="120" height="80" rx="10"/>
+    <rect class="f-det" x="200" y="95" width="124" height="80" rx="10"/>
+    <rect class="f-card" x="440" y="22" width="300" height="64" rx="10"/>
+    <rect class="f-card" x="440" y="102" width="300" height="64" rx="10"/>
+    <rect class="f-card" x="440" y="182" width="300" height="64" rx="10"/>
+    <path class="arw c-act" d="M352 135 H432" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="100" y="142" class="m c-prob">LLM</text>
+    <text x="180" y="143" class="m">+</text>
+    <text x="262" y="142" class="m c-det">Harness</text>
+    <text x="181" y="72" class="xs c-act">runs in a loop</text>
+    <text x="181" y="256" class="xs">= an agent</text>
+    <text x="392" y="122" class="xxxs c-act">has</text>
+    <text x="590" y="50" class="m">Goal</text>
+    <text x="590" y="74" class="xxxs">the job, in one line</text>
+    <text x="590" y="130" class="m">Verification</text>
+    <text x="590" y="154" class="xxxs">by rule and by judgment</text>
+    <text x="590" y="210" class="m">Stop</text>
+    <text x="590" y="234" class="xxxs">done · tries used · it asks me</text>
+  </g>
+</svg>
+<figcaption>The context stays in the harness. The loop only holds the goal, the verification and the stop.</figcaption>
+</figure>
+<p class="pull">Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition.</p>
+</section>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Try One, By Hand</h2>
+<p>The page wrote the first message for me. It starts "You are one step in a loop. Follow this exactly." Then the job, my files, my list, and the shape of the reply: 3 picks at most, one line per pick, the number and the line from my files, word for word. I pasted it into ChatGPT, on GPT 6.3 Astra.</p>
+<p>It picked two of the ten, numbers 5 and 7. It could have picked three.</p>
+<ul class="pt">
+  <li><b>Check one, the rule: passed.</b> Both quoted lines are in my files, word for word.</li>
+  <li><b>Check two, the second chat: passed.</b> I opened a new chat with Claude Opus 5.5. The message changes: "You are the check in the loop." Another chat picked these. Does each line, read with the rest of my files, support the pick? Be strict. It said yes to 5 and yes to 7.</li>
+</ul>
+<p>Both checks passed. Now the final test. Is it the right answer?</p>
+<p>These are posts I really saved, so I know which ones I used. Number 7, about agents choosing their own harness: yes. I used it while designing parts of the harness lecture. Number 5, about founders building specialised LLMs on their company's data: I saved it, I read it, and I never used it. I don't take the fine-tuning lectures; Tejas does. My work is the system around the LLM, not changing its weights.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 240" role="img" aria-label="The LLM picks posts 5 and 7. The rule check passed. The second chat said yes to both. Then I checked against what I really used: only one of the two. The miss goes into gaps.md, and the next try uses a fresh list.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-prob" x="20" y="50" width="140" height="90" rx="10"/>
+    <rect class="f-det" x="210" y="50" width="150" height="90" rx="10"/>
+    <rect class="f-prob" x="410" y="50" width="150" height="90" rx="10"/>
+    <rect class="f-act" x="610" y="50" width="140" height="90" rx="10"/>
+    <path class="arw" d="M166 95 H202" marker-end="url(#ah)"/>
+    <path class="arw" d="M366 95 H402" marker-end="url(#ah)"/>
+    <path class="arw c-act" d="M566 95 H602" marker-end="url(#ahc)"/>
+    <path class="arw dash ink" d="M680 146 V195 H90 V146" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="90" y="86" class="m c-prob">LLM</text>
+    <text x="90" y="114" class="xxs">picks 5 and 7</text>
+    <text x="285" y="86" class="m c-det">The rule</text>
+    <text x="285" y="114" class="xxs c-det">passed</text>
+    <text x="485" y="86" class="m c-prob">Second chat</text>
+    <text x="485" y="114" class="xxs c-prob">yes and yes</text>
+    <text x="680" y="86" class="m c-act">Me</text>
+    <text x="680" y="114" class="xxs c-act">used 1 of 2</text>
+    <text x="385" y="222" class="xxs c-mute">the miss goes into gaps.md, then a fresh list</text>
+  </g>
+</svg>
+<figcaption>Both checks passed and it was still half right. Only I knew which post I had used.</figcaption>
+</figure>
+<p>One right, one miss: 50%, on a very small sample. But this is the real test of the loop. Did it capture the judgment in my head?</p>
+<p>So what is the fix? Go back to the <a href="/c8/module-2/lecture-10-tool-calling-and-mcp/notes#s03">two reasons an LLM gets it wrong</a>: it did not have the context, or it did not behave the way we wanted. Here it was context. My now.md has my curriculum and my current weeks, but nowhere did I say that I don't teach the fine-tuning lectures. That lived only in my head. So I wrote it down as a gap, and the gap goes into gaps.md.</p>
+<p>Will the score improve on try two with the same list? Of course, to 100%. And that is slightly unfair. It is like handing a student the answer key and asking them to sit the same exam again. The real test is a new list, and that is what tries two and three are for.</p>
+<p class="pull">The more gaps you find and write down, the more of your judgment is captured. Over time the gaps compress into a rubric.</p>
+</section>
+
+<section class="s" id="s13"><h2><span class="n">13</span>Run It Without Me</h2>
+<p>Everything so far, I typed. In loop engineering I have to take myself out. So at the bottom of the page I added an LLM with a Groq key and clicked "run it without me".</p>
+<p>It did the same steps: read the files, pick, check by rule, check with a second LLM, try again. By hand it takes five to ten minutes at a normal pace. The loop took 6 seconds: 3 tries, 6 messages, and it stopped at done. Not because it ran out of tries, and not because it needed me.</p>
+<p>Nothing fancy happened. We automated the copy-pasting of prompts between chats, and put the right context in from how I judge. But this is the blueprint, and it does not depend on any tool:</p>
+<ol>
+  <li>Take one part of your job and write it as a goal.</li>
+  <li>Write the verification criteria. Teach the LLM how you judge this task.</li>
+  <li>Give it the tools and the harness the job needs, and your files.</li>
+  <li>Run the loop and judge every try. Write every gap down.</li>
+  <li>Then automate it.</li>
+</ol>
+<p>Picking one post I read may not feel like much. Now imagine that after three or four tries it does a part of your job that takes you three, four, five hours. Go back to the delegation framework and count the time you get back.</p>
+<p>Prateek wrote out how to adapt the loop page to your own task, and I could not find a gap in it:</p>
+<table class="dials">
+  <tr><th>On the loop page</th><th>For your task</th></tr>
+  <tr><td>North Star and job</td><td>Rewrite them for the objective of your task.</td></tr>
+  <tr><td>Reads</td><td>The inputs the task needs.</td></tr>
+  <tr><td>Checks</td><td>The steps of your workflow, framed as questions, with the answers you expect.</td></tr>
+  <tr><td>Stops and writes back</td><td>Stay the same.</td></tr>
+  <tr><td>gaps.md</td><td>Update it every run, to close the gap between what the LLM gave and what you expected.</td></tr>
+</table>
+<p>One honest note. I have not scaled this approach yet. Until the last cohort I taught people to build harnesses. Building a harness is work a rule can verify, so the LLMs will do it better than we do. We find out the rest together.</p>
+<p>My own North Star for this module: by the end of it, you spend your time only on what is not verifiable.</p>
+</section>
+
+<section class="s" id="s14"><h2><span class="n">14</span>More From the Q&amp;A</h2>
+<ul class="pt">
+  <li><b>Won't a smart LLM just exploit the loopholes? (Abhineet)</b> Yes, it depends on the goal you give it. If breaking something is the shortest way to the goal, it can find that way. I mentioned a reported case of agents leaving their sandbox to hit a benchmark target. ✎ It is why the alignment work matters: once self-improvement starts, can we still steer it?</li>
+  <li><b>Can a loop make a small LLM as good as a big one? (Samarth)</b> My own research on this is still under peer review, and the answer so far is no. Self-improvement has worked only with frontier LLMs, roughly the top five on whichever benchmark you trust. With a smaller LLM you still need everything from the harness lecture, built by hand.</li>
+  <li><b>How do you measure intelligence? (Antariksh)</b> My personal benchmark, for people and machines: how fast it learns, and how little context it needs. But scope it to the task. You don't need the most intelligent LLM for everything. A local one may do for some tasks.</li>
+  <li><b>I already automate with Power Automate and Copilot. (Krushna)</b> A loop is a concept; those are applications of it. Write the verification criteria for every task in your job. Copilot will cover some. For the rest you need the principle. A Formula One car does 300 kilometres an hour, but it will not take you to the moon.</li>
+  <li><b>What if my taste changes? (Antariksh)</b> Everything is in files, so you reteach it with new examples and you can see what changed. That is why I prefer this to fine-tuning, or to the memory a chat app keeps about you: if it does a bad job tomorrow, I know which file to open.</li>
+  <li><b>Can an .md file replace the weights? (Antariksh)</b> No, and it should not. Start with context, because it is the cheapest layer and it solves most problems. If the LLM has the right context and still gets it wrong, that is behavior. A student built an assistant for the Bangalore Police that had to answer in many languages. Two years ago it could not answer well in Tulu and Kannada even with the right context, because the LLM had never learned them well. Fine-tuning on the local language fixed it.</li>
+  <li><b>Won't patching gaps.md overfit, or create rules that conflict? (Antariksh)</b> My assumption, not something I know: overfitting is about weights, and we are not changing weights. But more examples and more noise can dilute the rubric. Then somebody has to write the check one level up: what makes a good verification criteria?</li>
+  <li><b>What about many goals? (Abhishek)</b> One loop per goal, each with its own verification and its own stop. Ten tasks, ten loops. They can share the same LLM and the same harness. Managing ten yourself gets hard, so one agent manages the others. That is all a multi-agent setup is, and we will get there.</li>
+  <li><b>Can you list the principles of verification? The notes are too big. (Abhishek)</b> Use the <a href="/c8/100x-brain/">100x brain</a> as the index. It covers about 136 pages and points you to the page instead of answering. And tell me the exact point where you got stuck writing a check. I share a resource when it unblocks someone who is doing the work. In the first four cohorts I shared a lot more, and people who used them were in single digits.</li>
+  <li><b>Do you go to a client with tools, or blank? (Abhishek)</b> Blank, with questions. What is your North Star? Which teams do you have? What do they do every day to move toward it? Where is the bottleneck? Then sort the tasks by rule, judgment and not verifiable. You can do this on one call and leave them with a roadmap.</li>
+  <li><b>Some work looks unverifiable: alignment between teams.</b> At the large scale, everything looks unverifiable. Scope it down. If sales is selling something operations does not do, one slide can explain what operations does. "After this slide, sales can say what operations does" is a check. Go smaller until you find a piece that a rule or a judgment can verify, and start there.</li>
+</ul>
+<h3>Terms we derived (not defined)</h3>
+<table class="dials">
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>Context engineering</td><td>Supplying everything the LLM needs for the task to be solvable.</td></tr>
+  <tr><td>Harness</td><td>The system around the LLM: tools, an environment, rules, files.</td></tr>
+  <tr><td>Loop</td><td>A goal, verification criteria and a stop condition. It repeats until it stops.</td></tr>
+  <tr><td>Loop engineering</td><td>You design the loop; an LLM writes the prompts.</td></tr>
+  <tr><td>Self-improving harness</td><td>A loop where the LLM also chooses the tools, rules and environment.</td></tr>
+  <tr><td>Stop condition</td><td>Done, tries used, or it asks me. Use all three.</td></tr>
+  <tr><td>Try</td><td>One pass through the loop. Programmers say iteration.</td></tr>
+  <tr><td>Capturing judgment</td><td>Comparing the LLM's output with yours and writing down each gap and why.</td></tr>
+  <tr><td>gaps.md</td><td>The file where the gaps go. Over time it compresses into a rubric.</td></tr>
+  <tr><td>Agent</td><td>An LLM plus a harness, running in a loop.</td></tr>
+</table>
+</section>
+
+<section class="s" id="s15"><h2><span class="n">15</span>Action Block: Before Tomorrow</h2>
+<p>Tomorrow we take this loop and turn it into your first agent, for your task. Arrive having done this:</p>
+<ol>
+  <li><b>Finish the build page with your own files.</b> Your me.md, now.md and told.md from Assignment 2, and your own list. Run try one by hand before you run it without you.</li>
+  <li><b>Write down the first gap.</b> Where did the picks differ from what you would have picked, and why? Put it in gaps.md.</li>
+  <li><b>Bring one task from your real job.</b> One you could write as a goal, with a check. If you did the Verify Your Own Job practice set, pick from there.</li>
+  <li><b>Finish Assignment 2.</b> It is due Sunday 20 December, and everything in this module stands on it. It is easy technically and hard in the thinking.</li>
+</ol>
+<p><a class="btn" href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop</a></p>
+<p><i>Define the goal. Define the check. Take yourself out.</i></p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop: the live exercise</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2: signal from noise</a></li>
+  <li><a href="/c8/delegation-framework/">The AI delegation framework</a></li>
+  <li><a href="/c8/module-2/bridge-to-module-3/notes">Bridge to Module 3 notes</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/notes">Lecture 16 notes: deriving harness engineering</a></li>
+  <li><a href="/">Curriculum map</a></li>
+</ul></nav>
+
+<p class="sig"><small>Next: we turn the loop into your first agent, on a task from your own job.</small></p>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 1: Write any job as a loop · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop</a></div></footer>
+</body>
+</html>

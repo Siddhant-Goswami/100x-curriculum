@@ -310,6 +310,7 @@
       (gapLine() ? '<div class="gapline">' + e(gapLine()) + '</div><div class="row"><button class="btn" id="cpg">Copy this line for my gaps.md</button><span class="small">Paste it at the end of gaps.md. No gaps.md yet? Make a file with that name: this is its first line.</span></div>' : '') +
       '<div class="row"><button class="btn go" id="dl1">Download my loop page</button><button class="btn" id="dl3">Download these notes</button><button class="btn" id="dl2">Download the record</button><button class="btn link" id="cp">Copy all three</button></div>' +
       '<div class="sat">Bring loop-page.md on Sat 19 Dec. It becomes a small program that runs this loop and shows every step.</div>' +
+      '<p class="small">Missed something in the lecture? <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Read the lecture notes</a>.</p>' +
       '<div class="row"><button class="btn link" id="again">' + (gapLine() ? 'Run it by hand again, with that line in my files' : 'Run it by hand again') + '</button><button class="btn link" id="reset">Start a new loop</button></div>');
     var files = function () {
       var x = S.auto, run = L.runMd(r, 'By hand: ' + plural(r.tries, 'try') + ', ' + plural(r.chats, 'message') + ' carried, about ' + S.mins + ' min of me. Stopped: ' + STOP[r.stop][0] + '.');
