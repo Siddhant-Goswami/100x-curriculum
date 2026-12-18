@@ -4,7 +4,7 @@
    t = title in the list, s = short label inside a calendar day, note = one line under the title, m = Module 3 lecture number, cap = also shown on the map's capstone stop */
 var C8_DATES = [
   {date:'2026-12-17', kind:'soft', t:'First version of Assignment 2', s:'First version', note:'Recommended.'},
-  {date:'2026-12-18', kind:'lec', m:1, t:'Write any job as a loop', s:'Lecture 1', note:'What it reads, how it checks, when it stops.'},
+  {date:'2026-12-18', kind:'lec', m:1, t:'Write any job as a loop', s:'Lecture 1', note:'What it reads, how it checks, when it stops.', href:'/c8/module-3/lecture-01-write-any-job-as-a-loop/notes', link:'Read the notes'},
   {date:'2026-12-19', kind:'lec', m:2, t:'Build a small agent and run it', s:'Lecture 2', note:'One line starts it. It shows you every step it took.'},
   {date:'2026-12-20', kind:'due', t:'Assignment 2 due', s:'Assignment 2 due', note:'On the LMS. Unlocks Module 3.', href:'/c8/module-2/lecture-16-deriving-harness-engineering/card', link:'Open Assignment 2'},
   {date:'2026-12-22', kind:'out', cap:1, t:'Capstone problems released', s:'Problems out', note:'Pick one, or bring your own.'},

@@ -169,6 +169,8 @@ var GUIDE_LINKS = {
   l16Card: '/c8/module-2/lecture-16-deriving-harness-engineering/card',  /* Assignment 2 */
   l15Brain3d: '/c8/100x-brain/',  /* the 3D map of the 100x brain */
   l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
+  m1Notes: '/c8/module-3/lecture-01-write-any-job-as-a-loop/notes',  /* Module 3, Lecture 1 (Fri 18 Dec 2026): post-read notes in the instructor's voice, four sketches */
+  m1Build: '/c8/module-3/lecture-01-write-any-job-as-a-loop/build',  /* the live build page, also at /loop */
   bridgeNotes: '/c8/module-2/bridge-to-module-3/notes',  /* post-read of the Sat 12 Dec bridge lecture, the instructor's own copy, whiteboard inline */
   l11Checklist: '/c8/module-2/checklist/',  /* Before Lecture 11: everything from the probabilistic half so far, as ticks */
   groqPlay: 'https://console.groq.com/playground',
@@ -908,6 +910,11 @@ GUIDES.L16 = { all: {
 }};
 
 /* Lecture 20 (Sat 12 Dec 2026, both tracks), the bridge to Module 3, and Assignment 2 on the same stop: released after Lecture 16 (29 Nov), due Sun 20 Dec 2026 (three weeks, one part a week; was 13 Dec until the user changed it on 1 Dec). Since 1 Dec (office hour): one page, Part 1 = three files and the bookmark scoring rounds (+10/-1); Parts 2 and 3 are steps 9 to 14 since the 12 Dec lecture; deadline Sun 20 Dec, a first version by Thu 17 Dec is only recommended. Script assets/a2.js, guide assets/a2-guide.md. */
+/* Module 3, Lecture 1 (Fri 18 Dec 2026, both tracks): the notes and the live build page. */
+GUIDES.M1 = { all: {
+  hub: {link:'m1Notes', title:'Open the Lecture 1 notes', sub:'From prompts to the loop, with the whiteboard', more:[['m1Build','Build your loop']]}
+}};
+
 GUIDES.A2 = { all: {
   hub: {link:'bridgeNotes', title:'Open the Lecture 20 notes', sub:'The bridge to Module 3, with the whiteboard'} /* Assignment 2 and the 100x brain follow from a2HTML in the map */
 }};
@@ -1055,6 +1062,14 @@ var RECAP = {
       'Three files, me.md, told.md and now.md, took the 100x brain from 15 to 17 of 18.',
       'Context is the input to the LLM. Verification by rule is orange; verification by judgment is purple.',
       'One wrong answer passed the rule, failed the judgment and was held back: 17 right, 0 wrong.'
+    ]}},
+  M1: { all: {
+    line: 'An agent is an LLM plus a harness, running in a loop. A loop has a goal, a way to verify it and a stop condition; what stays with you is defining those and capturing your judgment.',
+    points: [
+      'From 2023 to now: I wrote the prompts, then supplied the context, then built the harness. Each time I was still the bottleneck.',
+      'One level up: you define the goal and how to verify it, and an LLM writes the prompts. Then it maintains the harness too.',
+      'Work a rule can check gets automated first. Work that needs judgment waits until you capture that judgment.',
+      'The first loop, by hand: picks 5 and 7 passed both checks and 1 of 2 was right. The miss went into gaps.md. Without me, it ran in 6 seconds.'
     ]}},
   A2: { all: {
     line: 'Module 3 is about the third box: the work neither a rule nor a judgment can verify, where a human still has to spend time. Assignment 2 is how you start to shrink it.',

@@ -1621,6 +1621,7 @@ function stopCard(s, focus){
   h += '<div class="pills"><span class="pill '+(st.hot?'hot':st.cls==='st-held'?'ok':'')+'">'+(st.cls==='st-held'?'✓ ':'')+esc(st.txt)+'</span><span class="pill">'+esc(s.type)+'</span>'+(C.bridge?'<span class="pill terr">'+esc(C.verif)+'</span>':'<button type="button" class="pill terr" data-cont="'+C.id+'">'+esc(C.name)+' · '+esc(C.verif)+'</button>')+tickPillHTML(s)+'</div>';
   if(s.kind==='m3'){
     h += '<p><b>'+fmt(s.date)+'.</b> '+esc(s.can)+'</p>';
+    h += hubHTML(s); var mr = recapFor(s); if(mr) h += recapHTML(mr);
     if(days(TODAY,ST.A2.due2)>=0) h += '<p>Handing in <a href="'+esc(gl('l16Card')||'#A2')+'" style="color:inherit">Assignment 2</a> by '+fmt(ST.A2.due2)+' unlocks Module 3.</p>';
     h += calHTML();
   } else if(s.id==='cap'){
