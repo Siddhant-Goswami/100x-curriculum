@@ -159,7 +159,8 @@ details.words summary{cursor:pointer}
 .tw3 input:checked+span>b{text-decoration:line-through;text-decoration-color:var(--ink3)}
 
 /* ---------- webinar room mode (?room=w16): one short path to a number; everything else hidden ---------- */
-.rm{display:none}
+/* !important: body.has-week [data-need-week] is more specific and would show the empty room panels on the C8 page */
+body:not(.room) .rm{display:none!important}
 body.room .rm{display:block}
 body.room:not(.has-job) .rm[data-need-job]{display:none}
 body.room:not(.has-week) .rm[data-need-week]{display:none!important}
@@ -478,6 +479,8 @@ details.rex{margin-top:1em}details.rex .rcopy{margin-top:10px}
   /* webinar room mode: ?room=w16 (short link /w16). Its own saved week, up to 8 tasks, no Google sign-in */
   var ROOM=(/[?&]room=(w16)(&|$)/.exec(location.search)||[])[1]||null;
   if(ROOM){document.body.classList.add('room');var pl=document.querySelector('footer a[href="/privacy"]');if(pl)pl.href='/webinar-privacy';KEY='c8.delegate.'+ROOM;MAX=8}
+  /* outside the room its sections are hidden, so keep them out of the contents rail too (docs.js builds it from section.s on DOMContentLoaded) */
+  else document.querySelectorAll('section.rm').forEach(function(s){s.classList.remove('s')});
 
   /* ---------- the three buckets, combined in code: the same decide() as api/verify.mjs ---------- */
   var OFTEN=[['daily','Daily',5],['few_week','A few times a week',3],['weekly','Weekly',1],['monthly','Monthly',.25],['quarterly','Quarterly',.08]], PER={};
