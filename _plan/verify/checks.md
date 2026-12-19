@@ -116,3 +116,8 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /c8/module-3/lecture-02-build-a-small-agent/notes
 - see "Build a small agent and run it"
 - see "What to Do This Week"
+
+## The Build Your Agent Coach skill opens (19 Dec)
+- open /c8/module-3/lecture-02-build-a-small-agent/files/build-your-agent-coach/SKILL.md
+- see "Build Your Agent Coach"
+- see "Step 9 of 9"

@@ -640,7 +640,7 @@
         ['Watch one number: used as it is.', 'Aim for four of five. If it goes down after a change, undo the change.'],
         ['When gaps.md passes ten lines, rewrite it.', 'Turn the lines into a short list of how you judge, and delete what was only true once.'],
         ['Take it to where you work.', 'On your agent\'s page: copy it as project instructions for ChatGPT, Claude or Gemini, or download the files' + (byKey() ? ', or run agent.mjs in a terminal.' : '.')],
-        ['Then build a second agent.', 'Pick the next task you do every week. The second one takes ten minutes, because your lines about you carry over.'],
+        ['Then build a second agent.', 'Pick the next task you do every week. The second one takes ten minutes, because your lines about you carry over. You can also build it in a chat: the Build Your Agent Coach skill is on your agent\'s page, under “Use it without this page”.'],
         ['Bring it on Sat 2 Jan.', 'Lecture 3, “Say which steps stay yours”: you sort every step of this agent into rule, LLM or person.']] };
   }
   function notesMd(a) {
@@ -690,7 +690,8 @@
       '<div class="row"><button type="button" class="btn" id="dl1">agent.md</button><button type="button" class="btn" id="dl2">gaps.md</button><button type="button" class="btn" id="dl3">run.md</button><button type="button" class="btn" id="dl4">agent.json</button></div>' +
       '<div class="card"><h2>Use it without this page</h2>' +
       '<p class="small"><b>In ChatGPT, Claude or Gemini.</b> Make a project (a custom GPT, a Claude project, a Gem), paste this as its instructions, then paste an input into any chat in it. No key. One thing is weaker there: the same chat verifies its own work and counts words by eye. Here a second chat that has not seen the work does it.</p><div class="row"><button type="button" class="btn" id="ins">Copy as project instructions</button><span class="small" id="insd"></span></div>' +
-      '<p class="small"><b>In a terminal.</b> Download agent.json above and <a href="files/agent.mjs" download>agent.mjs</a>. Then: <code>GROQ_API_KEY=gsk_... node agent.mjs agent.json input.txt</code>. It is the same loop, in one file you can read.</p></div>' +
+      '<p class="small"><b>In a terminal.</b> Download agent.json above and <a href="files/agent.mjs" download>agent.mjs</a>. Then: <code>GROQ_API_KEY=gsk_... node agent.mjs agent.json input.txt</code>. It is the same loop, in one file you can read.</p>' +
+      '<p class="small"><b>As a coach in a chat.</b> Build Your Agent Coach is a skill that takes you through the same nine steps for your next task, in a chat, and can print an agent.json for this page. On Claude, download <a href="files/build-your-agent-coach.skill" download>build-your-agent-coach.skill</a> and add it under Skills in the settings. In any other chat, open <a href="files/build-your-agent-coach/SKILL.md" target="_blank">the skill as one file</a>, copy all of it and paste it as your first message.</p></div>' +
       '<div class="row"><button type="button" class="btn link" id="home">All my agents</button><button type="button" class="btn link" id="del">Delete this agent</button><span class="small" id="deln"></span></div>');
     wireEdit('desk');
     $('#tofin').onclick = function () { go('done'); };
