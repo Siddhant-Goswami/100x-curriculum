@@ -122,6 +122,12 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "The coach on a real task"
 - open /c8/module-3/lecture-02-build-a-small-agent/harness
 - see "The One Message"
+- don't see "freehand login"
+- press "Codex"
+- see "Codex is inside it"
+- press "Freehand"
+- see "freehand login"
+- don't see "Codex is inside it"
 
 ## The Build Your Agent Coach skill opens (19 Dec)
 - open /c8/module-3/lecture-02-build-a-small-agent/files/build-your-agent-coach/SKILL.md

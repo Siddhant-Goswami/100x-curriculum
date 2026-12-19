@@ -58,7 +58,16 @@ body.read figure.shot{margin:12px 0 18px}
 body.read figure.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
 body.read figure.shot figcaption{font-size:14px;color:var(--ink3);margin-top:6px}
 body.read .cmd{margin:8px 0 12px}
+.hpick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 20px}
+.hpick button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--ink);font:inherit;cursor:pointer}
+.hpick button b{font-weight:600;font-size:16px}.hpick button span{font-size:13px;line-height:1.35;color:var(--ink2)}
+.hpick button:hover{border-color:var(--ink3)}
+.hpick button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.hpick button[aria-pressed=true]{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.hpanel h3{margin:0 0 8px;font-size:19px;font-weight:600}
+@media(max-width:640px){.hpick{grid-template-columns:1fr 1fr}}
 </style>
+<noscript><style>.hpanel[hidden]{display:block!important}.hpick{display:none}</style></noscript>
 <script src="/analytics.js" defer></script>
 </head>
 <body data-page="m3-l02-harness" class="read">
@@ -93,12 +102,12 @@ body.read .cmd{margin:8px 0 12px}
 <div class="hero">
   <p class="kick">Tutorial · Module 3, Lecture 2 · Both tracks</p>
   <h1>Run your agent in a harness</h1>
-  <p class="dek">One folder, one message, four harnesses: Claude Code, Codex, Antigravity and Freehand</p>
+  <p class="dek">One folder, one message, and the harness you pick: Claude Code, Codex, Antigravity or Freehand</p>
 </div>
 
 <div class="call"><p class="kick">The one thing to keep</p><p>Your agent is a folder of plain files: the goal, the context, the verification criteria, the stop condition and gaps.md. A harness is whatever reads that folder and runs the loop. Change the harness and the files stay the same.</p></div>
 
-<p>You built an agent on <a href="/c8/module-3/lecture-02-build-a-small-agent/build">the page</a> or with <a href="/c8/module-3/lecture-02-build-a-small-agent/example">the coach</a>. This page takes the same agent to four harnesses people use for real work. You need one of them, not all four. Each one is five minutes.</p>
+<p>You built an agent on <a href="/c8/module-3/lecture-02-build-a-small-agent/build">the page</a> or with <a href="/c8/module-3/lecture-02-build-a-small-agent/example">the coach</a>. Here you run the same agent in a harness people use for real work. Steps 1 and 2 are the same for everyone. In step 3 you pick your harness and see only its steps.</p>
 
 <section class="s" id="s01"><h2><span class="n">01</span>Put Your Agent in a Folder</h2>
 <ol>
@@ -116,46 +125,58 @@ body.read .cmd{margin:8px 0 12px}
 </section>
 
 <section class="s" id="s02"><h2><span class="n">02</span>The One Message</h2>
-<p>Every harness below gets the same message. Change only the file name of the input.</p>
+<p>Every harness gets the same message. Change only the file name of the input.</p>
 <div class="cmd"><span>Read agent.md and run the loop on inputs/week-2.md</span><button class="cp" type="button">Copy</button></div>
 <p>That is all, because agent.md already says how to run: do the job, verify by rule with code, verify by judgment with a second reader, go again with the reason, stop on D, T or M, add a row to run.md, then ask you "would you use this as it is?"</p>
 </section>
 
-<section class="s" id="s03"><h2><span class="n">03</span>Claude Code</h2>
+<section class="s" id="s03"><h2><span class="n">03</span>Select Your Harness</h2>
+<p>Pick the one you already have. The steps for it open below.</p>
+<div class="hpick" role="group" aria-label="Select your harness">
+  <button type="button" data-h="claude-code" aria-pressed="false" aria-controls="h-claude-code"><b>Claude Code</b><span>Terminal</span></button>
+  <button type="button" data-h="codex" aria-pressed="false" aria-controls="h-codex"><b>Codex</b><span>ChatGPT desktop app</span></button>
+  <button type="button" data-h="antigravity" aria-pressed="false" aria-controls="h-antigravity"><b>Antigravity</b><span>Desktop app</span></button>
+  <button type="button" data-h="freehand" aria-pressed="false" aria-controls="h-freehand"><b>Freehand</b><span>Terminal, macOS and Linux</span></button>
+</div>
+<div class="hpanel" id="h-claude-code" hidden>
+<h3>Claude Code</h3>
 <ol>
   <li>Install it from <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">code.claude.com</a> and sign in.</li>
   <li>Open a terminal in the folder and start it:
     <div class="cmd"><span>cd my-agent &amp;&amp; claude</span><button class="cp" type="button">Copy</button></div></li>
-  <li>Paste the one message. Say yes when it asks to run code or edit run.md.</li>
+  <li>Paste the one message. Say yes when it asks to run code or edit run.md.
+    <div class="cmd"><span>Read agent.md and run the loop on inputs/week-2.md</span><button class="cp" type="button">Copy</button></div></li>
   <li>Or run it in one line, with no chat:
     <div class="cmd"><span>claude -p "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
 </ol>
 <figure class="shot"><img src="assets/harness/claude-code-run.png" alt="A terminal. The command claude -p with the one message. Claude Code replies: the loop stopped on D after one try. It shows try 1, a 90 word update that opens with the decision for Anita and the pick, then a verification table: 90 words counted with code, and two yes answers from a second reader that had not seen the drafting. It added run 1 to run.md and asks: would you use this as it is?" loading="lazy"><figcaption>A real run on the example folder, 19 December 2026. It counted the words with code and gave the two questions to a second reader.</figcaption></figure>
-</section>
-
-<section class="s" id="s04"><h2><span class="n">04</span>Codex</h2>
+</div>
+<div class="hpanel" id="h-codex" hidden>
+<h3>Codex</h3>
 <ol>
-  <li>Install it from <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">developers.openai.com/codex</a> and sign in with your ChatGPT account.</li>
-  <li>Open a terminal in the folder and start it:
-    <div class="cmd"><span>cd my-agent &amp;&amp; codex</span><button class="cp" type="button">Copy</button></div></li>
-  <li>Paste the one message.</li>
-  <li>Or in one line:
-    <div class="cmd"><span>codex exec --skip-git-repo-check "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
+  <li>Get the ChatGPT desktop app from <a href="https://learn.chatgpt.com/docs/app" target="_blank" rel="noopener">learn.chatgpt.com</a> and sign in with your ChatGPT account. Codex is inside it.</li>
+  <li>Press Cmd + O (Ctrl + O on Windows) and pick <code>my-agent</code>.</li>
+  <li>Check that the folder name shows under the message box. Paste the one message and send it.
+    <div class="cmd"><span>Read agent.md and run the loop on inputs/week-2.md</span><button class="cp" type="button">Copy</button></div>
+    <figure class="shot"><img src="assets/harness/codex-app-new.png" width="704" height="190" alt="The message box in the ChatGPT desktop app. It holds the one message: Read agent.md and run the loop on inputs/week-2.md. Under it, a folder icon with the name my-agent, and a blue send button on the right." loading="lazy"><figcaption>The folder name under the message tells you where it will work.</figcaption></figure></li>
+  <li>If it asks to run a command or change run.md, read it and approve.</li>
+  <li>Click <b>run.md</b> in the reply to read the new row.</li>
 </ol>
-<figure class="shot"><img src="assets/harness/codex-run.png" alt="A terminal. The command codex exec with the one message. Codex, on the LLM gpt-6.1-sol, shows try 1: a 43 word update that asks Anita to choose and recommends basic first. Verification: 43 words counted with code, then yes and yes. Stopped on D after 1 try, row added to run.md. Would you use this as it is?" loading="lazy"><figcaption>The same folder and the same message, 19 December 2026. Same stop, different work: 43 words against 90. It answered the two questions itself, which is the weaker kind of verification.</figcaption></figure>
-</section>
-
-<section class="s" id="s05"><h2><span class="n">05</span>Antigravity</h2>
+<figure class="shot"><img src="assets/harness/codex-app-run.png" width="775" height="483" alt="The finished chat in the ChatGPT desktop app. It worked for 38 seconds. Try 1 asks Anita to choose between the full and the basic CSV export and recommends basic first. Verification: yes, 58 words counted with code, then yes and yes. Stopped on D after 1 try, logged in run.md. Would you use this as it is?" loading="lazy"><figcaption>A real run on the example folder, opened in the app. It counted the words with code and gave the two questions to a second reader.</figcaption></figure>
+</div>
+<div class="hpanel" id="h-antigravity" hidden>
+<h3>Antigravity</h3>
 <ol>
   <li>Open Antigravity. If you do not have it, get it from <a href="https://antigravity.google/" target="_blank" rel="noopener">antigravity.google</a>.</li>
   <li>Choose Open Folder and pick <code>my-agent</code>.</li>
-  <li>Paste the one message into the chat panel and send it.</li>
+  <li>Paste the one message into the chat panel and send it.
+    <div class="cmd"><span>Read agent.md and run the loop on inputs/week-2.md</span><button class="cp" type="button">Copy</button></div></li>
   <li>Accept when it asks to run a command or change run.md. Click run.md to read the new row.</li>
 </ol>
 <figure class="shot"><img src="assets/harness/antigravity-page.jpg" alt="The Google Antigravity home page, with two buttons: Open web app and Download." loading="lazy"><figcaption>No terminal needed: open the folder, paste the message.</figcaption></figure>
-</section>
-
-<section class="s" id="s06"><h2><span class="n">06</span>Freehand</h2>
+</div>
+<div class="hpanel" id="h-freehand" hidden>
+<h3>Freehand</h3>
 <p>Freehand is the thin harness from Microsoft Research in <a href="/c8/module-3/lecture-02-build-a-small-agent/notes#s13">the lecture</a>: about 200 words of description and one tool that runs commands. It runs on macOS and Linux.</p>
 <ol>
   <li>Install it (Python 3.10 or newer):
@@ -166,13 +187,14 @@ body.read .cmd{margin:8px 0 12px}
     <div class="cmd"><span>cd my-agent &amp;&amp; freehand -p "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
 </ol>
 <ul class="pt">
-  <li><b>It asks before nothing.</b> Its commands run with your permissions. Run it only inside a folder like this one, where nothing else lives.</li>
+  <li><b>It never asks first.</b> Its commands run with your permissions. Run it only inside a folder like this one, where nothing else lives.</li>
   <li><b>Use a frontier LLM.</b> Its own page says weaker LLMs do better in a bigger harness.</li>
 </ul>
 <figure class="shot"><img src="assets/harness/freehand-page.jpg" alt="The Freehand project page from Microsoft Research. The title reads From Crutch to Cage. Freehand: The Bitter Lesson Comes to Agent Harnesses. Below are links to the paper and the code." loading="lazy"><figcaption>The project page: <a href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">microsoft.github.io/FreeHand</a>. The commands above are from its README.</figcaption></figure>
+</div>
 </section>
 
-<section class="s" id="s07"><h2><span class="n">07</span>Then Do Your Part</h2>
+<section class="s" id="s04"><h2><span class="n">04</span>Then Do Your Part</h2>
 <p>The harness ran the loop. The second loop still goes through you, the same as on the page:</p>
 <ol>
   <li><b>Judge.</b> Would you use the work as it is? Write yes or no in the last column of run.md.</li>
@@ -203,5 +225,16 @@ body.read .cmd{margin:8px 0 12px}
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 2: Build a small agent and run it · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></div></footer>
+<script>
+/* Select your harness: one panel at a time. The choice sits in the address (#codex), so a link can open one directly. */
+(function(){
+  var bs=[].slice.call(document.querySelectorAll('.hpick button'));
+  function show(k){bs.forEach(function(b){var on=b.dataset.h===k;b.setAttribute('aria-pressed',on);document.getElementById('h-'+b.dataset.h).hidden=!on})}
+  function has(k){return bs.some(function(b){return b.dataset.h===k})}
+  bs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.h);history.replaceState(null,'','#'+b.dataset.h)})});
+  function fromHash(){var k=location.hash.slice(1);if(has(k)){show(k);document.getElementById('s03').scrollIntoView()}}
+  addEventListener('hashchange',fromHash);fromHash();
+})();
+</script>
 </body>
 </html>
