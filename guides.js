@@ -171,7 +171,9 @@ var GUIDE_LINKS = {
   l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
   m1Notes: '/c8/module-3/lecture-01-write-any-job-as-a-loop/notes',  /* Module 3, Lecture 1 (Fri 18 Dec 2026): post-read notes in the instructor's voice, four sketches */
   m1Build: '/c8/module-3/lecture-01-write-any-job-as-a-loop/build',  /* the live build page, also at /loop */
-  m2Notes: '/c8/module-3/lecture-02-build-a-small-agent/notes',  /* Module 3, Lecture 2: notes that follow the build page screen by screen, written before the session from the plan */
+  m2Notes: '/c8/module-3/lecture-02-build-a-small-agent/notes',  /* Module 3, Lecture 2: post-read notes from the 19 Dec transcript, in the instructor's voice */
+  m2Example: '/c8/module-3/lecture-02-build-a-small-agent/example',  /* a full conversation with the coach skill: a Friday update, nine steps, five runs */
+  m2Harness: '/c8/module-3/lecture-02-build-a-small-agent/harness',  /* tutorial: the same agent folder in Claude Code, Codex, Antigravity and Freehand */
   m2Skill: '/c8/module-3/lecture-02-build-a-small-agent/files/build-your-agent-coach.skill',  /* the same nine steps as a skill for a chat; SKILL.md sits in the folder beside it */
   m2Build: '/c8/module-3/lecture-02-build-a-small-agent/build',  /* Module 3, Lecture 2 (Sat 19 Dec 2026): the agent a learner builds on a task from their own job and keeps, also at /agent */
   bridgeNotes: '/c8/module-2/bridge-to-module-3/notes',  /* post-read of the Sat 12 Dec bridge lecture, the instructor's own copy, whiteboard inline */
@@ -920,7 +922,7 @@ GUIDES.M1 = { all: {
 
 /* Module 3, Lecture 2 (Sat 19 Dec 2026, both tracks): the live build page. The notes follow the lecture. */
 GUIDES.M2 = { all: {
-  hub: {link:'m2Build', title:'Build your agent', sub:'One task from your job, as a loop you run, judge and keep', more:[['m2Notes','Read the Lecture 2 notes'],['m2Skill','Get the Build Your Agent Coach skill']]}
+  hub: {link:'m2Build', title:'Build your agent', sub:'One task from your job, as a loop you run, judge and keep', more:[['m2Notes','Read the Lecture 2 notes'],['m2Skill','Get the Build Your Agent Coach skill'],['m2Example','See the coach on a real task'],['m2Harness','Run your agent in a harness']]}
 }};
 
 GUIDES.A2 = { all: {

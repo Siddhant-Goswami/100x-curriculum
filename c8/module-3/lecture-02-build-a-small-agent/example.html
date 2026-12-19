@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The coach on a real task | 100xEngineers</title>
+<meta name="description" content="A full conversation with the Build Your Agent Coach skill: a product manager turns the Friday update into an agent in nine steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .f-hum{fill:var(--hum-soft);stroke:var(--hum)}
+.wb .tx .c-hum{fill:var(--hum-ink)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+body.read .msg{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}
+body.read .msg>b{display:block;font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:4px}
+body.read .msg.you{background:var(--hum-soft);border-color:transparent;margin-left:8%}
+body.read .msg.you>b{color:var(--hum-ink)}
+body.read .msg.coach>b{color:var(--prob-ink)}
+body.read .msg p{margin:0 0 .6em}body.read .msg p:last-child{margin-bottom:0}
+body.read .msg pre{font:400 13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 .7em}
+body.read .msg.you pre{background:transparent;border-color:var(--line2)}
+body.read figure.shot{margin:12px 0 18px}
+body.read figure.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+body.read figure.shot figcaption{font-size:14px;color:var(--ink3);margin-top:6px}
+body.read .cmd{margin:8px 0 12px}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="m3-l02-example" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 3</span></a>
+  <nav aria-label="Lecture 2 pages"><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Notes</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a><a href="/c8/module-3/lecture-02-build-a-small-agent/example">Example</a><a href="/c8/module-3/lecture-02-build-a-small-agent/harness">In a harness</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Worked example · Module 3, Lecture 2 · Both tracks</p>
+  <h1>The coach on a real task</h1>
+  <p class="dek">A Friday update, from one answer to an agent, in nine steps and five runs</p>
+</div>
+
+<div class="call"><p class="kick">How to use this page</p><p>This is one real conversation with the <a href="files/build-your-agent-coach.skill" download>Build Your Agent Coach</a> skill, on Claude. The learner is a product manager who writes a Friday update for their VP. Read it once, then do the same on your task: add the skill on Claude, or paste <a href="files/build-your-agent-coach/SKILL.md">the skill as one file</a> into any chat and say "build my agent".</p></div>
+
+<p>Both sides are shortened where they repeat: the run table is shown once, at the end. The people and the company are made up.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>The Task, and One Answer With Nothing</h2>
+<div class="msg you"><b>You</b><p>Build my agent for this task: from my rough notes of the week, write the update I send my VP, Anita, on Friday. This week's notes:</p><pre>mon - onboarding flow v2 shipped to 10% of users, drop at step 3 still 38%
+tue - call w/ Ravi (design), he wants to cut step 3 fully, eng says 2 days
+wed - sick
+thu - pricing page copy, 3 versions, legal has not replied on the terms line
+fri - step 3 experiment plan written, not started. need decision from Anita: cut it or test it?
+blocked: legal on the terms line, 4 days now
+next week: run step 3 test if approved, pricing page live by wed</pre></div>
+<div class="msg coach"><b>Coach</b><p>By the end, you'll have an agent for this one task: three plain files that work in any chat app. It takes about half an hour, with five setup questions at most. You've already answered two.</p>
+<p><b>Step 1 of 9: the task and the goal.</b> The goal line, which you can reword any time: <i>From one week of rough notes, write the Friday update I would send my VP.</i></p>
+<p><b>Step 2 of 9: ask once, with nothing.</b> I wrote this from the goal line and your notes only:</p>
+<pre>Subject: Weekly update
+
+Hi Anita,
+Here's a summary of this week's progress.
+
+Highlights
+- Onboarding flow v2 shipped to 10% of users. Drop-off at step 3 is still 38%.
+- Met with Ravi (design) on Tuesday. He recommends cutting step 3 entirely...
+- Drafted three versions of the pricing page copy.
+- Wrote the step 3 experiment plan. The experiment has not started yet.
+
+I was out sick on Wednesday.
+
+Blockers
+- Legal has not yet replied on the terms line...
+
+Decision needed
+- Should we cut step 3 or test it first?
+
+Let me know if you have any questions.</pre>
+<p>Would you hand this over as it is? If not, what is the first thing wrong, in one line?</p></div>
+<div class="msg you"><b>You</b><p>No. It buries the decision I need from Anita under a list of what I did. She reads the first two lines and stops.</p></div>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Context</h2>
+<div class="msg coach"><b>Coach</b><p>That was one try with nobody verifying. Your line tells us what to build next.</p><p><b>Step 3 of 9: context.</b> Take a guess before we fix it. Why did it bury the decision: was the LLM not smart enough, or did it not know something?</p></div>
+<div class="msg you"><b>You</b><p>It did not know something. It has never met Anita.</p></div>
+<div class="msg coach"><b>Coach</b><p>Right. So we write that down, the way you would brief a new colleague on day one. Here is a draft. The lines marked [guess] are mine, so check those hardest:</p>
+<pre># me
+I am a product manager at a 60-person software company.
+The person who reads this work: Anita, my VP. She reads the
+first two lines and stops.
+She uses it to make the decisions I need from her. [guess]
+
+# how I judge this task
+- Good work on this task always puts the decision I need in the
+  first two lines.
+- I never bury a decision under a list of what I did.
+- I say what each option costs, so she can decide without
+  asking me back. [guess]
+- I leave out anything that does not change what she does or
+  knows, like a sick day. [guess]</pre>
+<p>What is wrong or missing?</p></div>
+<div class="msg you"><b>You</b><p>The guesses are right. One thing missing: I never give Anita a date that depends on another team unless I say so.</p></div>
+<div class="msg coach"><b>Coach</b><p>Added, in your words. These lines are context. They are the cheapest way to make the work better, and you write them once.</p></div>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>Verification</h2>
+<div class="msg coach"><b>Coach</b><p><b>Step 4 of 9: verification.</b> The work will now sound more like you. Who decides it is good enough to stop?</p></div>
+<div class="msg you"><b>You</b><p>Right now, nobody. I would have to read it myself every time.</p></div>
+<div class="msg coach"><b>Coach</b><p>That is the gap. So you write down how to verify it, in two kinds. A <b>rule</b> is something code answers the same way every time. A <b>judgment</b> is a yes or no question for a second reader who has not seen the first chat. My proposal:</p>
+<ul>
+  <li><b>By rule:</b> it is at most 120 words.</li>
+  <li><b>By judgment 1:</b> If the update asks for a decision, could the reader make it from the update alone, without asking me anything?</li>
+  <li><b>By judgment 2:</b> For everything that is stuck, does the update name who has to move next?</li>
+</ul>
+<p>Each question asks one thing, a plain yes means good, and it can say no. A criterion that never says no verifies nothing. Which of these do you keep, and what would you change?</p></div>
+<div class="msg you"><b>You</b><p>Keep all three. Change the rule to at most 90 words, Anita will not read more.</p></div>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>The Stop Condition</h2>
+<div class="msg coach"><b>Coach</b><p><b>Step 5 of 9: the stop condition.</b> Suppose the work never passes. What happens?</p></div>
+<div class="msg you"><b>You</b><p>It would keep trying forever, I guess. And keep spending.</p></div>
+<div class="msg coach"><b>Coach</b><p>Exactly. So it needs to know when to end, in three ways: <b>D, done</b> (the work passes verification), <b>T, tries used</b> (it stops after the third try, passed or not), <b>M, it asks me</b> (when it would have to guess something only you know).</p>
+<pre>AGENT PAGE
+Goal:          From one week of rough notes, write the Friday
+               update I would send my VP.
+Context:       the lines about me + gaps.md (empty for now)
+Verification:  by rule: at most 90 words
+               by judgment: 1. could the reader decide from the
+               update alone?  2. does it name who moves next?
+Stop:          done / 3 tries used / it asks me</pre>
+<p>A goal, verification and a stop condition: that is a loop. Which will your first run stop on: D, T or M?</p></div>
+<div class="msg you"><b>You</b><p>D. I think it passes first time.</p></div>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>The First Run Stops on M</h2>
+<div class="msg coach"><b>Coach</b><p><b>Step 6 of 9: run it, and read the record.</b> I will show you every message, because you can only trust a run you can read.</p>
+<details class="acc"><summary>The message for try 1, in full</summary><div class="b"><pre>You are one step in a loop. Follow this exactly.
+
+The goal: From one week of rough notes, write the Friday update
+I would send my VP.
+
+Read my files first.
+--- my files
+[the lines about me, above]
+--- end of my files
+--- gaps.md (what a run got wrong before, and why)
+nothing yet
+--- end of gaps.md
+
+What to work on this time:
+--- the input
+[this week's notes]
+--- end of the input
+
+Your work will be verified. It has to pass all of these criteria:
+- by rule: at most 90 words
+- by judgment, a second reader has to say yes to: If the update
+  asks for a decision, could the reader make it from the update
+  alone, without asking me anything?
+- by judgment, a second reader has to say yes to: For everything
+  that is stuck, does the update name who has to move next?
+
+Reply with the finished work and nothing else.
+
+If you would have to guess something only I know, do not do the
+work. Reply with this one line instead:
+ASK | what you need from me, all of it, in one line</pre></div></details>
+<p>The reply:</p>
+<pre>ASK | What does testing step 3 cost: how many days of eng work, and how many days until you have a result?</pre>
+<p>It stopped on <b>M</b>, not D. Your notes price the cut (2 days) but not the test, and your context says Anita sees what each option costs. Writing the update would have meant inventing a number.</p></div>
+<div class="msg you"><b>You</b><p>Testing costs 3 days of eng work and 2 weeks until a result. That is true only this week. I am short on time today, so please do the second reader's part here yourself instead of asking me to open a second chat.</p></div>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Two Tries, Then Done</h2>
+<div class="msg coach"><b>Coach</b><p>Your answer goes into this run alone, since it is true only this week.</p>
+<p><b>Try 1.</b> By rule, counted with code: <b>no</b>, 94 words, the limit is 90. So the reason goes back in:</p>
+<pre>Your work did not pass verification:
+- at most 90 words: it has 94 words.
+Do the job again and fix what failed.</pre>
+<p>Between two tries, this reason is the only thing that changed. That is the loop.</p>
+<p><b>Try 2</b></p>
+<pre>Anita, I need one decision from you: cut onboarding step 3, or test it first?
+Cut: 2 days of eng work, no proof first that it helps. Test: 3 days of eng work, then 2 weeks until a result.
+
+Why: v2 is live for 10% of users, and 38% still drop at step 3. Ravi (design) wants to cut it. The test plan is written.
+
+Pricing page: legal has to move next. They have had the terms line for 4 days. Going live by Wednesday depends on them.</pre>
+<p>By rule: <b>yes</b>, 88 words. By judgment, as the second reader:</p>
+<pre>1 | yes | both options, with the cost of each and the reason it matters
+2 | yes | the terms line is the only stuck item, and it names legal</pre>
+<p>This is weaker than a second chat: I wrote the work, so I am verifying my own. It stopped on <b>D</b>. You guessed D on the first try; it took one question to you and two tries.</p>
+<p><b>Step 7 of 9: it passed. Would you use it?</b> Yes, or no with the reason.</p></div>
+<div class="msg you"><b>You</b><p>No. It gives Anita both options but not which one I recommend. I always tell her what I would do and why. My guess: it did not know that, nobody had told it.</p></div>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>It Improves, and You Decide How</h2>
+<div class="msg coach"><b>Coach</b><p>Your guess fits. There are two numbers now: how often it passes verification, and how often you use the work as it is. The second one is the score. Today: passed 1, used 0.</p>
+<p><b>Step 8 of 9: it improves, and you decide how.</b> From your reason, I propose:</p>
+<pre>GAP   | When I ask Anita for a decision, I always tell her
+        which option I would pick and why.
+CHECK | If the update asks for a decision, does it say why my
+        pick beats the other options?</pre>
+<p>Before you decide, four things go wrong here:</p>
+<ol>
+  <li>A criterion written from one failure fits only that failure.</li>
+  <li>A line can say the opposite of what you meant. Read it against your reason.</li>
+  <li>An answer is not always a rule. Keep only what is true every time.</li>
+  <li>Sometimes an existing criterion is what is wrong. Change it, do not add another.</li>
+</ol>
+<p>What do you keep, reword or drop?</p></div>
+<div class="msg you"><b>You</b><p>Keep the GAP as written. Drop the CHECK for now, I want to see if the gap line alone fixes it. Here is a new input, last week's notes:</p><pre>mon - search bar redesign shipped to everyone, usage up 12%
+tue - 4 customer calls, 3 asked for export to CSV
+wed - export scoped with eng: 5 days, or 1 day for a basic version without filters
+thu - roadmap review moved to next Thursday
+fri - need Anita to pick: full export or basic one, I think basic first because 3 customers are waiting
+next week: start export either way on Monday</pre></div>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>A New Input, Then the Old One Again</h2>
+<div class="msg coach"><b>Coach</b><p>You judged, it proposed, you decided, a file changed, and the next run reads the file. That is all a self-improving agent means here.</p>
+<p><b>Step 9 of 9: a new input.</b> This is the real test. Running the old input again is the same exam with the answer key.</p>
+<pre>Anita, I need one decision from you: build the full CSV export, or the basic one first?
+I would do basic first: it takes 1 day of eng work instead of 5, and 3 customers are waiting.
+
+The difference: basic has no filters. 3 of the 4 customers I called this week asked for the export. Work starts Monday with either option, and that date depends on eng.
+
+Also: the search bar redesign is live for everyone, and usage is up 12%. The roadmap review moved to next Thursday.</pre>
+<p>By rule: <b>yes</b>, 89 words. By judgment: yes and yes. It stopped on <b>D</b>, on try 1. Would you use this one as it is?</p></div>
+<div class="msg you"><b>You</b><p>Yes, I would send this one as it is.</p></div>
+<div class="msg coach"><b>Coach</b><p>Used as it is: 1 of 2. Now this week's notes again, with the new gaps.md, because a fix for one input can break another. The reply:</p>
+<pre>ASK | Which would you pick for step 3, cut it or test it, and why?</pre>
+<p>It stopped on <b>M</b>. Last time it left your recommendation out and passed anyway. Now gaps.md says you always give one, your notes do not, and it will not invent your opinion. One line in a file changed that.</p></div>
+<div class="msg you"><b>You</b><p>Test it. 38% is high but I do not know why people drop, and cutting the step without knowing could hide the real problem. Only this time.</p></div>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>What You Leave With</h2>
+<div class="msg coach"><b>Coach</b><p>The final run, with your recommendation added for this week only:</p>
+<pre>Anita, I need one decision from you: cut onboarding step 3, or test it first?
+I would test it: 38% still drop there, we do not know why, and cutting it could hide the real problem.
+
+Cut: 2 days of eng work. Test: 3 days of eng work, then 2 weeks until a result. Ravi (design) wants to cut it. v2 is live for 10% of users.
+
+Pricing page: legal has to move next. They have had the terms line for 4 days. Going live by Wednesday depends on them.</pre>
+<p>By rule: <b>yes</b>, 90 words. By judgment: yes and yes. It stopped on <b>D</b>, on try 1.</p>
+<table class="dials">
+<thead><tr><th>Run</th><th>Input</th><th>Stopped on</th><th>Tries</th><th>Used as it is?</th><th>Written back</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>This week's notes</td><td>M</td><td>0</td><td>No work yet</td><td>Nothing, true only this week</td></tr>
+<tr><td>2</td><td>Same, plus the test cost</td><td>D</td><td>2</td><td>No, no recommendation</td><td>1 line in gaps.md</td></tr>
+<tr><td>3</td><td>Last week's notes</td><td>D</td><td>1</td><td>Yes</td><td>Nothing needed</td></tr>
+<tr><td>4</td><td>This week's again, new gaps.md</td><td>M</td><td>0</td><td>No work yet</td><td>Nothing</td></tr>
+<tr><td>5</td><td>Same, plus the recommendation</td><td>D</td><td>1</td><td>Yes</td><td>Nothing needed</td></tr>
+</tbody></table>
+<p>Everything you wrote around the LLM is called the harness. Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition. The LLM never changed today. Two parts stayed yours: the goal and the verification, and judging the result.</p>
+<p><b>Your files:</b> agent.md, gaps.md and run.md.</p></div>
+<p>Those three files are in <a href="files/my-agent.zip" download>this example folder</a>. To run them outside a chat, see <a href="/c8/module-3/lecture-02-build-a-small-agent/harness">Run your agent in a harness</a>.</p>
+<p><a class="btn" href="files/build-your-agent-coach.skill" download>Get the coach skill</a></p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Lecture 2 notes</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/harness">Run your agent in a harness</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></li>
+  <li><a href="/">Curriculum map</a></li>
+</ul></nav>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 2: Build a small agent and run it · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run your agent in a harness | 100xEngineers</title>
+<meta name="description" content="A short tutorial for Module 3, Lecture 2: put your agent in a folder and run the same loop in Claude Code, Codex, Antigravity and Freehand with one message.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .f-hum{fill:var(--hum-soft);stroke:var(--hum)}
+.wb .tx .c-hum{fill:var(--hum-ink)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+body.read .msg{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}
+body.read .msg>b{display:block;font-size:13px;font-weight:600;color:var(--ink3);margin-bottom:4px}
+body.read .msg.you{background:var(--hum-soft);border-color:transparent;margin-left:8%}
+body.read .msg.you>b{color:var(--hum-ink)}
+body.read .msg.coach>b{color:var(--prob-ink)}
+body.read .msg p{margin:0 0 .6em}body.read .msg p:last-child{margin-bottom:0}
+body.read .msg pre{font:400 13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 .7em}
+body.read .msg.you pre{background:transparent;border-color:var(--line2)}
+body.read figure.shot{margin:12px 0 18px}
+body.read figure.shot img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+body.read figure.shot figcaption{font-size:14px;color:var(--ink3);margin-top:6px}
+body.read .cmd{margin:8px 0 12px}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="m3-l02-harness" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 3</span></a>
+  <nav aria-label="Lecture 2 pages"><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Notes</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a><a href="/c8/module-3/lecture-02-build-a-small-agent/example">Example</a><a href="/c8/module-3/lecture-02-build-a-small-agent/harness">In a harness</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Tutorial · Module 3, Lecture 2 · Both tracks</p>
+  <h1>Run your agent in a harness</h1>
+  <p class="dek">One folder, one message, four harnesses: Claude Code, Codex, Antigravity and Freehand</p>
+</div>
+
+<div class="call"><p class="kick">The one thing to keep</p><p>Your agent is a folder of plain files: the goal, the context, the verification criteria, the stop condition and gaps.md. A harness is whatever reads that folder and runs the loop. Change the harness and the files stay the same.</p></div>
+
+<p>You built an agent on <a href="/c8/module-3/lecture-02-build-a-small-agent/build">the page</a> or with <a href="/c8/module-3/lecture-02-build-a-small-agent/example">the coach</a>. This page takes the same agent to four harnesses people use for real work. You need one of them, not all four. Each one is five minutes.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>Put Your Agent in a Folder</h2>
+<ol>
+  <li>Make a folder called <code>my-agent</code>.</li>
+  <li>Put four things in it:
+    <ul class="pt">
+      <li><b>agent.md</b> The goal, the verification criteria, the stop condition, your lines about you, and how to run the loop.</li>
+      <li><b>gaps.md</b> What a run got wrong before. Only you add lines.</li>
+      <li><b>run.md</b> The record. One row per run.</li>
+      <li><b>inputs/</b> One file per real input: this week's notes, this email.</li>
+    </ul>
+  </li>
+</ol>
+<p>The coach gives you agent.md, gaps.md and run.md at the end. To see a finished one first, <a href="files/my-agent.zip" download>download this example folder</a>: the weekly update agent from the example conversation, with two weeks of notes.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>The One Message</h2>
+<p>Every harness below gets the same message. Change only the file name of the input.</p>
+<div class="cmd"><span>Read agent.md and run the loop on inputs/week-2.md</span><button class="cp" type="button">Copy</button></div>
+<p>That is all, because agent.md already says how to run: do the job, verify by rule with code, verify by judgment with a second reader, go again with the reason, stop on D, T or M, add a row to run.md, then ask you "would you use this as it is?"</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>Claude Code</h2>
+<ol>
+  <li>Install it from <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">code.claude.com</a> and sign in.</li>
+  <li>Open a terminal in the folder and start it:
+    <div class="cmd"><span>cd my-agent &amp;&amp; claude</span><button class="cp" type="button">Copy</button></div></li>
+  <li>Paste the one message. Say yes when it asks to run code or edit run.md.</li>
+  <li>Or run it in one line, with no chat:
+    <div class="cmd"><span>claude -p "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
+</ol>
+<figure class="shot"><img src="assets/harness/claude-code-run.png" alt="A terminal. The command claude -p with the one message. Claude Code replies: the loop stopped on D after one try. It shows try 1, a 90 word update that opens with the decision for Anita and the pick, then a verification table: 90 words counted with code, and two yes answers from a second reader that had not seen the drafting. It added run 1 to run.md and asks: would you use this as it is?" loading="lazy"><figcaption>A real run on the example folder, 19 December 2026. It counted the words with code and gave the two questions to a second reader.</figcaption></figure>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Codex</h2>
+<ol>
+  <li>Install it from <a href="https://developers.openai.com/codex/cli" target="_blank" rel="noopener">developers.openai.com/codex</a> and sign in with your ChatGPT account.</li>
+  <li>Open a terminal in the folder and start it:
+    <div class="cmd"><span>cd my-agent &amp;&amp; codex</span><button class="cp" type="button">Copy</button></div></li>
+  <li>Paste the one message.</li>
+  <li>Or in one line:
+    <div class="cmd"><span>codex exec --skip-git-repo-check "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
+</ol>
+<figure class="shot"><img src="assets/harness/codex-run.png" alt="A terminal. The command codex exec with the one message. Codex, on the LLM gpt-6.1-sol, shows try 1: a 43 word update that asks Anita to choose and recommends basic first. Verification: 43 words counted with code, then yes and yes. Stopped on D after 1 try, row added to run.md. Would you use this as it is?" loading="lazy"><figcaption>The same folder and the same message, 19 December 2026. Same stop, different work: 43 words against 90. It answered the two questions itself, which is the weaker kind of verification.</figcaption></figure>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>Antigravity</h2>
+<ol>
+  <li>Open Antigravity. If you do not have it, get it from <a href="https://antigravity.google/" target="_blank" rel="noopener">antigravity.google</a>.</li>
+  <li>Choose Open Folder and pick <code>my-agent</code>.</li>
+  <li>Paste the one message into the chat panel and send it.</li>
+  <li>Accept when it asks to run a command or change run.md. Click run.md to read the new row.</li>
+</ol>
+<figure class="shot"><img src="assets/harness/antigravity-page.jpg" alt="The Google Antigravity home page, with two buttons: Open web app and Download." loading="lazy"><figcaption>No terminal needed: open the folder, paste the message.</figcaption></figure>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Freehand</h2>
+<p>Freehand is the thin harness from Microsoft Research in <a href="/c8/module-3/lecture-02-build-a-small-agent/notes#s13">the lecture</a>: about 200 words of description and one tool that runs commands. It runs on macOS and Linux.</p>
+<ol>
+  <li>Install it (Python 3.10 or newer):
+    <div class="cmd"><span>pip install freehand-ai</span><button class="cp" type="button">Copy</button></div></li>
+  <li>Sign in:
+    <div class="cmd"><span>freehand login</span><button class="cp" type="button">Copy</button></div></li>
+  <li>Run the one message in the folder:
+    <div class="cmd"><span>cd my-agent &amp;&amp; freehand -p "Read agent.md and run the loop on inputs/week-2.md"</span><button class="cp" type="button">Copy</button></div></li>
+</ol>
+<ul class="pt">
+  <li><b>It asks before nothing.</b> Its commands run with your permissions. Run it only inside a folder like this one, where nothing else lives.</li>
+  <li><b>Use a frontier LLM.</b> Its own page says weaker LLMs do better in a bigger harness.</li>
+</ul>
+<figure class="shot"><img src="assets/harness/freehand-page.jpg" alt="The Freehand project page from Microsoft Research. The title reads From Crutch to Cage. Freehand: The Bitter Lesson Comes to Agent Harnesses. Below are links to the paper and the code." loading="lazy"><figcaption>The project page: <a href="https://microsoft.github.io/FreeHand/" target="_blank" rel="noopener">microsoft.github.io/FreeHand</a>. The commands above are from its README.</figcaption></figure>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>Then Do Your Part</h2>
+<p>The harness ran the loop. The second loop still goes through you, the same as on the page:</p>
+<ol>
+  <li><b>Judge.</b> Would you use the work as it is? Write yes or no in the last column of run.md.</li>
+  <li><b>If no, say why.</b> Ask it: "Propose one line for gaps.md or one criterion." Keep it, reword it or drop it. You edit the file.</li>
+  <li><b>Run a new input.</b> Add next week's notes to <code>inputs/</code> and send the one message with the new file name.</li>
+  <li><b>Change one thing at a time.</b> Same folder, a different harness or a different LLM. Compare the rows in run.md.</li>
+</ol>
+<table class="dials">
+<thead><tr><th>Part of the loop</th><th>Where it lives</th><th>Changes with the harness?</th></tr></thead>
+<tbody>
+<tr><td>Goal</td><td>agent.md</td><td>No</td></tr>
+<tr><td>Context</td><td>agent.md, gaps.md</td><td>No</td></tr>
+<tr><td>Verification criteria</td><td>agent.md</td><td>No</td></tr>
+<tr><td>Stop condition</td><td>agent.md</td><td>No</td></tr>
+<tr><td>Running code, a second reader</td><td>The harness</td><td>Yes</td></tr>
+<tr><td>Judging the result</td><td>You</td><td>No</td></tr>
+</tbody></table>
+<p class="pull">The files are the agent. The harness is replaceable.</p>
+<p><a class="btn" href="files/my-agent.zip" download>Download the example folder</a></p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Lecture 2 notes</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/example">The coach on a real task: a full conversation</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></li>
+  <li><a href="/">Curriculum map</a></li>
+</ul></nav>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 2: Build a small agent and run it · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></div></footer>
+</body>
+</html>

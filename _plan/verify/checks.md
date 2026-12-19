@@ -115,7 +115,13 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 ## The Lecture 2 notes open (19 Dec)
 - open /c8/module-3/lecture-02-build-a-small-agent/notes
 - see "Build a small agent and run it"
-- see "What to Do This Week"
+- see "Take It With You"
+
+## The Lecture 2 example and harness tutorial open (19 Dec)
+- open /c8/module-3/lecture-02-build-a-small-agent/example
+- see "The coach on a real task"
+- open /c8/module-3/lecture-02-build-a-small-agent/harness
+- see "The One Message"
 
 ## The Build Your Agent Coach skill opens (19 Dec)
 - open /c8/module-3/lecture-02-build-a-small-agent/files/build-your-agent-coach/SKILL.md

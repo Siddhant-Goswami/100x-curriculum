@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lecture Notes: Build a small agent and run it | 100xEngineers</title>
-<meta name="description" content="Notes for Module 3, Lecture 2, both tracks: one task from your own job, from one answer to an agent that checks its work, stops, asks you and takes your corrections, with what to do in the week after.">
+<meta name="description" content="Notes for Module 3, Lecture 2, both tracks: sort your job by how you verify it, build an agent on one task, judge it, write the gap, and see why a more intelligent LLM needs a thinner harness.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -33,6 +33,8 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 .wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
 .wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
 .wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .f-hum{fill:var(--hum-soft);stroke:var(--hum)}
+.wb .tx .c-hum{fill:var(--hum-ink)}
 .wb .ln .dash.ink{stroke:var(--ink3)}
 .wb .ln .dash.c-act{stroke:var(--coral)}
 .wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
@@ -50,7 +52,7 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <body data-page="m3-l02-notes" class="read">
 <header class="top"><div class="in">
   <a class="brand" href="/">100x<b>·</b><span>C8 Module 3</span></a>
-  <nav aria-label="Lecture 2 pages"><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Notes</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></nav>
+  <nav aria-label="Lecture 2 pages"><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Notes</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a><a href="/c8/module-3/lecture-02-build-a-small-agent/example">Example</a><a href="/c8/module-3/lecture-02-build-a-small-agent/harness">In a harness</a></nav>
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
 
@@ -79,71 +81,94 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <div class="hero">
   <p class="kick">Lecture notes · Module 3, Lecture 2 · 19 December 2026 · Both tracks</p>
   <h1>Build a small agent and run it</h1>
-  <p class="dek">One task from your own job, taken from one answer to a loop that verifies its work, stops, asks you, and improves itself</p>
+  <p class="dek">One task from my own job, run live: it passed verification and I would not use it, so we wrote the gap, ran it again, and asked how much harness an LLM needs</p>
 </div>
 
-<div class="call"><p class="kick">The one thing to keep</p><p>Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition. An agent is not a smarter LLM: it is the same LLM with a harness around it, and you build that harness and that loop today, without writing code.</p><p>You improve an agent by changing its context and its verification. Two parts stay yours: defining the goal and the verification, and judging the result.</p></div>
+<div class="call"><p class="kick">The one thing to keep</p><p>Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition. Work that passes verification is not yet work you would use. What is missing goes into gaps.md or becomes a criterion, and you run it again.</p><p>The more intelligent the LLM, the thinner the harness it needs. The goal, the verification and the judging stay yours.</p></div>
 
-<p><b>Where we left off.</b> In <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1</a> we wrote a job as a loop: a goal, verification criteria and a stop condition. We ran one by hand on my saved posts. It passed verification, by rule and by judgment, and still got 1 of 2 right, and the miss went into gaps.md. Then the same loop ran without me in 6 seconds. I said we would do this on a task from your own job. That is today. The page is <a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a>, and these notes follow it screen by screen.</p>
+<p><b>Where we left off.</b> In <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1</a> we wrote a job as a loop: a goal, verification criteria and a stop condition. We ran it by hand on my saved posts, and the miss went into gaps.md. I said we would do this on a task from your own job. That is today. The page is <a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a>. I did it live on one task of mine, and these notes follow that run.</p>
 
-<section class="s" id="s01"><h2><span class="n">01</span>Which Task? Write the Goal</h2>
-<p>Yesterday the loop picked from a list of saved posts. That was my task. What is a good first task of your own?</p>
-<p>Three things make a task a good one to start with:</p>
+<section class="s" id="s01"><h2><span class="n">01</span>Sort Your Job by How You Verify It</h2>
+<p>Every job is a list of tasks. Engineering, marketing, consulting: all of them. How do you decide which tasks a loop can take?</p>
+<p>You sort each task by how you would verify the output:</p>
 <ul class="pt">
-  <li><b>You do it often.</b> Every week at least. A loop for a task you do once a year never gets better.</li>
-  <li><b>One thing goes in and one thing comes out.</b> An email goes in, a reply comes out. Notes go in, an update comes out.</li>
-  <li><b>You can tell good from bad in a minute.</b> If you cannot judge the work quickly, you cannot teach a loop to do it.</li>
+  <li><b>By rule.</b> A set of rules can say whether it is done well.</li>
+  <li><b>By judgment.</b> No rule can, but you can write down how you judge it.</li>
+  <li><b>Not verifiable.</b> It needs a human in the loop.</li>
 </ul>
-<p>Replying to an email, the weekly update, meeting notes into actions, a post, checking something against criteria: these all fit. Write the goal as one line, the way you would hand it to a new colleague, and paste one real input.</p>
-</section>
-
-<section class="s" id="s02"><h2><span class="n">02</span>Ask Once, With Nothing</h2>
-<p>Before you build anything, what does an LLM do with this task when it knows nothing about you?</p>
-<p>So the first step is one message: the goal and the input, and nothing else. This is how most people use an LLM. Read what comes back and answer one question: would you hand this over as it is?</p>
-<p>Take a reply to a client who is upset about an invoice. The one answer is polite, and it promises the fix by Friday. Finance controls that date, not you. You would never send it.</p>
-<p>Now say what is wrong in one line. That line is the most useful thing on the page, because it tells you what to write next. If you skip this step, you fix problems you have not seen.</p>
-<p class="pull">One answer is one try with nobody verifying. What is wrong with it tells you what the agent has to fix.</p>
-</section>
-
-<section class="s" id="s03"><h2><span class="n">03</span>Context: What Did It Not Know About You?</h2>
-<p>Why was the answer wrong? The LLM is not short of intelligence. It has never met you, your reader or your standards.</p>
-<p>So you write that down. This is its context, and it is the first part of the harness. Picture a new colleague on day one who has to do this task your way. What would they need?</p>
-<ul class="pt">
-  <li><b>Who you are</b> and what you are responsible for.</li>
-  <li><b>Who reads the work</b> and what they do with it.</li>
-  <li><b>How you judge this task.</b> What you always do, and what you never do. "I never promise a date that another team controls."</li>
-</ul>
-<p>Ten lines is enough. If you have me.md and told.md from Assignment 2, they go here, with a few lines about this task added. These lines are the cheapest way to make the work better, and you write them once.</p>
-</section>
-
-<section class="s" id="s04"><h2><span class="n">04</span>Verification: How Will It Know the Work Is Good?</h2>
-<p>Now the work sounds more like you. But who decides it is good enough to stop? If nobody does, you are back to one answer.</p>
-<p>You write the verification criteria, the same two kinds as yesterday:</p>
-<ul class="pt">
-  <li><b>Verification by rule.</b> Something code can answer the same way every time. At most 120 words. At most 8 lines. It does not have the words "I hope this finds you well".</li>
-  <li><b>Verification by judgment.</b> A yes or no question for a second chat. The second chat has not seen the first one. It reads the work next to your files and answers.</li>
-</ul>
-<p>Three things make a question a good criterion:</p>
-<ul class="pt">
-  <li><b>One thing per question.</b> "Is it short, friendly and signed" is three questions.</li>
-  <li><b>A plain yes means good.</b> "Is every date in it one that I control?" and not "Does it avoid dates I do not control?", because a yes to the second one is easy to misread.</li>
-  <li><b>It can say no.</b> A question that only repeats a line from your files will pass every time, because the first chat has already read that line. Ask about what a careless but obedient writer would still get wrong.</li>
-</ul>
-<p>A criterion runs on every input from now on, not only on the one in front of you. Before you keep one, ask: would a yes be right every time?</p>
-<p class="pull">A criterion that never says no verifies nothing.</p>
-</section>
-
-<section class="s" id="s05"><h2><span class="n">05</span>The Stop Condition</h2>
-<p>A loop with no way out keeps going and keeps spending. So when does yours end?</p>
-<p>That is the stop condition. It has three parts, the same three as yesterday:</p>
-<ul class="pt">
-  <li><b>D, done.</b> The work passes verification.</li>
-  <li><b>T, tries used.</b> The limit on iterations. It stops after two, three or five tries, passed or not.</li>
-  <li><b>M, it asks me.</b> The human in the loop. When it would have to guess something only you know, it asks and stops.</li>
-</ul>
-<p>Guess which one your first run will end on before you run it. If you guess wrong, you have learned something about your verification.</p>
 <figure class="sk">
-<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="Four boxes from left to right: context, LLM, verification, stop condition. A dashed arrow goes back from verification to the LLM: verification said no, go again with the reason. Below, a second dashed arrow goes from you back to reads: you judge it, and what was missing goes into gaps.md or becomes a criterion.">
+<svg class="wb" viewBox="0 0 760 250" role="img" aria-label="Three bands stacked. The top band, by rule, is amber: software automated it for 50 years. The middle band, by judgment, is violet: LLMs have been taking it since 2023. The bottom band, not verifiable, is green: it needs a person, and it is shrinking. An arrow down the right side shows the line moving down.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-det" x="30" y="24" width="560" height="60" rx="10"/>
+    <rect class="f-prob" x="30" y="94" width="560" height="60" rx="10"/>
+    <rect class="f-hum" x="30" y="164" width="560" height="60" rx="10"/>
+    <path class="arw" d="M640 34 V212" marker-end="url(#ah)"/>
+  </g>
+  <g class="tx">
+    <text x="50" y="50" class="m c-det l">By rule</text><text x="50" y="72" class="xxs l">software automated this for 50 years</text>
+    <text x="50" y="120" class="m c-prob l">By judgment</text><text x="50" y="142" class="xxs l">2023 to now: write the judgment down, an LLM applies it</text>
+    <text x="50" y="190" class="m c-hum l">Not verifiable</text><text x="50" y="212" class="xxs l">needs a person. This band is shrinking.</text>
+    <text x="694" y="118" class="xxs c-mute">the line</text><text x="694" y="138" class="xxs c-mute">keeps moving</text>
+  </g>
+</svg>
+<figcaption>What is verifiable gets automated. The line moves down every few months.</figcaption>
+</figure>
+<p>The line moves. Tasks I marked not verifiable six months ago, I can now write the judgment for. So if you spend your time on work that can be verified, and you do it only for the money, that time is going away. Automate those tasks yourself, and spend your time on the third kind.</p>
+<details class="acc"><summary>From the chat: what is an example of a task that is not verifiable?</summary><div class="b"><p>For my job: taking a lecture. I can write down what a good lecture looks like. I still cannot hand the room to a loop, because I change what I say from what you ask. Most of my not verifiable tasks are the ones I do with people. If you want examples for your own role, the <a href="/c8/delegation-framework/">AI delegation framework</a> sorts the tasks of real jobs this way.</p></div></details>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Which Task? Write the Goal</h2>
+<p>Pick one task you do often, where you can tell good from bad quickly. How do you write it down?</p>
+<p>Not "I take lectures". Write what goes in and what comes out. Mine: "I design lectures by taking inputs from the past curriculum and the recent updates in AI research." The one input I pasted was a part of the past curriculum.</p>
+<p class="pull">Write the goal as what goes in and what comes out.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>Ask Once, With Nothing</h2>
+<p>Before you build anything, what does an LLM do with this goal and this input when it knows nothing about you?</p>
+<p>One message: the goal, the input, and nothing else. Then one question: would you hand this answer over as it is?</p>
+<blockquote class="q9">"Sorry, but I can't help with that."</blockquote>
+<p>That is what mine replied. So no. It was one try, and nobody verified it. What did it not know?</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>Context: What Did It Not Know About You?</h2>
+<p>The LLM has never met me, my reader or my standards. What would a new colleague need on day one to do this task my way?</p>
+<p>Ten lines is enough. I pasted my files from Assignment 2: my North Star, how I judge, what I save, what I am doing now, what I have already told it, and the gaps I found last time. Then I added how I judge this task:</p>
+<ul class="pt">
+  <li><b>It can be delivered in under two hours.</b></li>
+  <li><b>It has the latest updates.</b></li>
+  <li><b>It is relevant to the topic.</b></li>
+  <li><b>It is applicable.</b></li>
+</ul>
+<p>This is the context, and it stays in the harness. The LLM on the page is GPT-OSS on Groq, an older LLM, so a weak first answer is fine. The steps are what you take with you, and they work with any LLM.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>Verification: One Rule, Three Questions</h2>
+<p>The work now has my context. Who decides it is good enough to stop?</p>
+<ul class="pt">
+  <li><b>Verification by rule.</b> My lecture has a time limit, so: at most 600 words.</li>
+  <li><b>Verification by judgment.</b> Yes or no questions for a second chat. I was stuck, so I asked the LLM to propose three.</li>
+</ul>
+<p>The three it proposed, and I kept:</p>
+<ol>
+  <li>Does the work include the most recent and relevant AI research updates?</li>
+  <li>Does the work stay within the two hour delivery time?</li>
+  <li>Does the work cover all required parts, without leaving out anything promised?</li>
+</ol>
+<p>If rules alone can verify your task, you do not need an LLM for it. Build it as software, the way we did in the first half of Module 2.</p>
+<p class="pull">Most of your thinking goes into the verification criteria.</p>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>The Stop Condition, and a Guess</h2>
+<p>A loop does the task again and again. When does it end?</p>
+<ul class="pt">
+  <li><b>D, done.</b> The work passes every criterion, by rule and by judgment.</li>
+  <li><b>T, tries used.</b> I set three. We all work with a budget.</li>
+  <li><b>M, it asks me.</b> It would have to guess something that is written nowhere, so it stops and waits for a person.</li>
+</ul>
+<p>You can also give it something to ask for: a calendar, your notes, a search. The more context it can reach, the fewer times it stops to ask you.</p>
+<p>Then I asked the room: which one will your first run end on, D, T or M? Guess before you run.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="Four boxes from left to right: context, LLM, verification, stop condition. A dashed arrow goes back from verification to the LLM: verification said no, go again with the reason. Below, a second dashed arrow goes from you back to context: you judge it, and what was missing goes into gaps.md or becomes a criterion.">
   <g class="ln" filter="url(#wob)">
     <rect class="f-card" x="20" y="40" width="150" height="86" rx="10"/>
     <rect class="f-prob" x="210" y="40" width="150" height="86" rx="10"/>
@@ -168,94 +193,123 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 </figure>
 </section>
 
-<section class="s" id="s06"><h2><span class="n">06</span>Run It, and Read the Record</h2>
-<p>You have the whole loop written down: the goal, the context, the verification criteria and the stop condition. How does that run?</p>
-<p>Two ways, and nothing else changes between them:</p>
-<ul class="pt">
-  <li><b>With a Groq key.</b> The page carries the messages. A run takes seconds.</li>
-  <li><b>By hand.</b> You copy each message into any free chat and paste the reply back. It is slower, and you read every message.</li>
-</ul>
-<p>Either way the page keeps a record: what it read, what it asked, what came back, which criterion said no and why. You can open every message it sent. Read the record. You can only trust a run you can read, and when a step surprises you, that is where to look.</p>
-<p>When verification says no, the reason goes back in as the next message, and it tries again. Between two tries that is the only thing that changed. That is the loop.</p>
-</section>
-
-<section class="s" id="s07"><h2><span class="n">07</span>It Passed Verification. Would You Use It?</h2>
-<p>The run stops on D. Verification passed. Is the work good?</p>
-<p>No verification can answer that. Only you know what you would hand over. So after every run you answer one question: would I use this as it is? Yes, or no with a reason.</p>
-<p>Now you have two numbers, and they are different numbers:</p>
-<ul class="pt">
-  <li><b>How often it passes verification.</b></li>
-  <li><b>How often you would use the work as it is.</b> This one is the score.</li>
-</ul>
-<p>When they disagree, look at the criteria. If it passed and you would still change it, a criterion is missing. If it did not pass and you would use it anyway, a criterion is stricter than you are.</p>
-<p class="pull">Passing verification and you using the work are two numbers. The second one is the score.</p>
-</section>
-
-<section class="s" id="s08"><h2><span class="n">08</span>It Improves Itself, and You Decide How</h2>
-<p>You said you would change it, and why. What do you do with that reason?</p>
-<p>There are two reasons work comes out wrong:</p>
-<ul class="pt">
-  <li><b>It did not know something.</b> That is one line for gaps.md, written the way you would write it in your own notes. "I say what happens next if another team is late."</li>
-  <li><b>Nobody verified it.</b> That is one new criterion.</li>
-</ul>
-<p>You can ask the LLM which one it was. It reads your reason and proposes one line, one criterion, or both. Then you decide. Change the words until they are yours, or drop them.</p>
-<p>Yesterday I called this the self-improving harness. This is all it means here. You judged, it proposed, you decided, and a file changed. The next run reads the file.</p>
-<p>Read what it proposes with care. Four things go wrong here:</p>
-<ul class="pt">
-  <li><b>A criterion written from one failure fits that failure.</b> "Does it say I am checking with the courier?" is right for an order that is lost, and wrong for one that has arrived.</li>
-  <li><b>The line can say the opposite of what you meant.</b> Read it against your reason.</li>
-  <li><b>An answer is not always a rule.</b> When it asks you something, your answer may be true only this time: a date, a number. Keep in gaps.md only what is true every time.</li>
-  <li><b>Sometimes a criterion is what is wrong.</b> If one said no to work you think is good, or two pull against each other, change it. Do not add another.</li>
-</ul>
-</section>
-
-<section class="s" id="s09"><h2><span class="n">09</span>One Thing It Can Ask For</h2>
-<p>So far the agent only has what you pasted. What if the job needs something else, like today's date?</p>
-<p>You can give it one thing it may ask for: the date, or a search of the 100x lecture notes. You only give it the option. When the job needs it, the LLM replies with a line that asks for it, the loop fetches it, and the LLM carries on.</p>
-<p>The LLM decided when. The loop did the fetching. That one decision is what people mean by tool use. On many runs it will not ask at all, because the job does not need it.</p>
-</section>
-
-<section class="s" id="s10"><h2><span class="n">10</span>From One Answer to an Agent</h2>
-<p>Look at what you added, one step at a time. What do you lose if you take each one away?</p>
+<section class="s" id="s07"><h2><span class="n">07</span>Run It, and Read the Record</h2>
+<p>The goal, the context, the verification criteria and the stop condition are written. What happens when it runs?</p>
 <table class="dials">
-<thead><tr><th>You added</th><th>What it gives you</th></tr></thead>
+<thead><tr><th>Try</th><th>Words (limit 600)</th><th>What happened</th></tr></thead>
 <tbody>
-<tr><td>One answer</td><td>A chat. One try, nobody verifies.</td></tr>
-<tr><td>It shows every step</td><td>A record you can read, so you can trust it or find where it went wrong.</td></tr>
-<tr><td>It verifies and goes again</td><td>The reason for a no goes back in. That is the loop.</td></tr>
-<tr><td>It can ask for something</td><td>A tool. The LLM decides when to use it.</td></tr>
-<tr><td>It has a stop condition</td><td>Done, tries used, or it asks you.</td></tr>
-<tr><td>It improves itself</td><td>gaps.md and new criteria. The next run starts better.</td></tr>
+<tr><td>1</td><td>816</td><td>The rule said no. The reason went back in.</td></tr>
+<tr><td>2</td><td>633</td><td>Closer, and still no.</td></tr>
+<tr><td>3</td><td>541</td><td>The rule passed, and all three questions got a yes.</td></tr>
 </tbody></table>
-<p>The harness is everything around the LLM: the context it reads, the tools it can ask for, and gaps.md, which remembers what it got wrong. The LLM never changed today. Everything you built is around it.</p>
-<p class="pull">Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition.</p>
+<p>It stopped on D, on the last try, after seven messages and two minutes. With two tries it would have stopped on T. In the room, some runs ended on D and some on M. One of you guessed M and got M.</p>
+<p>Why did it miss the word limit twice? An LLM works in tokens, and tokens are not words. It cannot count words well unless it uses code.</p>
+<p>The record also showed one step where it asked for my lecture notes from the 100x brain, and the harness fetched them. The LLM decided when. That is a tool call, the same one from Module 2.</p>
+<p>Read your own record this way, step by step. It is how you find the step where the run went a different way than you expected.</p>
 </section>
 
-<section class="s" id="s11"><h2><span class="n">11</span>The Same Input, or a New One?</h2>
-<p>You wrote a line back and ran it again on the same input. It did better. Did the agent get better?</p>
-<p>Not yet. That is like sitting the same exam with the answer key. It shows the fix was read. The real test is an input it has not seen.</p>
-<p>So one run proves little, and five runs on the same afternoon prove little more. What tells you something is five different inputs from your real work, each one judged by you. After a change to a criterion or to gaps.md, run the old inputs again as well, because a fix for one input can break another.</p>
-</section>
-
-<section class="s" id="s12"><h2><span class="n">12</span>Take It With You</h2>
-<p>The page keeps your agent on your device. How do you use it where you work?</p>
+<section class="s" id="s08"><h2><span class="n">08</span>It Passed Verification. Would You Use It?</h2>
+<p>My run stopped on D. Every criterion passed. Would I teach from that lesson plan?</p>
+<p>No. It was built on LLMs that mattered in 2025, like GPT-4 Turbo. It passed verification and I would not use it.</p>
+<p>There are only two reasons work comes out wrong:</p>
 <ul class="pt">
-  <li><b>On the page.</b> Open it, paste the new input, run it. This is the simplest way.</li>
-  <li><b>In ChatGPT, Claude or Gemini.</b> Copy the agent as project instructions and paste it into a project. No key. One thing is weaker there: the same chat verifies its own work.</li>
-  <li><b>As files.</b> agent.md, gaps.md, run.md and agent.json. They are yours and do not depend on the page.</li>
-  <li><b>In a terminal.</b> One file, agent.mjs, runs the same loop. The first half of the file is the loop you ran today, and you can read it.</li>
-  <li><b>As a coach in a chat.</b> <a href="files/build-your-agent-coach.skill" download>Build Your Agent Coach</a> is a skill that takes you through the same steps for your next task. On Claude, add the file under Skills in the settings. In any other chat, open <a href="files/build-your-agent-coach/SKILL.md">the skill as one file</a> and paste all of it as your first message.</li>
+  <li><b>It did not know something.</b> Mine did not know the latest LLMs and tools. A web search tool could supply that.</li>
+  <li><b>Nobody verified it.</b> No criterion asked about it.</li>
 </ul>
+<p>The page then asks for what you would have written. I pasted the notes of the lecture I actually took.</p>
+<p class="pull">Passing verification and you using the work are two different things. Only the second one counts.</p>
 </section>
 
-<section class="s" id="s13"><h2><span class="n">13</span>What to Do This Week</h2>
+<section class="s" id="s09"><h2><span class="n">09</span>Write the Gap, Then Change the Criteria</h2>
+<p>I put my real lecture next to the three questions. Could those three questions ever produce it?</p>
+<p>No way. So I wrote one line into gaps.md about what it did not know, and I added a fourth question: does it use words a beginner cannot understand?</p>
+<p>Three questions were never going to be the end of it. What good work looks like keeps changing. What I expect from an engineer today is not what I expected five years ago, at the same salary. So the criteria change with every run, the same as gaps.md does.</p>
+<p>This writing back is the self-improving part. Without it you have a loop that repeats. With it, the next run starts from what the last one got wrong.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>The Second Run Stopped on T</h2>
+<p>Same goal, same input, with the gap and four questions. Did it do better?</p>
+<p>It used all three tries and stopped on T. The last try had 845 words against a limit of 600, and three of the four questions said no:</p>
 <ul class="pt">
-  <li><b>Run it on five real inputs.</b> Each time the task comes up at work, paste the input and run it. Judge every run.</li>
-  <li><b>When you would change the work, say why.</b> Keep one line or one criterion. If a criterion is wrong, change it.</li>
-  <li><b>Watch one number: used as it is.</b> Aim for four of five. If it goes down after a change, undo the change.</li>
-  <li><b>When gaps.md passes ten lines, rewrite it</b> as a short list of how you judge, and delete what was only true once.</li>
-  <li><b>Then build a second agent</b> for the next task you do every week. Your lines about you carry over.</li>
-  <li><b>Bring it on Sat 2 Jan.</b> In Lecture 3 you sort every step of this agent: rule, LLM or person.</li>
+  <li><b>Recent updates: no.</b> It was missing newer LLMs. It has no web search.</li>
+  <li><b>All required parts: no.</b> It left out the Harness Bench, which I have already taught.</li>
+  <li><b>Beginner words: no.</b> It used terms with no explanation.</li>
+</ul>
+<p>The work itself was better than the first run. It used the Harness Bench notes from my files. I still would not use it. But the criteria held up: each no was a real problem.</p>
+<p>One fix I could see: the word limit failed on every try, and every failed try costs one try. So I put the limit into the goal itself. A better goal means fewer tries spent on what you already know.</p>
+<details class="acc"><summary>From the chat: my second round scored 100 percent straight away. Why?</summary><div class="b"><p>First ask: was it the same input? If yes, you told it what to fix, so of course it jumped. That is the same exam with the answer key. If it was a new input, then your criteria are specific, or the new input is close to the old one. The real test is always an input it has not seen.</p></div></details>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>One Task Takes 24 to 50 Rounds</h2>
+<p>How many times do you go around before the work is what you would hand over?</p>
+<p>When my team automates one task with open LLMs, we do everything above about 24 times, and for some tasks up to 50. That is for one task, not a whole job. This is my own experience, not a rule.</p>
+<p>That is the real work today: moving the judgment from an expert's head into something an LLM can apply. People with this job in companies do exactly these steps. Only the goal changes, from a lecture to something in healthcare or finance.</p>
+</section>
+
+<section class="s" id="s12"><h2><span class="n">12</span>The One Part We Never Changed</h2>
+<p>We changed the goal, the context, the criteria and the gaps. What did we never touch?</p>
+<p>The LLM. Remember the Harness Bench: 3 right out of 18 became 17, and the LLM stayed the same. That gain belonged to the harness.</p>
+<p>Now think of a teacher marking answer sheets. A first try at 80 out of 100 tells you the last 20 can come from better context, tools and goals. A sheet at 20 out of 100, after you have given it everything, will not reach 100 that way. You have reached what that LLM can do, and you move to a more intelligent one.</p>
+<p>So keep the harness fixed and change only the LLM. Run your task on a frontier LLM and on one that runs on your own laptop. If an older LLM passes, a local one probably can too, and that one runs all day for free.</p>
+</section>
+
+<section class="s" id="s13"><h2><span class="n">13</span>The Smarter the LLM, the Thinner the Harness</h2>
+<p>If a weaker LLM needs more around it, what does a stronger one need?</p>
+<p>Less. That is what I have seen across tasks, and I have been shrinking every harness I built six months ago.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 230" role="img" aria-label="Two drawings side by side. On the left a small violet box, a weaker LLM, sits inside a large amber box, a fat harness. On the right a large violet box, a stronger LLM, sits inside a thin amber border, a thin harness.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-det" x="60" y="30" width="260" height="150" rx="12"/>
+    <rect class="f-prob" x="150" y="80" width="80" height="50" rx="8"/>
+    <rect class="f-det" x="440" y="30" width="260" height="150" rx="12"/>
+    <rect class="f-prob" x="456" y="46" width="228" height="118" rx="8"/>
+  </g>
+  <g class="tx">
+    <text x="190" y="111" class="xs c-prob">LLM</text>
+    <text x="190" y="58" class="xxs c-det">fat harness</text>
+    <text x="570" y="111" class="m c-prob">LLM</text>
+    <text x="190" y="210" class="xxs">weaker LLM: more around it</text>
+    <text x="570" y="210" class="xxs">stronger LLM: less around it</text>
+  </g>
+</svg>
+<figcaption>The harness you need goes down as the intelligence goes up.</figcaption>
+</figure>
+<p>In December 2026, Microsoft Research published a harness called Freehand that tests this. It gives the LLM a description of about 200 words, one tool to run commands, its own memory and a meter. That is close to how Claude Code began: read files, edit files, run commands, in a loop.</p>
+<p>With the same LLMs, Freehand beat Codex, Claude Code and Gemini CLI in all 11 settings it reported. It scored 5.1 points higher on average, at 45 to 49 percent lower cost. With weaker LLMs it flipped: the bigger harness that came with the LLM scored higher.</p>
+<p>So the harness is not zero today. It shrinks toward your files and your context as the LLM improves.</p>
+<p class="pull">The more intelligent the LLM, the thinner the harness it needs.</p>
+<details class="acc"><summary>From the chat: when will we learn to write a harness?</summary><div class="b"><p>We will not. A harness is code and instructions, and that can be verified by rule. LLMs already write it better than most of us. Your time goes into what they cannot verify for you: the goal, the verification criteria, and the loop that improves the harness. That is also why these two lectures give you steps to derive, not a tool to follow. A tool is out of date when the next LLM arrives.</p></div></details>
+
+<p><b>Check yourself.</b> Answer each one aloud before you open it.</p>
+<details class="acc"><summary>My run passed every criterion and I still would not use the work. What are the two possible reasons, and which one was it?</summary><div class="b"><p>It did not know something, or nobody verified it. Mine did not know the latest LLMs, so that was one line for gaps.md. I also added a question, because three questions could not describe a good lecture.</p></div></details>
+<details class="acc"><summary>You add a line to gaps.md, run the same input again, and it passes. Has your agent improved?</summary><div class="b"><p>You cannot tell yet. It is the same exam with the answer key. Run an input it has not seen.</p></div></details>
+<details class="acc"><summary>After every fix you can think of, the work is still at 20 out of 100. What do you change?</summary><div class="b"><p>The LLM. A harness can close the last 20 points. It cannot close 80.</p></div></details>
+<details class="words"><summary>Words from this lecture</summary>
+<dl>
+  <dt>Verification by rule</dt><dd>A criterion that code can answer the same way every time, like "at most 600 words".</dd>
+  <dt>Verification by judgment</dt><dd>A yes or no question that a second chat answers about the work.</dd>
+  <dt>Not verifiable</dt><dd>A task where neither works yet, so a person has to be there.</dd>
+  <dt>Stop condition</dt><dd>When the loop ends: D (done), T (tries used) or M (it asks me).</dd>
+  <dt>gaps.md</dt><dd>The file where you write what a run did not know. The next run reads it.</dd>
+  <dt>Harness</dt><dd>Everything around the LLM: the context it reads, the tools it can ask for, and gaps.md.</dd>
+  <dt>Thin harness</dt><dd>A harness with very little in it: a short description and one tool.</dd>
+</dl>
+</details>
+</section>
+
+<section class="s" id="s14"><h2><span class="n">14</span>Take It With You</h2>
+<p>The page is a playground. Do one task on it from start to end first, because it shows you what D, T and M mean. Then move to the LLM you use for real work:</p>
+<ul class="pt">
+  <li><b>As a coach in a chat.</b> <a href="files/build-your-agent-coach.skill" download>Build Your Agent Coach</a> is this lecture as a skill. On Claude, add the file under Skills in the settings. In any other chat, open <a href="files/build-your-agent-coach/SKILL.md">the skill as one file</a> and paste all of it as your first message.</li>
+  <li><b>See it first.</b> <a href="/c8/module-3/lecture-02-build-a-small-agent/example">A full conversation with the coach</a>: a weekly update, from one answer to an agent, in nine steps.</li>
+  <li><b>In a harness.</b> <a href="/c8/module-3/lecture-02-build-a-small-agent/harness">Run your agent in Claude Code, Codex, Antigravity or Freehand</a>: the same files, one message.</li>
+  <li><b>As files.</b> agent.md, gaps.md and run.md. They are yours and do not depend on the page.</li>
+</ul>
+<p>Before Lecture 3:</p>
+<ul class="pt">
+  <li><b>Run your task on five real inputs.</b> Judge every run. When you would change the work, write one line or one criterion.</li>
+  <li><b>Run the same task on a second LLM.</b> Keep everything else fixed. Note where each one stops.</li>
+  <li><b>Bring it on Sat 2 Jan.</b> We sort tasks by the intelligence they need and by what they cost.</li>
 </ul>
 <p><a class="btn" href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></p>
 <p><i>Define the goal. Define the verification. Judge the result.</i></p>
@@ -263,14 +317,15 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
   <li><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent: the live exercise</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/example">The coach on a real task: a full conversation</a></li>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/harness">Run your agent in a harness</a></li>
   <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1 notes: write any job as a loop</a></li>
-  <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop</a></li>
   <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2: signal from noise</a></li>
   <li><a href="/c8/delegation-framework/">The AI delegation framework</a></li>
   <li><a href="/">Curriculum map</a></li>
 </ul></nav>
 
-<p class="sig"><small>Next: Lecture 3, Sat 2 Jan. Say which steps stay yours.</small></p>
+<p class="sig"><small>Next: Lecture 3, Sat 2 Jan. Sort tasks by intelligence and by cost.</small></p>
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 2: Build a small agent and run it · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></div></footer>
