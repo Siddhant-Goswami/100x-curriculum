@@ -2,24 +2,26 @@
 
 The build page does the same thing. Use this file if the page does not work for you. You need any free chat (ChatGPT, Claude, Gemini).
 
-## My agent page
+## My agent: goal, verification, stop condition
+
+Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition.
 
 Fill this in first. It is the whole agent.
 
-- **Job:** From one ___, write the ___ I would send.
-- **Reads:** my files (who I am, who reads the work, how I judge this task), gaps.md, and one input.
-- **Checks:**
-  - Rule (I can check it myself, the same way every time): for example, at most 120 words.
-  - Second chat (a yes or no question that needs judgment, where yes means good): for example, does it give one next step?
-- **Stops:** done (it passes every check) · tries used (3) · it asks me.
-- **Writes back:** what was missing, into gaps.md or as a new check.
+- **Goal:** From one ___, write the ___ I would send.
+- **Context:** my files (who I am, who reads the work, how I judge this task), gaps.md, and one input.
+- **Verification criteria:**
+  - By rule (I can verify it myself, the same way every time): for example, at most 120 words.
+  - By judgment (a yes or no question for a second chat, where yes means good): for example, does it give one next step?
+- **Stop condition:** done (it passes verification) · tries used (3) · it asks me (human in the loop).
+- **Self-improving:** what was missing goes into gaps.md, or becomes a new criterion.
 
 ## Step 1: ask once, with nothing
 
 Paste only this into a new chat. Read the answer. Would you hand it over as it is? Write down the first thing you would fix.
 
 ```
-The job: [YOUR JOB, ONE LINE]
+The goal: [YOUR GOAL, ONE LINE]
 
 --- the input
 [PASTE THE INPUT]
@@ -35,7 +37,7 @@ Paste this into a new chat.
 ```
 You are one step in a loop. Follow this exactly.
 
-The job: [YOUR JOB, ONE LINE]
+The goal: [YOUR GOAL, ONE LINE]
 
 Read my files first.
 --- my files
@@ -50,7 +52,7 @@ What to work on this time:
 [PASTE THE INPUT]
 --- end of the input
 
-Your work will be checked. It has to pass all of these:
+Your work will be verified. It has to pass all of these criteria:
 - a rule: [YOUR RULE]
 - a second reader has to say yes to: [YOUR QUESTION]
 
@@ -62,16 +64,16 @@ ASK | your one question for me
 
 If it replies with `ASK | ...`, the loop stops. That is **M** (it asked me). Write its question and your answer into gaps.md, and start step 2 again.
 
-## Step 3: the checks
+## Step 3: verification
 
 **The rule: you do it.** Count the words, or search for the words. Pass or fail.
 
 **The second chat.** Paste this into a second chat. Open a new one every time.
 
 ```
-You are the check in a loop. Another chat did a job for me. You have not seen that chat. Judge the work. Do not redo it.
+You are the verification step in a loop. Another chat did a job for me. You have not seen that chat. Judge the work. Do not redo it.
 
-The job: [YOUR JOB, ONE LINE]
+The goal: [YOUR GOAL, ONE LINE]
 
 --- my files
 [PASTE YOUR FILES]
@@ -92,13 +94,13 @@ Reply with one line per question, in this shape and nothing else:
 number | yes or no | why, in a few words
 ```
 
-## Step 4: did it pass every check?
+## Step 4: did it pass verification?
 
 - **Yes:** the loop stops. That is **D** (done).
 - **No, and you have tries left:** paste this into the first chat. Then do step 3 again.
 
 ```
-Your work did not pass my checks:
+Your work did not pass verification:
 - [the rule, or the question]: [the reason: what the rule found, or what the second chat said]
 Do the job again and fix what failed.
 Reply with the finished work and nothing else. No note before it or after it.
@@ -108,20 +110,20 @@ Reply with the finished work and nothing else. No note before it or after it.
 
 ## Step 5: you judge it
 
-Read the work. Would you use it as it is? No check can do this part.
+Read the work. Would you use it as it is? No verification can do this part.
 
 If you would change it, paste this into a new chat. It proposes. You decide what to keep.
 
 ```
 You are the step that improves a loop. A loop did a job for me. I read its work and I would not use it as it is.
 
-The job: [YOUR JOB, ONE LINE]
+The goal: [YOUR GOAL, ONE LINE]
 
 --- my files
 [PASTE YOUR FILES]
 --- end of my files
 
-The checks the loop had:
+The verification criteria the loop had:
 - [YOUR CHECKS]
 
 --- the work

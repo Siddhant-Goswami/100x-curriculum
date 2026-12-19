@@ -50,7 +50,7 @@ if (process.stdin.isTTY && inputFile) {
     run.why = (await rl.question('What would you change, and why? ')).trim();
     const p = G.parsePropose(await llm([{ role: 'user', content: G.proposePrompt(A, run, run.why, '') }]));
     if (p.gap && yes(await rl.question('\nIt proposes for gaps.md:\n  ' + p.gap + '\nKeep it? (y/n) '))) A.gaps = G.addGap(A, p.gap);
-    if (p.check && yes(await rl.question('\nIt proposes a new check:\n  ' + p.check + '\nKeep it? (y/n) '))) (A.checks = A.checks || []).push({ kind: 'llm', q: p.check });
+    if (p.check && yes(await rl.question('\nIt proposes a new verification criterion:\n  ' + p.check + '\nKeep it? (y/n) '))) (A.checks = A.checks || []).push({ kind: 'llm', q: p.check });
   }
   rl.close();
   fs.writeFileSync(file, JSON.stringify(A, null, 1));                    /* the agent file changes: that is the improvement */

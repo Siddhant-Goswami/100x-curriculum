@@ -32,7 +32,7 @@ assert.deepEqual(G.parseSuggest('Q | One?\n2. Q | Two?\nQ | Three?\nQ | Four?'),
 /* the loop: done on try 1 */
 let seen = [], r = await G.run(A(), 'the email', io(['Sorry. It is fixed.'], ['1 | yes | says sorry'], seen));
 assert.equal(r.stop, 'D'); assert.equal(r.tries, 1); assert.equal(r.chats, 2); assert.equal(seen[1].fresh, true); assert.ok(r.checks.every(c => c.ok));
-assert.match(seen[0].prompt, /a rule: at most 20 words/); assert.match(seen[0].prompt, /USE \| date \| today/); assert.doesNotMatch(seen[0].prompt, /USE \| brain/);
+assert.match(seen[0].prompt, /by rule: at most 20 words/); assert.match(seen[0].prompt, /USE \| date \| today/); assert.doesNotMatch(seen[0].prompt, /USE \| brain/);
 /* fails the rule, then the judge, then tries used; the reason goes back */
 seen = []; r = await G.run(A(), 'the email', io([Array(30).fill('word').join(' '), 'Short one.', 'Short two.'], ['1 | yes | fine', '1 | no | never says sorry', '1 | no | still not'], seen));
 assert.equal(r.stop, 'T'); assert.equal(r.tries, 3); assert.equal(r.history.length, 3);
@@ -53,7 +53,7 @@ r = await G.run(Object.assign(A(), { checks: [] }), 'e', io(['fine'], [])); asse
 /* writing back and the files */
 const a = A(); a.gaps = G.addGap(a, ' I never  promise dates. '); a.gaps = G.addGap(a, 'Second'); assert.equal(a.gaps, '- I never promise dates.\n- Second');
 assert.deepEqual(G.score([{ verdict: 'use' }, { verdict: 'change' }, { verdict: '' }]), { runs: 3, judged: 2, use: 1, pct: 50 });
-assert.match(G.agentMd(a), /## Checks\n- Rule: at most 20 words/); assert.match(G.instructions(a), /I never promise dates/);
+assert.match(G.agentMd(a), /## Verification criteria\n- By rule: at most 20 words/); assert.match(G.instructions(a), /I never promise dates/);
 assert.match(G.proposePrompt(a, { input: 'i', out: 'o' }, 'too long', ''), /GAP \| one line for gaps.md/);
 assert.doesNotMatch(G.plainPrompt(a, 'the email'), /my files/);
 

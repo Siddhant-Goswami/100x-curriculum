@@ -74,7 +74,7 @@
 
   /* ---------- the right side ---------- */
   var ORDER = ['task', 'goal', 'l0', 'reads', 'checks', 'stops', 'page', 'run', 'stopped', 'back', 'done', 'desk'];
-  var NAMES = { task: 'Step 1 of 5 · The task', goal: 'Step 1 of 5 · The task', l0: 'Step 2 of 5 · One answer', reads: 'Step 3 of 5 · Reads', checks: 'Step 4 of 5 · Checks', stops: 'Step 5 of 5 · Stops', page: 'Your agent', run: 'It is running', stopped: 'It stopped', back: 'Writes back', done: 'What you built', desk: '' };
+  var NAMES = { task: 'Step 1 of 5 · The goal', goal: 'Step 1 of 5 · The goal', l0: 'Step 2 of 5 · One answer', reads: 'Step 3 of 5 · Context', checks: 'Step 4 of 5 · Verification', stops: 'Step 5 of 5 · Stop condition', page: 'Your agent', run: 'It is running', stopped: 'It stopped', back: 'It improves', done: 'What you built', desk: '' };
   function side() {
     var a = VIEW === 'agent' ? A() : null, at = a ? a.at : '', idx = ORDER.indexOf(at);
     var part = !a ? -1 : idx <= 6 ? 0 : idx <= 8 ? 1 : 2;
@@ -86,16 +86,16 @@
     var box = at === 'reads' ? 'reads' : at === 'l0' ? 'does' : at === 'checks' ? 'checks' : at === 'stops' || at === 'stopped' ? 'stops' : CUR.live ? CUR.box : '';
     var checks = G.cleanChecks(a.checks), nr = checks.filter(function (c) { return c.kind === 'rule'; }).length, nl = checks.length - nr;
     document.getElementById('pic').innerHTML =
-      '<div class="try"><span>' + (CUR.live && CUR.t ? 'Try ' + CUR.t + ' of ' + a.tries : 'The loop') + '</span><span>' + (idx > 5 ? a.tries + ' tries at most' : '') + '</span></div>' +
-      '<div class="boxes">' + [['reads', 'Reads', 'files, gaps, input'], ['does', 'Does', 'an LLM works'], ['checks', 'Checks', checks.length ? (nr ? plural(nr, 'rule') : '') + (nr && nl ? ', ' : '') + (nl ? '2nd chat' : '') : 'none yet'], ['stops', 'Stops', 'D · T · M']].map(function (b) {
+      '<div class="try"><span>' + (CUR.live && CUR.t ? 'Try ' + CUR.t + ' of ' + a.tries : 'LLM + harness, in a loop') + '</span><span>' + (idx > 5 ? a.tries + ' tries at most' : '') + '</span></div>' +
+      '<div class="boxes">' + [['reads', 'Context', 'files, gaps, input'], ['does', 'LLM', 'does the work'], ['checks', 'Verification', checks.length ? (nr ? 'by rule' : '') + (nr && nl ? ', ' : '') + (nl ? 'by judgment' : '') : 'none yet'], ['stops', 'Stop', 'D · T · M']].map(function (b) {
         return '<span class="' + b[0] + (box === b[0] ? ' on' : '') + '">' + b[1] + '<small>' + b[2] + '</small></span>'; }).join('') + '</div>' +
-      '<div class="back' + (CUR.live && CUR.back ? ' on' : '') + '">← not passed: go again, with the reason</div>' +
-      '<div class="back wb' + (at === 'back' ? ' on' : '') + '">↑ you judge it: what was missing goes into gaps.md, or becomes a check</div>' +
+      '<div class="back' + (CUR.live && CUR.back ? ' on' : '') + '">← verification said no: go again, with the reason</div>' +
+      '<div class="back wb' + (at === 'back' ? ' on' : '') + '">↑ you judge it: what was missing goes into gaps.md, or becomes a criterion</div>' +
       '<div class="who' + (byKey() ? ' auto' : '') + '">' + (byKey() ? 'Messages travel with your Groq key.' : 'You carry the messages by hand.') + ' <button type="button" class="btn link" id="chg">Change</button></div>';
     document.getElementById('chg').onclick = function () { VIEW = 'key'; render(); };
-    var rows = [['Job', idx > 1 || a.goal ? a.goal : ''], ['Reads', G.words(a.files) ? 'my files (' + plural(G.words(a.files), 'word') + ') · gaps.md (' + plural(gapLines(a), 'line') + ') · one input' : idx > 1 ? 'one input, nothing about me yet' : ''],
-      ['Checks', checks.length ? checks.map(function (c) { return G.checkLabel(c); }).join(' · ') : ''], ['Stops', idx > 5 ? 'passes every check · ' + a.tries + ' tries used · it has to ask me' : ''],
-      ['Writes back', idx > 5 ? 'what was missing, into gaps.md or a new check' : '']];
+    var rows = [['Goal', idx > 1 || a.goal ? a.goal : ''], ['Context', G.words(a.files) ? 'my files (' + plural(G.words(a.files), 'word') + ') · gaps.md (' + plural(gapLines(a), 'line') + ') · one input' : idx > 1 ? 'one input, nothing about me yet' : ''],
+      ['Verification', checks.length ? checks.map(function (c) { return G.checkLabel(c); }).join(' · ') : ''], ['Stop condition', idx > 5 ? 'done · ' + a.tries + ' tries used · it asks me' : ''],
+      ['Self-improving', idx > 5 ? 'what was missing goes into gaps.md, or becomes a criterion' : '']];
     var curRow = { goal: 0, task: 0, l0: 0, reads: 1, checks: 2, stops: 3, back: 4 }[at];
     document.getElementById('pg').innerHTML = rows.map(function (r, k) { return '<div class="' + (curRow === k ? 'cur' : '') + '"><i>' + r[0] + '</i><span>' + e(r[1]) + '</span></div>'; }).join('');
     var last = a.runs[a.runs.length - 1], rec = CUR.live ? REC : (last && idx >= 8 && at !== 'desk' ? last.record : []), rf = document.getElementById('recfold');
@@ -145,8 +145,8 @@
   }
   SCREEN.start = function () {
     show('<p class="eyebrow">Module 3 · Lecture 2 · Sat 19 Dec</p><h1>Turn one task from your job into an agent.</h1>' +
-      '<p class="ctx">Yesterday you ran a loop on saved posts. Today the loop does a piece of your own work, checks it, and tells you what it was missing. You keep it and use it next week.</p>' +
-      '<div class="how"><span><b>Write it</b>One task, on one page: what it reads, how it checks, when it stops.</span><span><b>Run it</b>It shows every step. Then you judge the work.</span><span><b>Improve it</b>It proposes what was missing. You keep it or drop it.</span></div>' +
+      '<p class="ctx">Yesterday you ran a loop on saved posts. Today the loop does a piece of your own work, verifies it, and tells you what it was missing. You keep it and use it next week.</p>' +
+      '<div class="how"><span><b>Write it</b>One task as a loop: the goal, the verification criteria, the stop condition.</span><span><b>Run it</b>It shows every step. Then you judge the work.</span><span><b>Improve it</b>It proposes what was missing. You keep it or drop it.</span></div>' +
       '<h2 class="sec">How will the messages travel?</h2>' + keyBox());
     wireKey();
     forward('Start', function () { if (!readKey()) return; VIEW = 'agent'; newAgent(); });
@@ -192,16 +192,16 @@
   };
   SCREEN.goal = function () {
     var a = A(), s = starter(a);
-    show('<h1 class="do">Write the job in one line. Then give it one real input.</h1>' +
+    show('<h1 class="do">Write the goal in one line. Then give it one real input.</h1>' +
       '<p class="ctx">The line says what goes in and what comes out. The input is the one thing it works on this time.</p>' +
       '<label class="f">The job<span>From what, make what. Change the words until it is your task.</span><input class="t" id="goal" maxlength="240" placeholder="From one ___, write the ___ I would send." value="' + e(a.goal) + '"></label>' +
       '<label class="f">One input<span>' + e(a.starter === 'signal' ? 'Your list, one thing per line.' : s.inputHint) + '</span><textarea class="t" id="input" placeholder="Paste it here">' + e(a.input) + '</textarea></label>' +
       (s.input ? '<div class="row"><button type="button" class="btn link" id="sample">I have nothing to paste right now: use a sample</button></div>' : ''));
     $('#goal').oninput = function () { a.goal = this.value; saveSoon(); side(); };
     $('#input').oninput = function () { a.input = this.value; saveSoon(); };
-    if ($('#sample')) $('#sample').onclick = function () { a.input = s.input; a.sample = true; $('#input').value = s.input; save(); nudge('That is a sample from somebody else\'s job. It works for today. Your own input makes the agent yours.'); };
+    if ($('#sample')) $('#sample').onclick = function () { a.input = s.input; a.sample = true; $('#input').value = s.input; save(); nudge('That is a sample from another person\'s work. It works for today. Your own input makes the agent yours.'); };
     forward('Continue', function () {
-      if (G.words(a.goal) < 4) return nudge('Write the job as one full line.', $('#goal'));
+      if (G.words(a.goal) < 4) return nudge('Write the goal as one full line.', $('#goal'));
       if (G.words(a.input) < 5) return nudge('Paste one real input, or use the sample.', $('#input'));
       if (a.input.length > 9000) return nudge('That input is too long for one message. Use a shorter one, about 1,200 words at most.', $('#input'));
       if (!a.name) a.name = G.clip(a.goal.replace(/^from\s+/i, ''), 34);
@@ -210,13 +210,47 @@
   };
 
   /* ---------- step 2 (Level 0): one answer ---------- */
-  function workCard(out, id) { return '<div class="work"' + (id ? ' id="' + id + '"' : '') + '><pre>' + e(out) + '</pre></div>'; }
+  /* Markdown, made readable. The text is escaped first, so nothing in a reply can run as a page. */
+  function md(src) {
+    var L = String(src || '').replace(/\r/g, '').split('\n'), out = [], i = 0;
+    function inl(t) {
+      t = e(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<b>$1</b>')
+        .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>').replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+      return t;
+    }
+    function cells(l) { return l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); }); }
+    var LIST = /^\s*([-*•+]|\d+[.)])\s+/, special = function (l) { return /^\s*(#{1,6}\s|>|```|\|)/.test(l) || LIST.test(l) || /^\s*([-*_])\1{2,}\s*$/.test(l); };
+    while (i < L.length) {
+      var l = L[i];
+      if (!l.trim()) { i++; continue; }
+      if (/^\s*```/.test(l)) { var code = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]); i++; out.push('<pre class="code">' + e(code.join('\n')) + '</pre>'); continue; }
+      var h = l.match(/^\s*(#{1,6})\s+(.*?)\s*#*\s*$/);
+      if (h) { out.push('<h4 class="h' + Math.min(3, h[1].length) + '">' + inl(h[2]) + '</h4>'); i++; continue; }
+      if (/^\s*([-*_])\1{2,}\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+      if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+        var head = cells(l), rows = []; i += 2;
+        while (i < L.length && /\|/.test(L[i]) && L[i].trim()) rows.push(cells(L[i++]));
+        out.push('<div class="scroll"><table><thead><tr>' + head.map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inl(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); continue;
+      }
+      if (/^\s*>/.test(l)) { var q = []; while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, '')); out.push('<blockquote>' + q.map(inl).join('<br>') + '</blockquote>'); continue; }
+      if (LIST.test(l)) {
+        var ol = /^\s*\d+[.)]\s+/.test(l), items = [];
+        while (i < L.length && L[i].trim() && (LIST.test(L[i]) || /^\s{2,}\S/.test(L[i]))) { if (LIST.test(L[i])) items.push(L[i].replace(LIST, '')); else items[items.length - 1] += ' ' + L[i].trim(); i++; }
+        out.push((ol ? '<ol>' : '<ul>') + items.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + (ol ? '</ol>' : '</ul>')); continue;
+      }
+      var p = []; while (i < L.length && L[i].trim() && !(p.length && special(L[i]))) p.push(L[i++]);
+      out.push('<p>' + p.map(inl).join('<br>') + '</p>');
+    }
+    return out.join('');
+  }
+  function workCard(out, id) { return '<div class="work"' + (id ? ' id="' + id + '"' : '') + '><div class="mdv">' + md(out) + '</div><details class="raw"><summary>Show it as plain text</summary><pre>' + e(out) + '</pre></details></div>'; }
   SCREEN.l0 = function () {
     var a = A(), z = a.l0;
     if (!z) {
-      show('<h1 class="do">Ask once. No files, no checks.</h1>' +
+      show('<h1 class="do">Ask once. No context, no verification.</h1>' +
         '<p class="ctx">This is how most people use an LLM: one message, one answer. Before you press, decide what you expect: <b>would you hand this answer over as it is?</b> You answer on the next screen.</p>' +
-        '<details class="msg"><summary>The message it gets: your job line and the input, nothing else</summary><pre>' + e(G.plainPrompt(a, a.input)) + '</pre></details>' +
+        '<details class="msg"><summary>The message it gets: your goal and the input, nothing else</summary><pre>' + e(G.plainPrompt(a, a.input)) + '</pre></details>' +
         '<div id="hand"></div><p class="small" id="stat"></p>');
       var row = forward('Ask once', function () {
         var b = $('#forward'); b.disabled = true; $('#stat').textContent = byKey() ? 'Asking …' : '';
@@ -247,7 +281,7 @@
     show('<h1 class="do">What did it not know about you?</h1>' +
       (z && z.verdict === 'change' && z.why ? '<p class="said">You said: “' + e(z.why) + '”</p>' : '') +
       '<p class="ctx">It has never met you, your reader or your standards. Write what a new colleague would need on day one to do this task your way. Ten lines is enough.</p>' +
-      '<label class="f">My files<span>Who you are, who reads the work, how you judge this task. If you have me.md and told.md from Assignment 2, paste them and add how you judge this task. No files? That is fine: press the outline button and fill it in.</span><textarea class="t tall" id="files" placeholder="' + e(ST.scaffold) + '">' + e(a.files) + '</textarea></label>' +
+      '<label class="f">My context<span>Who you are, who reads the work, how you judge this task. If you have me.md and told.md from Assignment 2, paste them and add how you judge this task. No files? That is fine: press the outline button and fill it in.</span><textarea class="t tall" id="files" placeholder="' + e(ST.scaffold) + '">' + e(a.files) + '</textarea></label>' +
       '<div class="row">' + (!a.files.trim() ? '<button type="button" class="btn" id="scaf">Give me the outline to fill in</button>' : '') + (y && a.starter !== 'signal' ? '<button type="button" class="btn" id="yest">Add the files I pasted yesterday</button>' : '') + (prev && !a.files.trim() ? '<button type="button" class="btn" id="prev">Use my lines from “' + e(prev.name || 'my other agent') + '”</button>' : '') + '</div>');
     if ($('#prev')) $('#prev').onclick = function () { a.files = String(prev.files).trim() + '\n'; $('#files').value = a.files; save(); side(); this.remove(); nudge('Those are from your other agent. Change the part about how you judge this task.'); $('#files').focus(); };
     $('#files').oninput = function () { a.files = this.value; saveSoon(); side(); };
@@ -270,43 +304,43 @@
   }
   function checkRows(a, edit, tally) {
     var list = G.cleanChecks(a.checks);
-    if (!list.length) return '<p class="small">No checks yet.</p>';
-    return '<ul class="cks">' + a.checks.map(function (c, k) { if (list.indexOf(c) < 0) return ''; return '<li class="' + (c.kind === 'rule' ? 'r' : 'l') + '"><i>' + (c.kind === 'rule' ? 'Rule' : 'Second chat') + '</i><span>' + e(G.checkLabel(c)) + (c.by ? ' <em>' + e(c.by) + '</em>' : '') + (tally && tally[G.checkLabel(c)] != null ? ' <em>' + (tally[G.checkLabel(c)] ? 'said no in ' + tally[G.checkLabel(c)] + ' of ' + tally.n + ' runs' : 'never said no in ' + plural(tally.n, 'run')) + '</em>' : '') + '</span>' + (edit ? '<b class="acts">' + (c.kind === 'rule' && c.type === 'quotes' ? '' : '<button type="button" class="btn link ed" data-ed="' + k + '">Change</button>') + '<button type="button" class="x" data-rm="' + k + '" aria-label="Remove this check">×</button></b>' : '') + '</li>'; }).join('') + '</ul>';
+    if (!list.length) return '<p class="small">No verification criteria yet.</p>';
+    return '<ul class="cks">' + a.checks.map(function (c, k) { if (list.indexOf(c) < 0) return ''; return '<li class="' + (c.kind === 'rule' ? 'r' : 'l') + '"><i>' + (c.kind === 'rule' ? 'By rule' : 'By judgment') + '</i><span>' + e(G.checkLabel(c)) + (c.by ? ' <em>' + e(c.by) + '</em>' : '') + (tally && tally[G.checkLabel(c)] != null ? ' <em>' + (tally[G.checkLabel(c)] ? 'said no in ' + tally[G.checkLabel(c)] + ' of ' + tally.n + ' runs' : 'never said no in ' + plural(tally.n, 'run')) + '</em>' : '') + '</span>' + (edit ? '<b class="acts">' + (c.kind === 'rule' && c.type === 'quotes' ? '' : '<button type="button" class="btn link ed" data-ed="' + k + '">Change</button>') + '<button type="button" class="x" data-rm="' + k + '" aria-label="Remove this criterion">×</button></b>' : '') + '</li>'; }).join('') + '</ul>';
   }
   SCREEN.checks = function () {
     var a = A(), z = a.l0, s = starter(a), R = G.RULES;
     show('<h1 class="do">How will it know the work is good?</h1>' +
-      (z && z.verdict === 'change' && z.why ? '<p class="said">You said: “' + e(z.why) + '” What check would have caught that?</p>' : '') +
-      '<p class="ctx">Two kinds, the same two as yesterday. A <b class="amber">rule</b> is something code can answer the same way every time. A <b class="violet">second chat</b> answers a yes or no question that needs judgment. Write at least one. Most tasks need both.</p>' +
+      (z && z.verdict === 'change' && z.why ? '<p class="said">You said: “' + e(z.why) + '” What would have caught that?</p>' : '') +
+      '<p class="ctx">These are your <b>verification criteria</b>. Two kinds, the same two as yesterday. <b class="amber">By rule</b>: something code can answer the same way every time. <b class="violet">By judgment</b>: a yes or no question that a second chat answers. Write at least one. Most tasks need both.</p>' +
       '<div id="list">' + checkRows(a, true) + '</div>' +
-      '<div class="add r"><b>Add a rule</b><div class="row"><select class="t" id="rt">' + Object.keys(R).map(function (t) { return '<option value="' + t + '"' + (s.rule && s.rule.type === t ? ' selected' : '') + '>' + e({ max_words: 'At most … words', max_lines: 'At most … lines', starts: 'It starts with one of …', has: 'It has the words …', not: 'It does not have the words …', quotes: 'What it quotes is in my files or the input' }[t]) + '</option>'; }).join('') + '</select><input class="t" id="rv" maxlength="80"><button type="button" class="btn" id="radd">Add</button></div></div>' +
-      '<div class="add l"><b>Add a question for the second chat</b><span class="small">One thing per question. Ask it so a plain yes means the work is good: “Is every date one I control?”, not “Does it avoid dates I do not control?”</span><div class="row"><input class="t" id="q" maxlength="200" placeholder="' + e(s.q ? 'For example: ' + s.q : 'Does it …?') + '"><button type="button" class="btn" id="qadd">Add</button></div>' +
+      '<div class="add r"><b>Verify by rule</b><div class="row"><select class="t" id="rt">' + Object.keys(R).map(function (t) { return '<option value="' + t + '"' + (s.rule && s.rule.type === t ? ' selected' : '') + '>' + e({ max_words: 'At most … words', max_lines: 'At most … lines', starts: 'It starts with one of …', has: 'It has the words …', not: 'It does not have the words …', quotes: 'What it quotes is in my files or the input' }[t]) + '</option>'; }).join('') + '</select><input class="t" id="rv" maxlength="80"><button type="button" class="btn" id="radd">Add</button></div></div>' +
+      '<div class="add l"><b>Verify by judgment: a question for a second chat</b><span class="small">One thing per question. Ask it so a plain yes means the work is good: “Is every date one I control?”, not “Does it avoid dates I do not control?”</span><div class="row"><input class="t" id="q" maxlength="200" placeholder="' + e(s.q ? 'For example: ' + s.q : 'Does it …?') + '"><button type="button" class="btn" id="qadd">Add</button></div>' +
       '<div class="row"><button type="button" class="btn link" id="sug">Stuck? Ask the LLM for three questions, then delete what is not how you judge</button></div><div id="hand"></div><p class="small" id="stat"></p></div>');
     function rvSync() { var t = $('#rt').value; $('#rv').hidden = t === 'quotes'; $('#rv').placeholder = R[t].hint; $('#rv').type = R[t].num ? 'number' : 'text'; if (s.rule && s.rule.type === t && !$('#rv').value) $('#rv').value = s.rule.value; }
     function redraw() { $('#list').innerHTML = checkRows(a, true); [].forEach.call(stage.querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { a.checks.splice(+b.getAttribute('data-rm'), 1); save(); redraw(); side(); }; });
       [].forEach.call(stage.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () {
         var c = a.checks[+b.getAttribute('data-ed')], li = b.parentNode.parentNode, sp = li.querySelector('span'), inp = document.createElement('input');
-        inp.className = 't'; inp.maxLength = 200; inp.value = c.kind === 'rule' ? c.value : c.q; inp.setAttribute('aria-label', 'Change this check'); sp.replaceWith(inp); b.remove(); inp.focus();
+        inp.className = 't'; inp.maxLength = 200; inp.value = c.kind === 'rule' ? c.value : c.q; inp.setAttribute('aria-label', 'Change this criterion'); sp.replaceWith(inp); b.remove(); inp.focus();
         var saved = false;
         inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); inp.onblur(); } };
         inp.onchange = inp.onblur = function () { if (saved) return; saved = true; var v = inp.value.trim(); if (c.kind === 'rule') { if (G.ruleOk({ kind: 'rule', type: c.type, value: v })) c.value = v; } else if (G.words(v) >= 3) { c.q = /\?$/.test(v) ? v : v + '?'; } save(); redraw(); };
       }; });
       side(); }
     $('#rt').onchange = function () { $('#rv').value = ''; rvSync(); }; rvSync(); redraw();
-    $('#radd').onclick = function () { var c = { kind: 'rule', type: $('#rt').value, value: $('#rv').value.trim() }; if (!G.ruleOk(c)) { nudge(c.type === 'max_words' ? 'Type a number.' : 'A rule needs words or numbers. For a shape, such as a table, ask the second chat.'); return shake($('#rv')); } var opp = { has: 'not', not: 'has' }[c.type], clash = opp && a.checks.some(function (x) { return x.kind === 'rule' && x.type === opp && G.norm(x.value) === G.norm(c.value); });
+    $('#radd').onclick = function () { var c = { kind: 'rule', type: $('#rt').value, value: $('#rv').value.trim() }; if (!G.ruleOk(c)) { nudge(c.type === 'max_words' ? 'Type a number.' : 'A rule needs words or numbers. For a shape, such as a table, verify by judgment.'); return shake($('#rv')); } var opp = { has: 'not', not: 'has' }[c.type], clash = opp && a.checks.some(function (x) { return x.kind === 'rule' && x.type === opp && G.norm(x.value) === G.norm(c.value); });
       a.checks.push(c); $('#rv').value = ''; save(); redraw(); nudge(clash ? 'That is the opposite of a rule you already have. No work can pass both: remove one.' : ''); };
     function addQ() { var q = $('#q').value.trim(); if (G.words(q) < 3) return shake($('#q')); a.checks.push({ kind: 'llm', q: /\?$/.test(q) ? q : q + '?' }); $('#q').value = ''; save(); redraw(); nudge(''); }
     $('#qadd').onclick = addQ; $('#q').onkeydown = function (ev) { if (ev.key === 'Enter') addQ(); };
     $('#sug').onclick = function () {
       var b = this; b.disabled = true; $('#stat').textContent = byKey() ? 'Asking …' : '';
       once('Paste this into a new chat.', G.suggestPrompt(a, a.input, z && z.verdict === 'change' ? z.why : ''), function (t) { $('#stat').textContent = t; }).then(function (text) {
-        var qs = G.parseSuggest(text); b.disabled = false; $('#stat').textContent = qs.length ? 'It suggested ' + qs.length + '. Delete any that could never say no: a check that only repeats your own lines checks nothing.' : 'It did not answer in the shape asked for. Write your own, or ask again.';
+        var qs = G.parseSuggest(text); b.disabled = false; $('#stat').textContent = qs.length ? 'It suggested ' + qs.length + '. Delete any that could never say no: a criterion that only repeats your own lines verifies nothing.' : 'It did not answer in the shape asked for. Write your own, or ask again.';
         qs.forEach(function (q) { a.checks.push({ kind: 'llm', q: q, by: 'suggested' }); }); save(); redraw();
       }, function (err) { b.disabled = false; $('#stat').textContent = err.message; });
     };
     var row = forward('Continue', function () {
       var n = G.cleanChecks(a.checks).length;
-      if (!n) return nudge('Add at least one check. Without one, nothing can say the work is done.');
+      if (!n) return nudge('Add at least one criterion. Without one, nothing can say the work is done.');
       if (n > 6) return nudge('That is a lot to pass in three tries. Keep the six that matter most.');
       save(); reached(4); next(a, 'stops'); });
     row.insertAdjacentHTML('beforeend', backLink(a, 'reads')); wireBack();
@@ -316,11 +350,11 @@
   SCREEN.stops = function () {
     var a = A();
     show('<h1 class="do">When does it stop?</h1>' +
-      '<p class="ctx">A loop with no limit can run all night. Yours stops three ways, the same three as yesterday. Guess first: <b>which one will your first run end on?</b></p>' +
+      '<p class="ctx">A loop with no limit can run all night. This is the <b>stop condition</b>. Yours has three parts, the same three as yesterday. Guess first: <b>which one will your first run end on?</b></p>' +
       '<div class="nums guess" id="gs">' + ['D', 'T', 'M'].map(function (g) { return '<button type="button" class="' + (a.guess === g ? 'on' : '') + '" data-g="' + g + '">My guess: ' + g + '</button>'; }).join('') + '</div>' +
-      '<div class="stops"><div class="stop d"><i>D</i><div><b>Done</b><span>The work passes every check.</span></div></div>' +
-      '<div class="stop t"><i>T</i><div><b>Tries used</b><span>It stops after this many tries, passed or not.</span><div class="nums" id="nums">' + [2, 3, 5].map(function (n) { return '<button type="button" class="' + (a.tries === n ? 'on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div></div></div>' +
-      '<div class="stop m"><i>M</i><div><b>It asks me</b><span>When it would have to guess something only you know, it asks one question and stops.</span></div></div></div>' +
+      '<div class="stops"><div class="stop d"><i>D</i><div><b>Done</b><span>The work passes verification: every criterion says yes.</span></div></div>' +
+      '<div class="stop t"><i>T</i><div><b>Tries used</b><span>The limit on iterations. It stops after this many tries, passed or not.</span><div class="nums" id="nums">' + [2, 3, 5].map(function (n) { return '<button type="button" class="' + (a.tries === n ? 'on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="stop m"><i>M</i><div><b>It asks me</b><span>Human in the loop. When it would have to guess something only you know, it asks and stops.</span></div></div></div>' +
       '<details class="fold tools"' + (a.tools.date || a.tools.brain ? ' open' : '') + '><summary>Give it one thing it can ask for (you can skip this)</summary><div class="in"><p class="small">So far it only has what you pasted. A tool is something it can ask the loop to fetch. It asks only when the job needs it, so on many runs it will not. Watch the record: who decides to use it, you or the LLM?</p>' +
       '<label class="tick"><input type="checkbox" id="td"' + (a.tools.date ? ' checked' : '') + '> <span><b>Today\'s date.</b> An LLM does not know what day it is.</span></label>' +
       '<label class="tick"><input type="checkbox" id="tb"' + (a.tools.brain ? ' checked' : '') + '> <span><b>A search of the 100x lecture notes.</b> The 100x brain, for tasks about what we covered.</span></label></div></details>');
@@ -333,16 +367,16 @@
 
   /* ---------- the page, then the run ---------- */
   function pageCard(a, edit) {
-    var rows = [['Job', e(a.goal), 'goal'], ['Reads', 'my files (' + plural(G.words(a.files), 'word') + '), gaps.md (' + plural(gapLines(a), 'line') + '), one input', 'reads'],
-      ['Checks', checkRows(a, false, edit ? tallyOf(a) : null), 'checks'], ['Stops', 'done · ' + a.tries + ' tries used · it asks me' + (a.tools.date || a.tools.brain ? '<br><span class="small">Can ask for: ' + [a.tools.date ? 'today\'s date' : '', a.tools.brain ? 'the 100x brain' : ''].filter(Boolean).join(', ') + '</span>' : ''), 'stops'],
-      ['Writes back', 'what was missing, into gaps.md or a new check', '']];
+    var rows = [['Goal', e(a.goal), 'goal'], ['Context', 'my files (' + plural(G.words(a.files), 'word') + '), gaps.md (' + plural(gapLines(a), 'line') + '), one input', 'reads'],
+      ['Verification', checkRows(a, false, edit ? tallyOf(a) : null), 'checks'], ['Stop condition', 'done · ' + a.tries + ' tries used · it asks me' + (a.tools.date || a.tools.brain ? '<br><span class="small">Can ask for: ' + [a.tools.date ? 'today\'s date' : '', a.tools.brain ? 'the 100x brain' : ''].filter(Boolean).join(', ') + '</span>' : ''), 'stops'],
+      ['Self-improving', 'what was missing goes into gaps.md, or becomes a criterion', '']];
     return '<div class="map pagecard">' + rows.map(function (r) { return '<div><i>' + r[0] + '</i><span>' + r[1] + '</span>' + (edit && r[2] ? '<button type="button" class="btn link" data-edit="' + r[2] + '">Edit</button>' : '<b></b>') + '</div>'; }).join('') + '</div>';
   }
   function wireEdit(ret) { [].forEach.call(stage.querySelectorAll('[data-edit]'), function (b) { b.onclick = function () { var a = A(); a.ret = ret; go(b.getAttribute('data-edit')); }; }); }
   SCREEN.page = function () {
     var a = A();
-    show('<h1 class="do">This is your agent, on one page. Name it and run it.</h1>' +
-      '<p class="ctx">Five lines. An LLM, the things it reads, a loop, and checks that say stop. ' + (a.guess ? 'You guessed it will stop on <b>' + a.guess + '</b>. Run it and see.' : 'Run it and see where it stops.') + '</p>' +
+    show('<h1 class="do">This is your agent. Name it and run it.</h1>' +
+      '<p class="ctx">An agent is an LLM plus a harness, running in a loop. The loop is a goal, verification criteria and a stop condition. The harness is the context it reads and the tools it can ask for. ' + (a.guess ? 'You guessed it will stop on <b>' + a.guess + '</b>. Run it and see.' : 'Run it and see where it stops.') + '</p>' +
       '<label class="f">Its name<input class="t" id="name" maxlength="40" value="' + e(a.name) + '"></label>' + pageCard(a, true));
     $('#name').oninput = function () { a.name = this.value; saveSoon(); };
     wireEdit('page');
@@ -357,7 +391,7 @@
     var a = A(); a.input = input; a.at = 'run'; save();
     var my = ++RUN, t0 = Date.now(), chat = [], auto = byKey(), pause = function (ms) { return auto ? new Promise(function (ok) { setTimeout(ok, ms); }) : Promise.resolve(); };
     CUR = { t: 0, box: 'reads', back: false, live: true }; REC = [];
-    show('<h1 class="do" id="rh">Reading your files …</h1><p class="ctx" id="rsub">' + (auto ? 'Nobody in between. Watch the record, on the right or further down on a phone: every step it takes is written down.' : 'You carry each message. The page writes it and checks each reply. The record keeps every step: it is on the right, or further down on a phone.') + '</p>' +
+    show('<h1 class="do" id="rh">Reading your files …</h1><p class="ctx" id="rsub">' + (auto ? 'Nobody in between. Watch the record, on the right or further down on a phone: every step it takes is written down.' : 'You carry each message. The page writes it and reads each reply. The record keeps every step: it is on the right, or further down on a phone.') + '</p>' +
       '<div id="live"></div><div id="hand"></div><p class="small" id="stat"></p>');
     reached(a.runs.length ? 9 : 5); if (a.runs.length) reached(5);
     function stat(t) { var s = $('#stat'); if (s) s.textContent = t; }
@@ -368,7 +402,7 @@
     var MS = [];
     function say0(m) {
         CUR.box = m.chat === 'do' ? 'does' : 'checks'; side();
-        if (!auto) return hand(m.chat === 'check' ? 'Check for try ' + m.t + '. Paste this into a second chat. Open a new one every time.' : m.fresh ? 'Try ' + m.t + '. Paste this into a new chat.' + (m.t > 1 ? ' It carries the last try and the reason.' : '') : 'Paste this into the same chat, the one that just asked for it.', m.prompt).then(function (text) { return text; });
+        if (!auto) return hand(m.chat === 'check' ? 'Verification for try ' + m.t + '. Paste this into a second chat. Open a new one every time.' : m.fresh ? 'Try ' + m.t + '. Paste this into a new chat.' + (m.t > 1 ? ' It carries the last try and the reason.' : '') : 'Paste this into the same chat, the one that just asked for it.', m.prompt).then(function (text) { return text; });
         if (m.chat === 'check') return send([{ role: 'user', content: m.prompt }], stat);
         if (m.fresh) chat = [];
         chat.push({ role: 'user', content: m.prompt });
@@ -384,14 +418,14 @@
         if (ev.type === 'try') { CUR.t = ev.t; CUR.back = ev.t > 1; if (h) h.textContent = ev.t === 1 ? 'Try 1 of ' + a.tries + '. It is doing the job.' : 'Try ' + ev.t + ' of ' + a.tries + '. It goes again, with the reason.'; }
         if (ev.type === 'box') CUR.box = ev.box;
         if (ev.type === 'tool') { if (h) h.textContent = 'It asked for something. The LLM decided that.'; }
-        if (ev.type === 'work') { live(ev.out); if (h) h.textContent = 'Try ' + ev.t + ' of ' + a.tries + '. Now the checks.'; }
+        if (ev.type === 'work') { live(ev.out); if (h) h.textContent = 'Try ' + ev.t + ' of ' + a.tries + '. Now the verification.'; }
         if (ev.type === 'rules') live(last(ev), ev.checks);
         if (ev.type === 'verdict') { CUR.box = ev.pass || !ev.more ? 'stops' : 'checks'; live(ev.out, ev.checks); side(); return pause(ev.pass || !ev.more ? 500 : 1400); }
         side(); return pause(ev.type === 'try' ? 300 : 0);
-        function last(v) { var w = $('#live .work pre'); return w ? w.textContent : ''; }
+        function last(v) { var w = $('#live .work .raw pre'); return w ? w.textContent : ''; }
       },
       alone: !auto,
-      say: function (m) { return Promise.resolve(say0(m)).then(function (text) { MS.push({ to: (m.chat === 'check' ? 'the second chat, the check for try ' : 'the first chat, try ') + m.t, prompt: m.prompt, reply: text }); return text; }); }
+      say: function (m) { return Promise.resolve(say0(m)).then(function (text) { MS.push({ to: (m.chat === 'check' ? 'the second chat, verification for try ' : 'the first chat, try ') + m.t, prompt: m.prompt, reply: text }); return text; }); }
     }).then(function (res) {
       if (my !== RUN) return;
       CUR.live = false;
@@ -410,17 +444,17 @@
   SCREEN.run = function () { var a = A(); a.at = 'page'; save(); render(); };   /* a refresh in the middle of a run: back to the page, one press starts it again */
 
   function chips(checks) {
-    return '<ul class="res">' + checks.map(function (c) { var cls = c.ok == null ? 'wait' : c.ok ? 'ok ' + (c.kind === 'rule' ? 'r' : 'l') : 'no';
-      return '<li><span class="chip ' + cls + '">' + (c.kind === 'rule' ? 'rule' : '2nd chat') + ': ' + (c.ok == null ? '…' : c.ok ? (c.kind === 'rule' ? 'pass' : 'yes') : (c.kind === 'rule' ? 'fail' : 'no')) + '</span><span>' + e(c.label) + ((c.ok === false || c.kind !== 'rule') && c.why ? '<em>' + e(c.why) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>';
+    return '<ul class="res">' + checks.map(function (c) { var cls = c.ok == null ? 'wait' : c.ok ? 'ok ' + (c.kind === 'rule' ? 'r' : 'l') : 'no ' + (c.kind === 'rule' ? 'r' : 'l');
+      return '<li><span class="chip ' + cls + '">' + (c.kind === 'rule' ? 'by rule' : 'by judgment') + ': ' + (c.ok == null ? '…' : c.ok ? (c.kind === 'rule' ? 'pass' : 'yes') : (c.kind === 'rule' ? 'fail' : 'no')) + '</span><span>' + e(c.label) + ((c.ok === false || c.kind !== 'rule') && c.why ? '<em>' + e(c.why) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>';
   }
 
   function msgsHtml(r) {
     if (!r.msgs || !r.msgs.length) return '';
     return '<details class="msg"><summary>Every message it sent, and what came back (' + r.msgs.length + ')</summary>' + r.msgs.map(function (m, k) { return '<p class="small"><b>' + (k + 1) + '. To ' + e(m.to) + '</b></p><pre>' + e(m.prompt) + '</pre><p class="small"><b>What came back</b></p><pre>' + e(m.reply) + '</pre>'; }).join('') + '</details>';
   }
-  function guessLine(a, r) { return a.guess && a.runs.length === 1 ? '<p class="small">You guessed <b>' + a.guess + '</b>. It stopped on <b>' + r.stop + '</b>.' + (a.guess === r.stop ? ' You know your checks.' : r.stop === 'D' && r.tries === 1 ? ' It passed on the first try. Is the work that good, or can your checks not say no?' : '') + '</p>' : ''; }
+  function guessLine(a, r) { return a.guess && a.runs.length === 1 ? '<p class="small">You guessed <b>' + a.guess + '</b>. It stopped on <b>' + r.stop + '</b>.' + (a.guess === r.stop ? ' You know your verification.' : r.stop === 'D' && r.tries === 1 ? ' It passed on the first try. Is the work that good, or can your criteria not say no?' : '') + '</p>' : ''; }
   /* ---------- it stopped: now you judge ---------- */
-  var STOP = { D: ['Done', 'The work passed every check.'], T: ['Tries used', 'It used every try and stopped. The limit did its job: it did not keep spending.'], M: ['It asked you', 'It would have had to guess, so it stopped and asked.'] };
+  var STOP = { D: ['Done', 'The work passed verification.'], T: ['Tries used', 'It used every try and stopped. The limit did its job: it did not keep spending.'], M: ['It asked you', 'Human in the loop. It would have had to guess, so it stopped and asked.'] };
   SCREEN.stopped = function () {
     var a = A(), r = a.runs[a.runs.length - 1];
     if (!r) return go('page');
@@ -428,8 +462,8 @@
       '<div class="stats"><span><b>' + r.tries + '</b>' + (r.tries === 1 ? 'try' : 'tries') + '</span><span><b>' + r.chats + '</b>' + (r.mode === 'hand' ? (r.chats === 1 ? 'message you carried' : 'messages you carried') : (r.chats === 1 ? 'message' : 'messages')) + '</span><span><b>' + (r.ms < 90000 ? Math.max(1, Math.round(r.ms / 1000)) + ' s' : Math.round(r.ms / 60000) + ' min') + '</b>' + (r.mode === 'hand' ? 'of you' : 'without you') + '</span></div>';
     if (r.stop === 'M') {
       show('<h1>It stopped to ask you.</h1>' + head + '<p class="said">It asked: “' + e(r.question) + '”</p>' +
-        '<p class="ctx">This is the third stop doing its job. Answer it and it runs again. First decide: is your answer true only for this input, or every time?</p>' +
-        (r.out ? '<details class="msg"><summary>The work from the try before it asked (it did not pass)</summary><pre>' + e(r.out) + '</pre>' + chips(r.checks) + '</details>' : '') +
+        '<p class="ctx">This is the third part of the stop condition doing its job. Answer it and it runs again. First decide: is your answer true only for this input, or every time?</p>' +
+        (r.out ? '<details class="msg"><summary>The work from the try before it asked (it did not pass)</summary>' + workCard(r.out) + chips(r.checks) + '</details>' : '') +
         guessLine(a, r) + msgsHtml(r) + '<label class="f">Your answer, in one line<input class="t" id="ans" maxlength="300"></label>' +
         '<div class="opts two"><button type="button" class="opt on" data-k="once"><b>Only this time</b><span>A fact about this input: a date, a number, a name. It goes with this run and is not kept.</span></button>' +
         '<button type="button" class="opt" data-k="keep"><b>Every time</b><span>How I work or how I judge. It becomes a line in gaps.md and every run reads it.</span></button></div>');
@@ -440,7 +474,7 @@
         r.verdict = '';
         if (keepIt) { a.gaps = G.addGap(a, 'It asked: "' + r.question + '" My answer: ' + v); r.added = { gap: 'its question, and my answer', check: '' }; reached(8); } else r.added = null;
         save(); reached(7); startRun(keepIt ? r.input : r.input + '\n\nYou asked me: "' + r.question + '" My answer: ' + v); });
-      mrow.insertAdjacentHTML('beforeend', '<button type="button" class="btn link" id="mskip">Is the question about a check that is wrong? Do not answer: go and change the check</button>');
+      mrow.insertAdjacentHTML('beforeend', '<button type="button" class="btn link" id="mskip">Is the question about a criterion that is wrong? Do not answer: go and change it</button>');
       $('#mskip').onclick = function () { go('desk'); };
       return;
     }
@@ -448,7 +482,7 @@
     show('<h1 class="do">It stopped. Now you judge it.</h1>' + head +
       '<p class="small">The work' + (passed ? '' : ', as it stood on the last try') + '</p>' + workCard(r.out, 'out') + '<div class="row"><button type="button" class="btn" id="cp">Copy the work</button><span class="small" id="cpd"></span></div>' + chips(r.checks) + guessLine(a, r) + msgsHtml(r) +
       (r.tools && r.tools.length ? '<p class="small">It asked for ' + r.tools.map(function (t) { return t.name === 'date' ? 'today\'s date' : 'the 100x brain ("' + e(t.arg) + '")'; }).join(', ') + '. The LLM decided to ask. Look at the record.</p>' : '') +
-      '<h2 class="sec">Would you use this as it is?</h2><p class="small">No check can do this part. Only you know what you would hand over.</p>' +
+      '<h2 class="sec">Would you use this as it is?</h2><p class="small">No verification can do this part. Only you know what you would hand over.</p>' +
       '<div class="opts two"><button type="button" class="opt' + (r.verdict === 'use' ? ' on' : '') + '" data-v="use"><b>Yes, as it is</b><span>I would hand it over without touching it.</span></button>' +
       '<button type="button" class="opt' + (r.verdict === 'change' ? ' on' : '') + '" data-v="change"><b>No, I would change it</b><span>Something is off, missing or not mine.</span></button></div>' +
       '<div id="whybox"' + (r.verdict === 'change' ? '' : ' hidden') + '><label class="f">What would you change, and why?<span>One or two lines. Say the reason, not only the fix: the reason is your judgment.</span><textarea class="t short" id="why" maxlength="600">' + e(r.why) + '</textarea></label>' +
@@ -483,21 +517,21 @@
     var passed = r.stop === 'D';
     if (r.verdict === 'use') {
       show('<h1>It did this one the way you would.</h1>' +
-        '<p class="ctx">' + (passed ? 'The checks said done and you agreed.' : 'It did not pass every check and you would still use it. Then one of your checks is stricter than you are: change it on your agent\'s page.') + ' One run is one run. An agent you can trust is one that keeps being right on inputs it has not seen.</p>' +
+        '<p class="ctx">' + (passed ? 'Verification said done and you agreed.' : 'It did not pass verification and you would still use it. Then one criterion is stricter than you are: change it on your agent\'s page.') + ' One run is one run. An agent you can trust is one that keeps being right on inputs it has not seen.</p>' +
         '<div class="sat">' + scoreLine(a).replace(/<\/?b>/g, '') + ' ' + dots(a) + '</div>' + againBox(a, r));
       wireAgain(a, r); return;
     }
     if (r.added) {
-      show((r.added.gap || r.added.check ? '<h1>Written back.</h1><p class="ctx">The next run reads it. That is all "it improves itself" means here: it proposed, you decided, and the file changed.</p>' : '<h1>Nothing written back.</h1><p class="ctx">You dropped what it proposed. That is a decision too: a wrong line in your files is worse than no line.</p>') +
-        '<div class="gapline">' + (r.added.gap ? 'gaps.md  + ' + e(r.added.gap) + '\n' : '') + (r.added.check ? 'checks   + ' + e(r.added.check) : '') + (!r.added.gap && !r.added.check ? 'Nothing kept this time.' : '') + '</div>' + againBox(a, r));
+      show((r.added.gap || r.added.check ? '<h1>Written back.</h1><p class="ctx">The next run reads it. That is all "it improves itself" means here: it proposed, you decided, and the file changed.</p>' : '<h1>Nothing written back.</h1><p class="ctx">You dropped what it proposed. That is a decision too: a wrong line in your context is worse than no line.</p>') +
+        '<div class="gapline">' + (r.added.gap ? 'gaps.md  + ' + e(r.added.gap) + '\n' : '') + (r.added.check ? 'verification  + ' + e(r.added.check) : '') + (!r.added.gap && !r.added.check ? 'Nothing kept this time.' : '') + '</div>' + againBox(a, r));
       wireAgain(a, r); return;
     }
     show('<h1 class="do">Ask it what was missing.</h1>' +
       '<p class="said">You said: “' + e(r.why) + '”</p>' +
-      '<p class="ctx">' + (passed ? '<b>It passed every check and you would still change it.</b> Same as yesterday: the checks could not see what only you knew. ' : 'It did not pass its checks either. Look at which check said no below. Is that your reason too? If a check said no to work you think is right, or two checks pull against each other, the check is what is wrong: change it, do not add more. ') +
-      'There are two reasons work comes out wrong. It <b class="green">did not know something</b>: that is a line for gaps.md. Or <b class="violet">nobody checked for it</b>: that is a new check. Which one is this? Tap your guess, then ask.</p>' +
-      '<div class="nums guess" id="gw">' + [['gap', 'It did not know'], ['check', 'Nobody checked']].map(function (g) { return '<button type="button" class="' + (r.guess === g[0] ? 'on' : '') + '" data-w="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div>' +
-      (passed ? '' : '<p class="small">On the last try:</p>' + chips(r.checks) + '<div class="row"><button type="button" class="btn" data-edit="checks">Change a check</button></div>') +
+      '<p class="ctx">' + (passed ? '<b>It passed verification and you would still change it.</b> Same as yesterday: the criteria could not see what only you knew. ' : 'It did not pass verification either. Look at which criterion said no below. Is that your reason too? If one said no to work you think is right, or two pull against each other, the criterion is what is wrong: change it, do not add more. ') +
+      'There are two reasons work comes out wrong. It <b class="green">did not know something</b>: that is a line for gaps.md. Or <b class="violet">nobody verified it</b>: that is a new criterion. Which one is this? Tap your guess, then ask.</p>' +
+      '<div class="nums guess" id="gw">' + [['gap', 'It did not know'], ['check', 'Nobody verified it']].map(function (g) { return '<button type="button" class="' + (r.guess === g[0] ? 'on' : '') + '" data-w="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div>' +
+      (passed ? '' : '<p class="small">On the last try:</p>' + chips(r.checks) + '<div class="row"><button type="button" class="btn" data-edit="checks">Change a criterion</button></div>') +
       '<div id="props"></div><div id="hand"></div><p class="small" id="stat"></p>');
     [].forEach.call(stage.querySelectorAll('[data-w]'), function (b) { b.onclick = function () { r.guess = b.getAttribute('data-w'); save(); [].forEach.call(stage.querySelectorAll('[data-w]'), function (x) { x.classList.toggle('on', x === b); }); }; });
     var row = forward('Ask it what was missing', ask);
@@ -514,14 +548,14 @@
     }
     function cards(p, own) {
       row.remove(); if ($('#gw')) $('#gw').remove();
-      $('#props').innerHTML = (r.guess && !own ? '<p class="small">You guessed: <b>' + (r.guess === 'gap' ? 'it did not know' : 'nobody checked') + '</b>. It says: <b>' + (p.gap && p.check ? 'both' : p.gap ? 'it did not know' : 'nobody checked') + '</b>.</p>' : '') + '<p class="small">' + (own ? 'Write one, or both.' : 'It proposed this. You decide. Change the words until they are yours, or untick what you do not want.') + '</p>' +
+      $('#props').innerHTML = (r.guess && !own ? '<p class="small">You guessed: <b>' + (r.guess === 'gap' ? 'it did not know' : 'nobody verified it') + '</b>. It says: <b>' + (p.gap && p.check ? 'both' : p.gap ? 'it did not know' : 'nobody verified it') + '</b>.</p>' : '') + '<p class="small">' + (own ? 'Write one, or both.' : 'It proposed this. You decide. Change the words until they are yours, or untick what you do not want.') + '</p>' +
         '<label class="prop g"><input type="checkbox" id="kg"' + (p.gap || own ? ' checked' : '') + '><span><i>A line for gaps.md · it did not know</i><textarea class="t short" id="pg2" maxlength="400" placeholder="I …">' + e(p.gap) + '</textarea></span></label>' +
-        '<label class="prop l"><input type="checkbox" id="kc"><span><i>A new check for the second chat · nobody checked · not ticked until you decide</i><textarea class="t short" id="pc2" maxlength="300" placeholder="Does it …?">' + e(p.check) + '</textarea></span></label>' +
-        '<p class="small"><b>Read both before you keep them.</b> Does the gaps line say what you meant, or the opposite? A check runs on <b>every</b> input from now on: if a yes would only be right for this one input, leave it unticked or reword it.</p>';
+        '<label class="prop l"><input type="checkbox" id="kc"><span><i>A new criterion, by judgment · nobody verified it · not ticked until you decide</i><textarea class="t short" id="pc2" maxlength="300" placeholder="Does it …?">' + e(p.check) + '</textarea></span></label>' +
+        '<p class="small"><b>Read both before you keep them.</b> Does the gaps line say what you meant, or the opposite? A criterion runs on <b>every</b> input from now on: if a yes would only be right for this one input, leave it unticked or reword it.</p>';
       forward('Keep what is ticked', function () {
         var g = $('#kg').checked ? $('#pg2').value.replace(/\s+/g, ' ').trim() : '', c = $('#kc').checked ? $('#pc2').value.replace(/\s+/g, ' ').trim() : '';
         if ($('#kg').checked && G.words(g) < 3) return nudge('The line for gaps.md is empty. Write it, or untick it.', $('#pg2'));
-        if ($('#kc').checked && G.words(c) < 3) return nudge('The check is empty. Write it, or untick it.', $('#pc2'));
+        if ($('#kc').checked && G.words(c) < 3) return nudge('The criterion is empty. Write it, or untick it.', $('#pc2'));
         if (g) a.gaps = G.addGap(a, g);
         if (c) a.checks.push({ kind: 'llm', q: /\?$/.test(c) ? c : c + '?', by: 'from run ' + a.runs.length });
         r.added = { gap: g, check: c }; save(); if (g || c) reached(8); cap('agent_back', { gap: !!g, check: !!c, own: !!own }); render(); });
@@ -535,7 +569,7 @@
     var j = judgedInputs(a), use = j.filter(function (r) { return r.verdict === 'use'; }).length, n = Math.min(5, j.length);
     return '<div class="card week"><h2>This week: five real inputs</h2><p class="small">One run proves little. Run it on five different inputs from your real work and judge each one. Aim for four of five used as they are.</p>' +
       '<div class="five">' + [0, 1, 2, 3, 4].map(function (k) { return '<i class="' + (j[k] ? j[k].verdict : '') + '"></i>'; }).join('') + '<span><b>' + n + ' of 5</b> judged' + (j.length ? ', ' + use + ' used as ' + (use === 1 ? 'it is' : 'they are') : '') + '</span></div>' +
-      (j.length >= 5 ? '<p class="small"><b>' + (use >= 4 ? 'It does this kind of input the way you would. Use it, and keep judging one run in five.' : 'Not there yet. Read the runs you changed: what line or what check would have caught each one?') + '</b></p>' : '') +
+      (j.length >= 5 ? '<p class="small"><b>' + (use >= 4 ? 'It does this kind of input the way you would. Use it, and keep judging one run in five.' : 'Not there yet. Read the runs you changed: what line or what criterion would have caught each one?') + '</b></p>' : '') +
       '<div class="row"><button type="button" class="btn link" id="tofin">What I built, why, and what comes next</button></div></div>';
   }
   /* the old inputs, again, without me: does a change break what used to work? Nothing is saved. */
@@ -546,7 +580,7 @@
     function say(t) { if (t) st.textContent = t; }
     function draw() {
       tb.innerHTML = rows.map(function (x) { var w = x.was, n = x.now, same = w.stop === n.stop;
-        return '<details class="msg"><summary><span class="chip ' + (n.stop === 'D' ? 'you' : n.stop === 'T' ? 'ok r' : 'no') + '">' + n.stop + '</span> now, in ' + plural(n.tries, 'try') + ' · before: ' + w.stop + (w.verdict === 'use' ? ', used as it is' : w.verdict === 'change' ? ', changed' : '') + (same ? '' : ' · <b>different</b>') + ' · ' + e(G.clip(x.input, 40)) + '</summary><pre>' + e(n.record.join('\n')) + '\n\nThe work:\n' + e(n.out || '(none)') + (n.question ? '\n\nIt asked: ' + e(n.question) : '') + '</pre></details>'; }).join('');
+        return '<details class="msg"><summary><span class="chip ' + (n.stop === 'D' ? 'dn' : n.stop === 'T' ? 'ok r' : 'you') + '">' + n.stop + '</span> now, in ' + plural(n.tries, 'try') + ' · before: ' + w.stop + (w.verdict === 'use' ? ', used as it is' : w.verdict === 'change' ? ', changed' : '') + (same ? '' : ' · <b>different</b>') + ' · ' + e(G.clip(x.input, 40)) + '</summary><pre>' + e(n.record.join('\n')) + (n.question ? '\n\nIt asked: ' + e(n.question) : '') + '</pre>' + (n.out ? '<p class="small"><b>The work</b></p>' + workCard(n.out) : '') + '</details>'; }).join('');
     }
     function one(i) {
       if (i >= ins.length) return Promise.resolve();
@@ -577,32 +611,32 @@
     var steps = [
       { did: 'You asked once, with nothing.', yours: a.l0 ? (a.l0.verdict === 'use' ? 'You said it was good enough.' : 'You said: “' + a.l0.why + '”') : 'One message, one reply.',
         why: 'This is how most people use an LLM, and it is the thing to beat. What was wrong with that answer told you what to write next. Without it you would be fixing problems you had not seen.' },
-      { did: 'You wrote what it did not know.', yours: plural(G.words(a.files), 'word') + ' about you, your reader and how you judge this task.',
+      { did: 'You gave it context.', yours: plural(G.words(a.files), 'word') + ' about you, your reader and how you judge this task.',
         why: 'An LLM knows only what is put in front of it. Your lines are the reason the work sounds like you and not like anyone. This is the cheapest way to make it better.' },
-      { did: 'You wrote checks.', yours: (nr ? plural(nr, 'rule') : '') + (nr && nl ? ' and ' : '') + (nl ? plural(nl, 'question') + ' for a second chat' : '') + (ck.length ? '. ' : 'None yet. ') + (tl ? (never ? never + ' of them never said no.' : 'Every one of them said no at least once.') : ''),
-        why: 'Without a check, nothing tells the loop to go again: you are back to one answer. A rule checks what code can count. A second chat checks what needs judgment. A check that never says no is not checking anything.' },
-      { did: 'You set three ways to stop.', yours: 'Done ' + st.D + ' · tries used ' + st.T + ' · it asked you ' + st.M + (a.guess ? '. Your guess for the first run was ' + a.guess + ', and it stopped on ' + a.runs[0].stop + '.' : '.'),
-        why: 'A loop with no way out keeps going and keeps spending. Done ends it when the checks pass. The limit ends it when they cannot. Asking you ends it when it would have to guess.' },
+      { did: 'You wrote the verification criteria.', yours: (nr ? nr + ' by rule' : '') + (nr && nl ? ' and ' : '') + (nl ? nl + ' by judgment' : '') + (ck.length ? '. ' : 'None yet. ') + (tl ? (never ? never + ' of them never said no.' : 'Every one of them said no at least once.') : ''),
+        why: 'Without verification, nothing tells the loop to go again: you are back to one answer. A rule verifies what code can count. A second chat verifies what needs judgment. A criterion that never says no verifies nothing.' },
+      { did: 'You set the stop condition.', yours: 'Done ' + st.D + ' · tries used ' + st.T + ' · it asked you ' + st.M + (a.guess ? '. Your guess for the first run was ' + a.guess + ', and it stopped on ' + a.runs[0].stop + '.' : '.'),
+        why: 'A loop with no way out keeps going and keeps spending. Done ends it when verification passes. The limit on tries ends it when it cannot. Asking you, the human in the loop, ends it when it would have to guess.' },
       { did: 'You ran it and read the record.', yours: plural(a.runs.length, 'run') + (again ? ', ' + again + ' of them went again with a reason' : ', none had to go again') + (carried ? '. You carried ' + plural(carried, 'message') + ' by hand' : '') + (avg ? '. About ' + avg + ' s a run without you' : '') + '.',
-        why: again ? 'Between two tries one thing changed: the reason a check gave. That is the loop. The record is how you know what it did when you were not looking.' : 'Every run passed on the first try, so no reason ever went back in. That is the loop you have not seen yet: make one check strict and watch try 2.' },
-      { did: 'You judged the work yourself.', yours: s.judged ? 'You would use ' + s.use + ' of ' + plural(s.judged, 'run') + ' as ' + (s.use === 1 ? 'it is' : 'they are') + '.' + (passedChanged ? ' ' + passedChanged + ' passed every check and you still changed ' + (passedChanged === 1 ? 'it' : 'them') + '.' : '') + (failedUsed ? ' ' + failedUsed + ' did not pass and you used ' + (failedUsed === 1 ? 'it' : 'them') + ' anyway.' : '') : 'Not yet. Judge a run to get your score.',
-        why: 'Passing its checks and you using the work are two different numbers. The second one is the score. When they disagree, a check is missing or a check is wrong.' },
-      { did: 'It proposed a fix, and you decided.', yours: plural(gapLines(a), 'line') + ' in gaps.md, ' + plural(added, 'check') + ' added after a run.' + (before && after && after.judged ? ' Before your first fix: ' + before.use + ' of ' + before.judged + ' used. After it: ' + after.use + ' of ' + after.judged + '.' : ''),
-        why: 'This is all “it improves itself” means: you judged, it proposed, you decided, and a file changed. A fix can also make it worse, so the score after a change is what tells you.' }];
+        why: again ? 'Between two tries one thing changed: the reason verification gave. That is the loop. The record is how you know what it did when you were not looking.' : 'Every run passed on the first try, so no reason ever went back in. That is the loop you have not seen yet: make one criterion strict and watch try 2.' },
+      { did: 'You judged the work yourself.', yours: s.judged ? 'You would use ' + s.use + ' of ' + plural(s.judged, 'run') + ' as ' + (s.use === 1 ? 'it is' : 'they are') + '.' + (passedChanged ? ' ' + passedChanged + ' passed verification and you still changed ' + (passedChanged === 1 ? 'it' : 'them') + '.' : '') + (failedUsed ? ' ' + failedUsed + ' did not pass and you used ' + (failedUsed === 1 ? 'it' : 'them') + ' anyway.' : '') : 'Not yet. Judge a run to get your score.',
+        why: 'Passing verification and you using the work are two different numbers. The second one is the score. When they disagree, a criterion is missing or a criterion is wrong.' },
+      { did: 'It improved itself, and you decided how.', yours: plural(gapLines(a), 'line') + ' in gaps.md, ' + added + (added === 1 ? ' criterion' : ' criteria') + ' added after a run.' + (before && after && after.judged ? ' Before your first fix: ' + before.use + ' of ' + before.judged + ' used. After it: ' + after.use + ' of ' + after.judged + '.' : ''),
+        why: 'This is the self-improving part: you judged, it proposed, you decided, and a file changed. A fix can also make it worse, so the score after a change is what tells you.' }];
     if (a.tools.date || a.tools.brain) steps.splice(4, 0, { did: 'You gave it something it can ask for.', yours: used ? 'It asked for a tool in ' + plural(used, 'run') + '.' : 'It has not asked for it yet.',
       why: 'You gave it the option. The LLM decided when. That one decision, made by the LLM and carried out by the loop, is what people mean by tool use.' });
     var j = judgedInputs(a).length;
     return { s: s, steps: steps,
-      sum: 'You took one task from your job and, in ' + plural(a.runs.length, 'run') + ', turned one answer into an agent: it reads about you, does the work, checks it, stops, asks you, and takes your corrections. Read this once. It is the whole lecture, in what you just did.',
-      ladder: [['One answer', 'A chat. One try, nobody checks.'], ['It shows every step', 'A record you can read. Now you can trust it or find where it went wrong.'], ['It checks and goes again', 'The reason for a no goes back in. That is the loop.'],
-        ['It can ask for something', 'A tool. The LLM decides when to use it.'], ['It stops three ways', 'Done, tries used, or it asks you.'], ['It takes your corrections', 'gaps.md and new checks. The next run starts better.']],
-      agent: 'An LLM, the things it reads and can ask for, a loop, checks that say stop, and a file that remembers what it got wrong: together they are an agent. The LLM never changed today. Everything you built is around it.',
-      know: [['An agent is not a smarter LLM. ', 'It is the same LLM with things to read, a loop, checks and stops around it. You built all of those today.'],
-        ['You improve it by changing what it reads and how it is checked. ', 'Not by asking harder, and not by adding more and more rules.'],
-        ['Checks are where your time goes. ', 'Write one that can say no. Loosen or remove one that is wrong. Both make the agent better.'],
-        ['Two parts stay yours. ', 'Saying what good work is, and judging the result. Everything in between is carrying text, and a program does that.']],
+      sum: 'You took one task from your job and, in ' + plural(a.runs.length, 'run') + ', turned one answer into an agent: it reads your context, does the work, verifies it, stops, asks you, and takes your corrections. Read this once. It is the whole lecture, in what you just did.',
+      ladder: [['One answer', 'A chat. One try, nobody verifies.'], ['It shows every step', 'A record you can read. Now you can trust it or find where it went wrong.'], ['It verifies and goes again', 'The reason for a no goes back in. That is the loop.'],
+        ['It can ask for something', 'A tool. The LLM decides when to use it.'], ['It has a stop condition', 'Done, tries used, or it asks you.'], ['It improves itself', 'gaps.md and new criteria. The next run starts better.']],
+      agent: 'Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition. The harness is everything around the LLM: the context it reads, the tools it can ask for, and gaps.md, which remembers what it got wrong. The LLM never changed today. Everything you built is around it.',
+      know: [['An agent is not a smarter LLM. ', 'It is the same LLM with a harness around it, running in a loop. You built the harness and the loop today.'],
+        ['You improve it by changing its context and its verification. ', 'Not by asking harder, and not by adding more and more rules.'],
+        ['Verification is where your time goes. ', 'Write a criterion that can say no. Loosen or remove one that is wrong. Both make the agent better.'],
+        ['Two parts stay yours. ', 'Defining the goal and the verification, and judging the result. Everything in between is carrying text, and a program does that.']],
       next: [['This week: five real inputs.', (j >= 5 ? 'Done: ' : j + ' of 5 so far. ') + 'Each time the task comes up at work, open this page, paste the input and run it. Judge every run.'],
-        ['When you would change the work, say why.', 'Keep one line for gaps.md or one check. If a check said no to good work, change the check: do not add another.'],
+        ['When you would change the work, say why.', 'Keep one line for gaps.md or one criterion. If a criterion said no to good work, change it: do not add another.'],
         ['Watch one number: used as it is.', 'Aim for four of five. If it goes down after a change, undo the change.'],
         ['When gaps.md passes ten lines, rewrite it.', 'Turn the lines into a short list of how you judge, and delete what was only true once.'],
         ['Take it to where you work.', 'On your agent\'s page: copy it as project instructions for ChatGPT, Claude or Gemini, or download the files' + (byKey() ? ', or run agent.mjs in a terminal.' : '.')],
@@ -647,15 +681,15 @@
     show('<p class="eyebrow">My agent</p><h1>' + e(a.name || 'My agent') + '</h1>' +
       '<div class="sat">' + scoreLine(a).replace(/<\/?b>/g, '') + ' ' + dots(a) + (s.judged >= 2 ? '' : ' · judge a few more runs before you trust the number') + '</div>' + weekCard(a) +
       '<div class="card"><h2>Run it on a new input</h2><textarea class="t" id="ni" placeholder="Paste one input: ' + e(starter(a).inputName || 'the input') + '"></textarea><div class="row"><button type="button" class="btn go" id="newi">' + (byKey() ? 'Run it' : 'Run it by hand') + '</button>' + (a.runs.length ? '<button type="button" class="btn link" id="lasti">Put the last input back in</button>' : '') + '<span class="nudge" id="nudge"></span></div><p class="small">Tomorrow at work: open this page, paste the new ' + e(starter(a).inputName || 'input') + ' here and run it. Your agent stays on this device.</p></div>' +
-      (a.runs.length >= 2 && !a.runs.some(function (r) { return r.stop === 'T' || r.tries > 1; }) ? '<p class="small"><b>Every run passed on the first try.</b> Either the work is always right, or your checks cannot say no. If you changed a run that passed, write the check that would have failed it.</p>' : '') +
-      '<h2 class="sec">Its page</h2>' + pageCard(a, true) +
+      (a.runs.length >= 2 && !a.runs.some(function (r) { return r.stop === 'T' || r.tries > 1; }) ? '<p class="small"><b>Every run passed on the first try.</b> Either the work is always right, or your criteria cannot say no. If you changed a run that passed, write the criterion that would have failed it.</p>' : '') +
+      '<h2 class="sec">Its loop</h2>' + pageCard(a, true) +
       '<h2 class="sec">gaps.md</h2><p class="small">Every line here is something only you knew, and every run reads all of it. It is yours to edit: delete a line that was only true once. When it gets long, rewrite it as a short list of how you judge.</p><textarea class="t" id="gaps" placeholder="Nothing yet. Lines land here when you judge a run.">' + e(a.gaps) + '</textarea>' +
-      '<div class="card"><h2>Changed a check or gaps.md? Run the old inputs again.</h2><p class="small">A fix for one input can break another. This runs your last inputs again without you, five at most, and shows where each one stops now. Nothing is saved. ' + (byKey() ? '' : 'It needs a Groq key: by hand it is too many messages to carry.') + '</p><div class="row"><button type="button" class="btn" id="rk"' + (byKey() && a.runs.length ? '' : ' disabled') + '>Run my last inputs again</button><span class="small" id="rks"></span></div><div class="runs" id="rkt"></div></div>' +
-      '<h2 class="sec">Every run</h2>' + (a.runs.length ? '<div class="runs">' + a.runs.map(function (r, k) { return '<details class="msg"><summary><b>' + (k + 1) + '</b> <span class="chip ' + (r.stop === 'D' ? 'you' : r.stop === 'T' ? 'ok r' : 'no') + '">' + r.stop + '</span> ' + plural(r.tries, 'try') + ' · ' + (r.verdict === 'use' ? 'used as it is' : r.verdict === 'change' ? 'changed' : r.stop === 'M' ? 'you answered' : 'not judged') + (r.added && (r.added.gap || r.added.check) ? ' · wrote back' : '') + ' · ' + e(G.clip(r.input, 46)) + '</summary><pre>' + e((r.record || []).join('\n')) + '\n\nThe work:\n' + e(r.out || '(none)') + (r.why ? '\n\nMy verdict: ' + e(r.why) : '') + '</pre>' + msgsHtml(r) + '</details>'; }).reverse().join('') + '</div>' : '<p class="small">No runs yet.</p>') +
+      '<div class="card"><h2>Changed a criterion or gaps.md? Run the old inputs again.</h2><p class="small">A fix for one input can break another. This runs your last inputs again without you, five at most, and shows where each one stops now. Nothing is saved. ' + (byKey() ? '' : 'It needs a Groq key: by hand it is too many messages to carry.') + '</p><div class="row"><button type="button" class="btn" id="rk"' + (byKey() && a.runs.length ? '' : ' disabled') + '>Run my last inputs again</button><span class="small" id="rks"></span></div><div class="runs" id="rkt"></div></div>' +
+      '<h2 class="sec">Every run</h2>' + (a.runs.length ? '<div class="runs">' + a.runs.map(function (r, k) { return '<details class="msg"><summary><b>' + (k + 1) + '</b> <span class="chip ' + (r.stop === 'D' ? 'dn' : r.stop === 'T' ? 'ok r' : 'you') + '">' + r.stop + '</span> ' + plural(r.tries, 'try') + ' · ' + (r.verdict === 'use' ? 'used as it is' : r.verdict === 'change' ? 'changed' : r.stop === 'M' ? 'you answered' : 'not judged') + (r.added && (r.added.gap || r.added.check) ? ' · wrote back' : '') + ' · ' + e(G.clip(r.input, 46)) + '</summary><pre>' + e((r.record || []).join('\n')) + (r.why ? '\n\nMy verdict: ' + e(r.why) : '') + '</pre>' + (r.out ? '<p class="small"><b>The work</b></p>' + workCard(r.out) : '') + msgsHtml(r) + '</details>'; }).reverse().join('') + '</div>' : '<p class="small">No runs yet.</p>') +
       '<h2 class="sec">Take it with you</h2><p class="small">This page keeps your agent on this device. These are the same agent as files, so it does not depend on this page.</p>' +
       '<div class="row"><button type="button" class="btn" id="dl1">agent.md</button><button type="button" class="btn" id="dl2">gaps.md</button><button type="button" class="btn" id="dl3">run.md</button><button type="button" class="btn" id="dl4">agent.json</button></div>' +
       '<div class="card"><h2>Use it without this page</h2>' +
-      '<p class="small"><b>In ChatGPT, Claude or Gemini.</b> Make a project (a custom GPT, a Claude project, a Gem), paste this as its instructions, then paste an input into any chat in it. No key. One thing is weaker there: the same chat checks its own work and counts words by eye. Here a second chat that has not seen the work does it.</p><div class="row"><button type="button" class="btn" id="ins">Copy as project instructions</button><span class="small" id="insd"></span></div>' +
+      '<p class="small"><b>In ChatGPT, Claude or Gemini.</b> Make a project (a custom GPT, a Claude project, a Gem), paste this as its instructions, then paste an input into any chat in it. No key. One thing is weaker there: the same chat verifies its own work and counts words by eye. Here a second chat that has not seen the work does it.</p><div class="row"><button type="button" class="btn" id="ins">Copy as project instructions</button><span class="small" id="insd"></span></div>' +
       '<p class="small"><b>In a terminal.</b> Download agent.json above and <a href="files/agent.mjs" download>agent.mjs</a>. Then: <code>GROQ_API_KEY=gsk_... node agent.mjs agent.json input.txt</code>. It is the same loop, in one file you can read.</p></div>' +
       '<div class="row"><button type="button" class="btn link" id="home">All my agents</button><button type="button" class="btn link" id="del">Delete this agent</button><span class="small" id="deln"></span></div>');
     wireEdit('desk');

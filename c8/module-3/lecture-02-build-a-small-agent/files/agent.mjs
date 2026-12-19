@@ -85,26 +85,26 @@ const module = { exports: {} };
 
   /* Level 0: one line starts it, one answer comes back. No files, no checks. */
   function plainPrompt(A, input) {
-    return 'The job: ' + String(A.goal).trim() + '\n\n' + block('the input', input) + '\n\n' + DONE + '\n';
+    return 'The goal: ' + String(A.goal).trim() + '\n\n' + block('the input', input) + '\n\n' + DONE + '\n';
   }
   function doPrompt(A, input) {
     var checks = cleanChecks(A.checks);
     return 'You are one step in a loop. Follow this exactly.\n\n' +
-      'The job: ' + String(A.goal).trim() + '\n\n' + context(A, input) + '\n\n' +
-      (checks.length ? 'Your work will be checked. It has to pass all of these:\n' + checks.map(function (c) {
-        return c.kind === 'rule' ? '- a rule: ' + checkLabel(c) : '- a second reader has to say yes to: ' + checkLabel(c); }).join('\n') + '\n\n' : '') +
+      'The goal: ' + String(A.goal).trim() + '\n\n' + context(A, input) + '\n\n' +
+      (checks.length ? 'Your work will be verified. It has to pass all of these criteria:\n' + checks.map(function (c) {
+        return c.kind === 'rule' ? '- by rule: ' + checkLabel(c) : '- by judgment, a second reader has to say yes to: ' + checkLabel(c); }).join('\n') + '\n\n' : '') +
       DONE + '\n' + askLine(A);
   }
   function judgePrompt(A, input, out, qs) {
-    return 'You are the check in a loop. Another chat did a job for me. You have not seen that chat. Judge the work. Do not redo it.\n\n' +
-      'The job: ' + String(A.goal).trim() + '\n\n' + context(A, input) + '\n\n' + block('the work', out) + '\n\n' +
+    return 'You are the verification step in a loop. Another chat did a job for me. You have not seen that chat. Judge the work. Do not redo it.\n\n' +
+      'The goal: ' + String(A.goal).trim() + '\n\n' + context(A, input) + '\n\n' + block('the work', out) + '\n\n' +
       'Answer each question about the work. Be strict. If you are not sure, say no.\n' +
       qs.map(function (c, k) { return (k + 1) + '. ' + checkLabel(c); }).join('\n') + '\n\n' +
       'Reply with one line per question, in this shape and nothing else:\nnumber | yes or no | why, in a few words\n';
   }
   function againPrompt(A, last) {
     var bad = last.checks.filter(function (c) { return !c.ok; }), ok = last.checks.filter(function (c) { return c.ok; });
-    return 'Your work did not pass my checks:\n' +
+    return 'Your work did not pass verification:\n' +
       bad.map(function (c) { return '- ' + (c.kind === 'rule' ? 'the rule "' + c.label + '": ' : 'a second reader said no to "' + c.label + '": ') + (c.why || 'no reason given'); }).join('\n') + '\n' +
       (ok.length ? 'These passed, keep them passing: ' + ok.map(function (c) { return '"' + clip(c.label, 60) + '"'; }).join(', ') + '.\n' : '') +
       'Do the job again and fix what failed.\n' + DONE + '\n' + askLine(A);
@@ -120,8 +120,8 @@ const module = { exports: {} };
   function proposePrompt(A, run, why, mine) {
     var checks = cleanChecks(A.checks);
     return 'You are the step that improves a loop. A loop did a job for me. I read its work and I would not use it as it is.\n\n' +
-      'The job: ' + String(A.goal).trim() + '\n\n' + context(A, run.input) + '\n\n' +
-      'The checks the loop had:\n' + (checks.length ? checks.map(function (c) { return '- ' + (c.kind === 'rule' ? 'rule: ' : 'second reader: ') + checkLabel(c); }).join('\n') : '- none') + '\n\n' +
+      'The goal: ' + String(A.goal).trim() + '\n\n' + context(A, run.input) + '\n\n' +
+      'The verification criteria the loop had:\n' + (checks.length ? checks.map(function (c) { return '- ' + (c.kind === 'rule' ? 'by rule: ' : 'by judgment: ') + checkLabel(c); }).join('\n') : '- none') + '\n\n' +
       block('the work', run.out) + '\n\n' +
       'What I would change, and why: ' + String(why || '').trim() + '\n' +
       (String(mine || '').trim() ? '\n' + block('what I would have written', mine) + '\n' : '') +
@@ -141,7 +141,7 @@ const module = { exports: {} };
   }
   function suggestPrompt(A, input, wrong) {
     return 'I am turning one task from my job into a loop. A second reader will check the work with yes or no questions.\n\n' +
-      'The job: ' + String(A.goal).trim() + '\n\n' + block('my files', A.files) + '\n\n' + block('one input', input) + '\n\n' +
+      'The goal: ' + String(A.goal).trim() + '\n\n' + block('my files', A.files) + '\n\n' + block('one input', input) + '\n\n' +
       (String(wrong || '').trim() ? 'On a first try without checks, this was wrong with the work: ' + String(wrong).trim() + '\n\n' : '') +
       'Write three yes or no questions a strict second reader could ask of the finished work. Yes must mean the work is good. ' +
       'Each question is about one thing only: no "and" joining two things. Somebody who knows my files could answer it by reading the work. Ask each in the positive: no "avoid" or "not" in the question. ' +
@@ -208,7 +208,7 @@ const module = { exports: {} };
     function head(text) { record.push(text); if (io.log) io.log(text, record); }
     async function on(ev) { if (io.on) await io.on(ev); }
     function end(stop, t, extra) {
-      var w = { D: checks.length ? 'done: the work passed every check' : 'done: one answer, nothing checked it', T: 'tries used: ' + tries + ' of ' + tries, M: 'it asked me' };
+      var w = { D: checks.length ? 'done: the work passed verification' : 'done: one answer, nothing verified it', T: 'tries used: ' + tries + ' of ' + tries, M: 'it asked me (human in the loop)' };
       head('stopped  ' + w[stop] + (extra && extra.question ? ': ' + extra.question : ''));
       var nos = {}; history.forEach(function (h) { (h.checks || []).forEach(function (c) { if (c.ok === false) nos[c.label] = 1; }); });
       var res = { stop: stop, tries: t, chats: chats, nos: Object.keys(nos), out: last ? last.out : '', checks: last ? last.checks : [], question: extra && extra.question || '', record: record, history: history, input: input, tools: toolsUsed };
@@ -247,7 +247,7 @@ const module = { exports: {} };
       checks.forEach(function (c, k) { if (c.kind === 'rule') rules.push(k); else qs.push(k); });
       if (rules.length) {
         rules.forEach(function (k) { var why = RULES[checks[k].type].test(checks[k].value, out, src); res[k].ok = !why; res[k].why = why || ''; });
-        log('check', 'by rule: ' + rules.map(function (k) { return (res[k].ok ? 'pass' : 'FAIL') + ' (' + clip(res[k].label, 40) + ')'; }).join(' · '));
+        log('verify', 'by rule: ' + rules.map(function (k) { return (res[k].ok ? 'pass' : 'FAIL') + ' (' + clip(res[k].label, 40) + ')'; }).join(' · '));
         rules.forEach(function (k) { if (!res[k].ok) head('           ' + clip(res[k].why, 220)); });
       }
       await on({ type: 'rules', t: t, checks: res });
@@ -256,7 +256,7 @@ const module = { exports: {} };
         var jr = await io.say({ chat: 'check', t: t, prompt: judgePrompt(A, input, out, qs.map(function (k) { return checks[k]; })), fresh: true, n: qs.length }); chats++;
         var v = parseJudge(jr, qs.length);
         qs.forEach(function (k, j) { var x = v[j]; res[k].ok = !!(x && x.yes); res[k].why = x ? x.why : 'the second chat gave no answer to this'; });
-        log('check', 'second chat: ' + qs.map(function (k) { return res[k].ok ? 'yes' : 'NO'; }).join(' · '));
+        log('verify', 'by judgment: ' + qs.map(function (k) { return res[k].ok ? 'yes' : 'NO'; }).join(' · '));
         qs.forEach(function (k) { if (!res[k].ok) head('           no to "' + clip(res[k].label, 50) + '": ' + clip(res[k].why, 220)); });
       }
       last = { t: t, out: out, checks: res }; history.push(last);
@@ -280,16 +280,16 @@ const module = { exports: {} };
   }
 
   /* ---------- the files a person keeps ---------- */
-  function stopsMd(A) { return '- Done: the work passes every check.\n- Tries used: after ' + (A.tries || 3) + ' tries.\n- It asks me: when it would have to guess something only I know.'; }
+  function stopsMd(A) { return '- Done: the work passes verification.\n- Tries used: after ' + (A.tries || 3) + ' tries.\n- It asks me (human in the loop): when it would have to guess something only I know.'; }
   function agentMd(A) {
     var checks = cleanChecks(A.checks), t = A.tools || {};
-    return '# ' + (String(A.name || '').trim() || 'My agent') + '\n\n' +
-      '## Job\n' + String(A.goal).trim() + '\n\n' +
-      '## Reads\nMy files (below), gaps.md (below), and one input each run.\n\n' +
-      '## Checks\n' + (checks.length ? checks.map(function (c) { return '- ' + (c.kind === 'rule' ? 'Rule: ' : 'Second chat, yes or no: ') + checkLabel(c); }).join('\n') : '- none yet') + '\n\n' +
-      '## Stops\n' + stopsMd(A) + '\n\n' +
+    return '# ' + (String(A.name || '').trim() || 'My agent') + '\n\nAgent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition.\n\n' +
+      '## Goal\n' + String(A.goal).trim() + '\n\n' +
+      '## Context\nMy files (below), gaps.md (below), and one input each run.\n\n' +
+      '## Verification criteria\n' + (checks.length ? checks.map(function (c) { return '- ' + (c.kind === 'rule' ? 'By rule: ' : 'By judgment (a second chat, yes or no): ') + checkLabel(c); }).join('\n') : '- none yet') + '\n\n' +
+      '## Stop condition\n' + stopsMd(A) + '\n\n' +
       (t.date || t.brain ? '## Tools\n' + (t.date ? '- Today\'s date\n' : '') + (t.brain ? '- A search of the 100x lecture notes\n' : '') + '\n' : '') +
-      '## Writes back\nWhen I would not use the work as it is: one line of what was missing into gaps.md, or one new check.\n\n---\n\n' +
+      '## Self-improving\nWhen I would not use the work as it is: one line of what was missing into gaps.md, or one new criterion.\n\n---\n\n' +
       '## My files\n' + (String(A.files || '').trim() || '(nothing yet)') + '\n\n## gaps.md\n' + (String(A.gaps || '').trim() || '(nothing yet)') + '\n';
   }
   function runMd(r, n) {
@@ -306,14 +306,14 @@ const module = { exports: {} };
   function instructions(A) {
     var checks = cleanChecks(A.checks);
     return 'You are my agent for one job. Work as a loop, and show me only the result.\n\n' +
-      'THE JOB\n' + String(A.goal).trim() + '\n\n' +
+      'THE GOAL\n' + String(A.goal).trim() + '\n\n' +
       'READ THESE FIRST, EVERY TIME\n' + block('my files', A.files) + '\n' + block('gaps.md (what you got wrong before, and why)', A.gaps) + '\n\n' +
-      'THE LOOP\n1. I paste one input. Do the job on it.\n2. Before you show me anything, check your own work against every check below. Be strict.\n' +
-      '   Read it as a strict second reader who has not seen you write it. Count the words when a check gives a number.\n3. If a check fails, fix the work and check again. ' + (A.tries || 3) + ' tries at most.\n' +
+      'THE LOOP\n1. I paste one input. Do the job on it.\n2. Before you show me anything, verify your own work against every criterion below. Be strict.\n' +
+      '   Read it as a strict second reader who has not seen you write it. Count the words when a check gives a number.\n3. If a criterion fails, fix the work and verify again. Stop after ' + (A.tries || 3) + ' tries.\n' +
       '4. If you would have to guess something only I know, stop and ask me one question instead.\n\n' +
-      'THE CHECKS\n' + (checks.length ? checks.map(function (c) { return '- ' + checkLabel(c); }).join('\n') : '- none yet') + '\n\n' +
-      'WHAT TO SHOW ME\nThe finished work. Under it, one line: which try it took, and any check that still fails.\n\n' +
-      'WHEN I SAY I WOULD CHANGE IT\nAsk me why in one line. Then give me one line to add to gaps.md, starting with "- I", and one yes or no check that would have caught it. I decide what to keep.\n';
+      'THE VERIFICATION CRITERIA\n' + (checks.length ? checks.map(function (c) { return '- ' + checkLabel(c); }).join('\n') : '- none yet') + '\n\n' +
+      'WHAT TO SHOW ME\nThe finished work. Under it, one line: which try it took, and any criterion that still fails.\n\n' +
+      'WHEN I SAY I WOULD CHANGE IT\nAsk me why in one line. Then give me one line to add to gaps.md, starting with "- I", and one yes or no criterion that would have caught it. I decide what to keep.\n';
   }
 
   return { norm: norm, tidy: tidy, soft: soft, lines: lines, words: words, clip: clip, RULES: RULES, ruleOk: ruleOk, checkLabel: checkLabel, cleanChecks: cleanChecks,
@@ -375,7 +375,7 @@ if (process.stdin.isTTY && inputFile) {
     run.why = (await rl.question('What would you change, and why? ')).trim();
     const p = G.parsePropose(await llm([{ role: 'user', content: G.proposePrompt(A, run, run.why, '') }]));
     if (p.gap && yes(await rl.question('\nIt proposes for gaps.md:\n  ' + p.gap + '\nKeep it? (y/n) '))) A.gaps = G.addGap(A, p.gap);
-    if (p.check && yes(await rl.question('\nIt proposes a new check:\n  ' + p.check + '\nKeep it? (y/n) '))) (A.checks = A.checks || []).push({ kind: 'llm', q: p.check });
+    if (p.check && yes(await rl.question('\nIt proposes a new verification criterion:\n  ' + p.check + '\nKeep it? (y/n) '))) (A.checks = A.checks || []).push({ kind: 'llm', q: p.check });
   }
   rl.close();
   fs.writeFileSync(file, JSON.stringify(A, null, 1));                    /* the agent file changes: that is the improvement */

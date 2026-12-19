@@ -79,14 +79,14 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <div class="hero">
   <p class="kick">Lecture notes · Module 3, Lecture 2 · 19 December 2026 · Both tracks</p>
   <h1>Build a small agent and run it</h1>
-  <p class="dek">One task from your own job, taken from one answer to a loop that checks its work, stops, asks you, and takes your corrections</p>
+  <p class="dek">One task from your own job, taken from one answer to a loop that verifies its work, stops, asks you, and improves itself</p>
 </div>
 
-<div class="call"><p class="kick">The one thing to keep</p><p>An agent is not a smarter LLM. It is the same LLM with things to read, a loop, checks that say stop, and a file that remembers what it got wrong. You build all of that, and none of it is code you have to write.</p><p>You improve an agent by changing what it reads and how it is checked. Two parts stay yours: saying what good work is, and judging the result.</p></div>
+<div class="call"><p class="kick">The one thing to keep</p><p>Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition. An agent is not a smarter LLM: it is the same LLM with a harness around it, and you build that harness and that loop today, without writing code.</p><p>You improve an agent by changing its context and its verification. Two parts stay yours: defining the goal and the verification, and judging the result.</p></div>
 
-<p><b>Where we left off.</b> In <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1</a> we wrote a job as a loop: a goal, a way to verify it, and a stop. We ran one by hand on my saved posts. It passed both checks and still got 1 of 2 right, and the miss went into gaps.md. Then the same loop ran without me in 6 seconds. I said we would do this on a task from your own job. That is today. The page is <a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a>, and these notes follow it screen by screen.</p>
+<p><b>Where we left off.</b> In <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1</a> we wrote a job as a loop: a goal, verification criteria and a stop condition. We ran one by hand on my saved posts. It passed verification, by rule and by judgment, and still got 1 of 2 right, and the miss went into gaps.md. Then the same loop ran without me in 6 seconds. I said we would do this on a task from your own job. That is today. The page is <a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a>, and these notes follow it screen by screen.</p>
 
-<section class="s" id="s01"><h2><span class="n">01</span>Which Task?</h2>
+<section class="s" id="s01"><h2><span class="n">01</span>Which Task? Write the Goal</h2>
 <p>Yesterday the loop picked from a list of saved posts. That was my task. What is a good first task of your own?</p>
 <p>Three things make a task a good one to start with:</p>
 <ul class="pt">
@@ -94,20 +94,20 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
   <li><b>One thing goes in and one thing comes out.</b> An email goes in, a reply comes out. Notes go in, an update comes out.</li>
   <li><b>You can tell good from bad in a minute.</b> If you cannot judge the work quickly, you cannot teach a loop to do it.</li>
 </ul>
-<p>Replying to an email, the weekly update, meeting notes into actions, a post, checking something against criteria: these all fit. Write the job as one line, the way you would hand it to a new colleague, and paste one real input.</p>
+<p>Replying to an email, the weekly update, meeting notes into actions, a post, checking something against criteria: these all fit. Write the goal as one line, the way you would hand it to a new colleague, and paste one real input.</p>
 </section>
 
 <section class="s" id="s02"><h2><span class="n">02</span>Ask Once, With Nothing</h2>
 <p>Before you build anything, what does an LLM do with this task when it knows nothing about you?</p>
-<p>So the first step is one message: the job line and the input, and nothing else. This is how most people use an LLM. Read what comes back and answer one question: would you hand this over as it is?</p>
+<p>So the first step is one message: the goal and the input, and nothing else. This is how most people use an LLM. Read what comes back and answer one question: would you hand this over as it is?</p>
 <p>Take a reply to a client who is upset about an invoice. The one answer is polite, and it promises the fix by Friday. Finance controls that date, not you. You would never send it.</p>
 <p>Now say what is wrong in one line. That line is the most useful thing on the page, because it tells you what to write next. If you skip this step, you fix problems you have not seen.</p>
-<p class="pull">One answer is one try with nobody checking. What is wrong with it tells you what the agent has to fix.</p>
+<p class="pull">One answer is one try with nobody verifying. What is wrong with it tells you what the agent has to fix.</p>
 </section>
 
-<section class="s" id="s03"><h2><span class="n">03</span>What Did It Not Know About You?</h2>
+<section class="s" id="s03"><h2><span class="n">03</span>Context: What Did It Not Know About You?</h2>
 <p>Why was the answer wrong? The LLM is not short of intelligence. It has never met you, your reader or your standards.</p>
-<p>So you write that down. Picture a new colleague on day one who has to do this task your way. What would they need?</p>
+<p>So you write that down. This is its context, and it is the first part of the harness. Picture a new colleague on day one who has to do this task your way. What would they need?</p>
 <ul class="pt">
   <li><b>Who you are</b> and what you are responsible for.</li>
   <li><b>Who reads the work</b> and what they do with it.</li>
@@ -116,39 +116,39 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <p>Ten lines is enough. If you have me.md and told.md from Assignment 2, they go here, with a few lines about this task added. These lines are the cheapest way to make the work better, and you write them once.</p>
 </section>
 
-<section class="s" id="s04"><h2><span class="n">04</span>How Will It Know the Work Is Good?</h2>
+<section class="s" id="s04"><h2><span class="n">04</span>Verification: How Will It Know the Work Is Good?</h2>
 <p>Now the work sounds more like you. But who decides it is good enough to stop? If nobody does, you are back to one answer.</p>
-<p>You write checks, the same two kinds as yesterday:</p>
+<p>You write the verification criteria, the same two kinds as yesterday:</p>
 <ul class="pt">
-  <li><b>A rule.</b> Something code can answer the same way every time. At most 120 words. At most 8 lines. It does not have the words "I hope this finds you well".</li>
-  <li><b>A question for a second chat.</b> A yes or no question that needs judgment. The second chat has not seen the first one. It reads the work next to your files and answers.</li>
+  <li><b>Verification by rule.</b> Something code can answer the same way every time. At most 120 words. At most 8 lines. It does not have the words "I hope this finds you well".</li>
+  <li><b>Verification by judgment.</b> A yes or no question for a second chat. The second chat has not seen the first one. It reads the work next to your files and answers.</li>
 </ul>
-<p>Three things make a question a good check:</p>
+<p>Three things make a question a good criterion:</p>
 <ul class="pt">
   <li><b>One thing per question.</b> "Is it short, friendly and signed" is three questions.</li>
   <li><b>A plain yes means good.</b> "Is every date in it one that I control?" and not "Does it avoid dates I do not control?", because a yes to the second one is easy to misread.</li>
   <li><b>It can say no.</b> A question that only repeats a line from your files will pass every time, because the first chat has already read that line. Ask about what a careless but obedient writer would still get wrong.</li>
 </ul>
-<p>A check runs on every input from now on, not only on the one in front of you. Before you keep one, ask: would a yes be right every time?</p>
-<p class="pull">A check that never says no is not checking anything.</p>
+<p>A criterion runs on every input from now on, not only on the one in front of you. Before you keep one, ask: would a yes be right every time?</p>
+<p class="pull">A criterion that never says no verifies nothing.</p>
 </section>
 
-<section class="s" id="s05"><h2><span class="n">05</span>When Does It Stop?</h2>
+<section class="s" id="s05"><h2><span class="n">05</span>The Stop Condition</h2>
 <p>A loop with no way out keeps going and keeps spending. So when does yours end?</p>
-<p>Three ways, the same three as yesterday:</p>
+<p>That is the stop condition. It has three parts, the same three as yesterday:</p>
 <ul class="pt">
-  <li><b>D, done.</b> The work passes every check.</li>
-  <li><b>T, tries used.</b> It stops after two, three or five tries, passed or not.</li>
-  <li><b>M, it asks me.</b> When it would have to guess something only you know, it asks and stops.</li>
+  <li><b>D, done.</b> The work passes verification.</li>
+  <li><b>T, tries used.</b> The limit on iterations. It stops after two, three or five tries, passed or not.</li>
+  <li><b>M, it asks me.</b> The human in the loop. When it would have to guess something only you know, it asks and stops.</li>
 </ul>
-<p>Guess which one your first run will end on before you run it. If you guess wrong, you have learned something about your checks.</p>
+<p>Guess which one your first run will end on before you run it. If you guess wrong, you have learned something about your verification.</p>
 <figure class="sk">
-<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="Four boxes from left to right: reads, does, checks, stops. A dashed arrow goes back from checks to does: not passed, go again with the reason. Below, a second dashed arrow goes from you back to reads: you judge it, and what was missing goes into gaps.md or becomes a check.">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="Four boxes from left to right: context, LLM, verification, stop condition. A dashed arrow goes back from verification to the LLM: verification said no, go again with the reason. Below, a second dashed arrow goes from you back to reads: you judge it, and what was missing goes into gaps.md or becomes a criterion.">
   <g class="ln" filter="url(#wob)">
     <rect class="f-card" x="20" y="40" width="150" height="86" rx="10"/>
     <rect class="f-prob" x="210" y="40" width="150" height="86" rx="10"/>
     <rect class="f-det" x="400" y="40" width="150" height="86" rx="10"/>
-    <rect class="f-act" x="590" y="40" width="150" height="86" rx="10"/>
+    <rect class="f-card" x="590" y="40" width="150" height="86" rx="10"/>
     <path class="arw" d="M174 83 H204" marker-end="url(#ah)"/>
     <path class="arw" d="M364 83 H394" marker-end="url(#ah)"/>
     <path class="arw" d="M554 83 H584" marker-end="url(#ah)"/>
@@ -156,12 +156,12 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
     <path class="arw dash c-act" d="M665 130 V226 H95 V134" marker-end="url(#ahc)"/>
   </g>
   <g class="tx">
-    <text x="95" y="76" class="m">Reads</text><text x="95" y="104" class="xxs">files, gaps.md, input</text>
-    <text x="285" y="76" class="m c-prob">Does</text><text x="285" y="104" class="xxs">an LLM works</text>
-    <text x="475" y="76" class="m c-det">Checks</text><text x="475" y="104" class="xxs">rule, second chat</text>
-    <text x="665" y="76" class="m c-act">Stops</text><text x="665" y="104" class="xxs">D · T · M</text>
-    <text x="380" y="188" class="xxs c-mute">not passed: go again, with the reason</text>
-    <text x="380" y="250" class="xxs c-act">you judge it: what was missing goes into gaps.md, or becomes a check</text>
+    <text x="95" y="76" class="m">Context</text><text x="95" y="104" class="xxs">files, gaps.md, input</text>
+    <text x="285" y="76" class="m c-prob">LLM</text><text x="285" y="104" class="xxs">does the work</text>
+    <text x="475" y="76" class="m c-det">Verification</text><text x="475" y="104" class="xxs">by rule, by judgment</text>
+    <text x="665" y="76" class="m">Stop condition</text><text x="665" y="104" class="xxs">D · T · M</text>
+    <text x="380" y="188" class="xxs c-mute">verification said no: go again, with the reason</text>
+    <text x="380" y="250" class="xxs c-act">you judge it: what was missing goes into gaps.md, or becomes a criterion</text>
   </g>
 </svg>
 <figcaption>The loop, and the second loop around it: the one that goes through you.</figcaption>
@@ -169,43 +169,43 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 </section>
 
 <section class="s" id="s06"><h2><span class="n">06</span>Run It, and Read the Record</h2>
-<p>You have five lines on one page: the job, what it reads, the checks, the stops, and what it writes back. How does that run?</p>
+<p>You have the whole loop written down: the goal, the context, the verification criteria and the stop condition. How does that run?</p>
 <p>Two ways, and nothing else changes between them:</p>
 <ul class="pt">
   <li><b>With a Groq key.</b> The page carries the messages. A run takes seconds.</li>
   <li><b>By hand.</b> You copy each message into any free chat and paste the reply back. It is slower, and you read every message.</li>
 </ul>
-<p>Either way the page keeps a record: what it read, what it asked, what came back, which check said no and why. You can open every message it sent. Read the record. You can only trust a run you can read, and when a step surprises you, that is where to look.</p>
-<p>When a check says no, the reason goes back in as the next message, and it tries again. Between two tries that is the only thing that changed. That is the loop.</p>
+<p>Either way the page keeps a record: what it read, what it asked, what came back, which criterion said no and why. You can open every message it sent. Read the record. You can only trust a run you can read, and when a step surprises you, that is where to look.</p>
+<p>When verification says no, the reason goes back in as the next message, and it tries again. Between two tries that is the only thing that changed. That is the loop.</p>
 </section>
 
-<section class="s" id="s07"><h2><span class="n">07</span>It Passed Its Checks. Would You Use It?</h2>
-<p>The run stops on D. Every check passed. Is the work good?</p>
-<p>No check can answer that. Only you know what you would hand over. So after every run you answer one question: would I use this as it is? Yes, or no with a reason.</p>
+<section class="s" id="s07"><h2><span class="n">07</span>It Passed Verification. Would You Use It?</h2>
+<p>The run stops on D. Verification passed. Is the work good?</p>
+<p>No verification can answer that. Only you know what you would hand over. So after every run you answer one question: would I use this as it is? Yes, or no with a reason.</p>
 <p>Now you have two numbers, and they are different numbers:</p>
 <ul class="pt">
-  <li><b>How often it passes its checks.</b></li>
+  <li><b>How often it passes verification.</b></li>
   <li><b>How often you would use the work as it is.</b> This one is the score.</li>
 </ul>
-<p>When they disagree, look at the checks. If it passed and you would still change it, a check is missing. If it did not pass and you would use it anyway, a check is stricter than you are.</p>
-<p class="pull">Passing its checks and you using the work are two numbers. The second one is the score.</p>
+<p>When they disagree, look at the criteria. If it passed and you would still change it, a criterion is missing. If it did not pass and you would use it anyway, a criterion is stricter than you are.</p>
+<p class="pull">Passing verification and you using the work are two numbers. The second one is the score.</p>
 </section>
 
-<section class="s" id="s08"><h2><span class="n">08</span>It Proposes, You Decide</h2>
+<section class="s" id="s08"><h2><span class="n">08</span>It Improves Itself, and You Decide How</h2>
 <p>You said you would change it, and why. What do you do with that reason?</p>
 <p>There are two reasons work comes out wrong:</p>
 <ul class="pt">
   <li><b>It did not know something.</b> That is one line for gaps.md, written the way you would write it in your own notes. "I say what happens next if another team is late."</li>
-  <li><b>Nobody checked for it.</b> That is one new check.</li>
+  <li><b>Nobody verified it.</b> That is one new criterion.</li>
 </ul>
-<p>You can ask the LLM which one it was. It reads your reason and proposes one line, one check, or both. Then you decide. Change the words until they are yours, or drop them.</p>
-<p>This is all "it improves itself" means here. You judged, it proposed, you decided, and a file changed. The next run reads the file.</p>
+<p>You can ask the LLM which one it was. It reads your reason and proposes one line, one criterion, or both. Then you decide. Change the words until they are yours, or drop them.</p>
+<p>Yesterday I called this the self-improving harness. This is all it means here. You judged, it proposed, you decided, and a file changed. The next run reads the file.</p>
 <p>Read what it proposes with care. Four things go wrong here:</p>
 <ul class="pt">
-  <li><b>A check written from one failure fits that failure.</b> "Does it say I am checking with the courier?" is right for an order that is lost, and wrong for one that has arrived.</li>
+  <li><b>A criterion written from one failure fits that failure.</b> "Does it say I am checking with the courier?" is right for an order that is lost, and wrong for one that has arrived.</li>
   <li><b>The line can say the opposite of what you meant.</b> Read it against your reason.</li>
   <li><b>An answer is not always a rule.</b> When it asks you something, your answer may be true only this time: a date, a number. Keep in gaps.md only what is true every time.</li>
-  <li><b>Sometimes a check is what is wrong.</b> If a check said no to work you think is good, or two checks pull against each other, change the check. Do not add another.</li>
+  <li><b>Sometimes a criterion is what is wrong.</b> If one said no to work you think is good, or two pull against each other, change it. Do not add another.</li>
 </ul>
 </section>
 
@@ -220,28 +220,28 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <table class="dials">
 <thead><tr><th>You added</th><th>What it gives you</th></tr></thead>
 <tbody>
-<tr><td>One answer</td><td>A chat. One try, nobody checks.</td></tr>
+<tr><td>One answer</td><td>A chat. One try, nobody verifies.</td></tr>
 <tr><td>It shows every step</td><td>A record you can read, so you can trust it or find where it went wrong.</td></tr>
-<tr><td>It checks and goes again</td><td>The reason for a no goes back in. That is the loop.</td></tr>
+<tr><td>It verifies and goes again</td><td>The reason for a no goes back in. That is the loop.</td></tr>
 <tr><td>It can ask for something</td><td>A tool. The LLM decides when to use it.</td></tr>
-<tr><td>It stops three ways</td><td>Done, tries used, or it asks you.</td></tr>
-<tr><td>It takes your corrections</td><td>gaps.md and new checks. The next run starts better.</td></tr>
+<tr><td>It has a stop condition</td><td>Done, tries used, or it asks you.</td></tr>
+<tr><td>It improves itself</td><td>gaps.md and new criteria. The next run starts better.</td></tr>
 </tbody></table>
-<p>An LLM, the things it reads and can ask for, a loop, checks that say stop, and a file that remembers what it got wrong: together they are an agent. The LLM never changed today. Everything you built is around it.</p>
-<p class="pull">Agent = an LLM + what it reads + a loop + checks + stops + what it writes back.</p>
+<p>The harness is everything around the LLM: the context it reads, the tools it can ask for, and gaps.md, which remembers what it got wrong. The LLM never changed today. Everything you built is around it.</p>
+<p class="pull">Agent = LLM + harness, in a loop. A loop = a goal, verification criteria and a stop condition.</p>
 </section>
 
 <section class="s" id="s11"><h2><span class="n">11</span>The Same Input, or a New One?</h2>
 <p>You wrote a line back and ran it again on the same input. It did better. Did the agent get better?</p>
 <p>Not yet. That is like sitting the same exam with the answer key. It shows the fix was read. The real test is an input it has not seen.</p>
-<p>So one run proves little, and five runs on the same afternoon prove little more. What tells you something is five different inputs from your real work, each one judged by you. After a change to a check or to gaps.md, run the old inputs again as well, because a fix for one input can break another.</p>
+<p>So one run proves little, and five runs on the same afternoon prove little more. What tells you something is five different inputs from your real work, each one judged by you. After a change to a criterion or to gaps.md, run the old inputs again as well, because a fix for one input can break another.</p>
 </section>
 
 <section class="s" id="s12"><h2><span class="n">12</span>Take It With You</h2>
 <p>The page keeps your agent on your device. How do you use it where you work?</p>
 <ul class="pt">
   <li><b>On the page.</b> Open it, paste the new input, run it. This is the simplest way.</li>
-  <li><b>In ChatGPT, Claude or Gemini.</b> Copy the agent as project instructions and paste it into a project. No key. One thing is weaker there: the same chat checks its own work.</li>
+  <li><b>In ChatGPT, Claude or Gemini.</b> Copy the agent as project instructions and paste it into a project. No key. One thing is weaker there: the same chat verifies its own work.</li>
   <li><b>As files.</b> agent.md, gaps.md, run.md and agent.json. They are yours and do not depend on the page.</li>
   <li><b>In a terminal.</b> One file, agent.mjs, runs the same loop. The first half of the file is the loop you ran today, and you can read it.</li>
 </ul>
@@ -250,14 +250,14 @@ body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
 <section class="s" id="s13"><h2><span class="n">13</span>What to Do This Week</h2>
 <ul class="pt">
   <li><b>Run it on five real inputs.</b> Each time the task comes up at work, paste the input and run it. Judge every run.</li>
-  <li><b>When you would change the work, say why.</b> Keep one line or one check. If a check is wrong, change the check.</li>
+  <li><b>When you would change the work, say why.</b> Keep one line or one criterion. If a criterion is wrong, change it.</li>
   <li><b>Watch one number: used as it is.</b> Aim for four of five. If it goes down after a change, undo the change.</li>
   <li><b>When gaps.md passes ten lines, rewrite it</b> as a short list of how you judge, and delete what was only true once.</li>
   <li><b>Then build a second agent</b> for the next task you do every week. Your lines about you carry over.</li>
   <li><b>Bring it on Sat 2 Jan.</b> In Lecture 3 you sort every step of this agent: rule, LLM or person.</li>
 </ul>
 <p><a class="btn" href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></p>
-<p><i>Say what good work is. Judge the result. Let the loop carry the rest.</i></p>
+<p><i>Define the goal. Define the verification. Judge the result.</i></p>
 </section>
 
 <nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
