@@ -125,6 +125,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - don't see "freehand login"
 - press "Codex"
 - see "Codex is inside it"
+- see "It has to say Codex here"
 - press "Freehand"
 - see "freehand login"
 - don't see "Codex is inside it"
