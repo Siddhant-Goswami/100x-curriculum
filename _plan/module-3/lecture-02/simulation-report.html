@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your agent: three simulated students</title>
+<meta name="claude:search" content="A report on a simulated walk through the Build your loop classroom activity by three students: a beginner, an intermediate and an expert. It shows how each run went, a ranked list of gaps that can be filtered by student, what each one learned, the moments that clicked, and what to fix first. A usability and learning review of a lesson page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Curriculum palette: green = the learner, purple = an LLM, amber = a rule, coral = needs attention.
+   Layout: one reading column, 760px, with full-width tables and a three-up student row. */
+:root{color-scheme:light;
+  --bg:#F4F3EF;--bg2:#EDEBE5;--card:#FFFFFF;--ink:#1B1B1B;--ink2:#5A5A5A;--ink3:#8A8A8A;--line:#E2E0DA;
+  --coral:#F2603C;--coral-soft:#FDE9E2;--coral-ink:#B8431F;
+  --det:#D98E00;--det-soft:#FBF0D6;--det-ink:#8A5A00;
+  --hum:#1E9B57;--hum-soft:#E1F4E8;--hum-ink:#167A44;
+  --llm:#6E4BE8;--llm-soft:#ECE6FB;--llm-ink:#4A2FB3;
+  --sans:'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono','SFMono-Regular',Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#171716;--bg2:#1F1F1D;--card:#232321;--ink:#F1EFEA;--ink2:#B9B6AE;--ink3:#8C8980;--line:#34332F;
+  --coral:#F5754F;--coral-soft:#3A211A;--coral-ink:#FFA98C;
+  --det:#E0A21F;--det-soft:#33290F;--det-ink:#F1C766;
+  --hum:#35B870;--hum-soft:#16301F;--hum-ink:#7FDBA6;
+  --llm:#8F74F2;--llm-soft:#261F45;--llm-ink:#BDAcFF}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#171716;--bg2:#1F1F1D;--card:#232321;--ink:#F1EFEA;--ink2:#B9B6AE;--ink3:#8C8980;--line:#34332F;
+  --coral:#F5754F;--coral-soft:#3A211A;--coral-ink:#FFA98C;
+  --det:#E0A21F;--det-soft:#33290F;--det-ink:#F1C766;
+  --hum:#35B870;--hum-soft:#16301F;--hum-ink:#7FDBA6;
+  --llm:#8F74F2;--llm-soft:#261F45;--llm-ink:#BDACFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:800px;margin:0 auto;padding:44px 20px 90px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+h1{font:700 34px/1.15 var(--sans);letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
+h2{font:700 22px/1.25 var(--sans);letter-spacing:-.01em;margin:56px 0 6px;text-wrap:balance}
+h2+.sub{color:var(--ink2);margin:0 0 20px}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:var(--ink2);max-width:66ch}
+.lead b{color:var(--ink)}
+.note{font-size:14px;color:var(--ink2);border-left:3px solid var(--det);background:var(--det-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:18px}
+q{quotes:"“" "”"}
+
+/* students */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stu{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.stu h3{font:700 16px var(--sans);margin:0}
+.stu .who{font-size:13.5px;color:var(--ink2);margin:0}
+.stop{display:flex;align-items:center;gap:10px}
+.stop i{font:700 18px var(--mono);font-style:normal;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none}
+.stop.D i{background:var(--hum-soft);color:var(--hum-ink)}.stop.T i{background:var(--det-soft);color:var(--det-ink)}.stop.M i{background:var(--llm-soft);color:var(--llm-ink)}.stop.X i{background:var(--coral-soft);color:var(--coral-ink)}
+.stop span{font-size:13.5px;line-height:1.35}.stop b{display:block;font-size:11px;font-family:var(--mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.facts{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:13.5px}
+.facts li{display:flex;justify-content:space-between;gap:10px}.facts span{color:var(--ink2)}.facts b{font-variant-numeric:tabular-nums;text-align:right}
+
+/* gaps */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.filters button{font:500 13.5px var(--sans);color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.gaps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:g}
+.gap{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:14px 16px;counter-increment:g}
+.gap.s1{border-left-color:var(--coral)}.gap.s2{border-left-color:var(--det)}.gap.s3{border-left-color:var(--ink3)}
+.gap h3{font:600 16px/1.35 var(--sans);margin:0 0 4px}
+.gap h3::before{content:counter(g) ". ";color:var(--ink3);font-variant-numeric:tabular-nums}
+.gap p{font-size:14.5px;color:var(--ink2);margin:0 0 10px;max-width:68ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:3px 7px;background:var(--bg2);color:var(--ink2)}
+.tag.sev1{background:var(--coral-soft);color:var(--coral-ink)}.tag.sev2{background:var(--det-soft);color:var(--det-ink)}
+.gap[hidden]{display:none}
+
+/* learned */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{font:700 15px var(--sans);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.g{background:var(--hum)}.dot.c{background:var(--coral)}
+.box ul{margin:0;padding-left:18px;font-size:14.5px;display:grid;gap:7px}
+.scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--bg2)}
+td:first-child{font-weight:600;white-space:nowrap}
+
+/* aha */
+.aha{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.aha li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.aha .n{grid-row:span 2;font:700 13px var(--mono);color:var(--hum-ink);background:var(--hum-soft);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.aha.miss .n{color:var(--coral-ink);background:var(--coral-soft)}
+.aha b{font-size:15.5px;line-height:1.35}.aha span{font-size:14px;color:var(--ink2)}
+
+.fix{margin:0;padding-left:22px;display:grid;gap:10px;max-width:68ch}
+.fix b{font-weight:600}
+.limits{font-size:14.5px;color:var(--ink2);padding-left:18px;display:grid;gap:6px;max-width:68ch}
+@media (max-width:720px){.three,.cols{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">C8 · Module 3 · Lecture 2 · run on 19 Dec 2026</div>
+  <h1>Build your agent, through three students' eyes</h1>
+  <p class="lead">Three simulated C8 students went through the live <b>/agent</b> page from the first screen to the agent page, each with a real LLM as their chat tab, 20 runs in all. <b>All three built an agent and kept it. The weakest part was writing back:</b> what the agent proposed, and what it stored, often made the next run worse, and the page did not warn them.</p>
+  <p class="note">These are simulated readings, not learner data. Use them as a list of things to watch in the room. The items marked Fixed were changed on the page after this run and before the session.</p>
+
+  <h2>How each run went</h2>
+  <p class="sub">D = done, T = tries used, M = it asked me.</p>
+  <div class="three">
+    <section class="stu">
+      <h3>Beginner</h3>
+      <p class="who">No-code track, on a phone, by hand. Support lead. Nothing kept from yesterday. Task: reply to an upset customer.</p>
+      <div class="stop D"><i>D</i><span><b>4 runs</b>All done on the first try</span></div>
+      <div class="stop X"><i>–</i><span><b>T and M</b>Never seen</span></div>
+      <ul class="facts"><li><span>Checks caught</span><b>0 in 4 runs</b></li><li><span>She would use</span><b>1 of 4</b></li><li><span>Realistic time</span><b>30 min to the agent page</b></li></ul>
+    </section>
+    <section class="stu">
+      <h3>Intermediate</h3>
+      <p class="who">Code track, by hand. Product manager with his own me.md. Task: the Friday update to his VP, from messy notes.</p>
+      <div class="stop M"><i>M</i><span><b>8 runs</b>M 5 · D 2 · T 1</span></div>
+      <div class="stop D"><i>D</i><span><b>Run 5</b>Used as it is</span></div>
+      <ul class="facts"><li><span>Rule caught</span><b>1, when he forced it</b></li><li><span>Second chat caught</span><b>4, each with a right reason</b></li><li><span>Realistic time</span><b>35 to 40 min</b></li></ul>
+    </section>
+    <section class="stu">
+      <h3>Expert</h3>
+      <p class="who">Staff engineer, Groq key then by hand. His own task: a review comment on a pull request, against his team's checklist.</p>
+      <div class="stop T"><i>T</i><span><b>8 runs</b>T 4 · M 4 · D 0</span></div>
+      <div class="stop X"><i>–</i><span><b>Done</b>Never, yet he used 2 as they were</span></div>
+      <ul class="facts"><li><span>Keyed run</span><b>6 messages in 12 s</b></li><li><span>Lost to one bad check</span><b>4 runs</b></li><li><span>Realistic time</span><b>20 min to the first run</b></li></ul>
+    </section>
+  </div>
+
+  <h2>Where the gaps are</h2>
+  <p class="sub">Ordered by how much each one costs the learner. Filter by who hit it.</p>
+  <div class="filters" role="group" aria-label="Filter gaps by student">
+    <button type="button" data-f="all" aria-pressed="true">All 17</button>
+    <button type="button" data-f="b" aria-pressed="false">Beginner</button>
+    <button type="button" data-f="i" aria-pressed="false">Intermediate</button>
+    <button type="button" data-f="e" aria-pressed="false">Expert</button>
+  </div>
+  <ol class="gaps" id="gaps">
+    <li class="gap s1" data-who="b e"><h3>A check kept from one input is applied to every input</h3><p>The beginner kept <q>Does the reply say I am checking with the courier?</q> after an order that had not arrived. The next customer's lamp had already arrived, the reply still said it was checking with the courier, and the run ended D. The expert kept a check about <q>old mobile clients</q> and lost his next four runs to it. The proposed check came ticked.</p><p><b>Now:</b> The proposed check is not ticked until the learner decides. The screen says a check runs on every input from now on. The LLM is told to name nothing that comes from this one input, and to leave the check out if it cannot.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Beginner</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="i e"><h3>An answer to <q>it asks me</q> went into gaps.md for good</h3><p><q>SSO ships 8 Jan</q> and <q>activation is 52%</q> are one week's facts. They were reused in the next week's update and the second chat passed them as true. The expert's gaps.md filled with <q>Yes, drop it. Do not ask again.</q></p><p><b>Now:</b> The M screen asks: only this time, or every time. Only this time is the default and goes with that run alone. Every time becomes a gaps.md line.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="i e"><h3>When a check is what is wrong, the page only offered more checks</h3><p>On T the screen said <q>Its checks agreed with you: it did not pass.</q> For the intermediate two checks pulled against each other (60 words against <q>Could Meera repeat every bullet</q>). For the expert his own question was wrong. The M screen had one way out: answer and run again.</p><p><b>Now:</b> After a run that did not pass, the screen shows which check said no, says a check may be what is wrong, and has a Change a check button. The M screen has a link to go and change a check without answering.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="b"><h3>Every run passed on the first try, so the loop never looped</h3><p>Four runs, four D on try 1, sixteen second-chat answers, sixteen yeses, one of them on a reply that would have angered the customer. The three suggested questions only turned her own lines into questions, so the first chat had already read the answers.</p><p><b>Now:</b> The suggestion message now asks for questions that work on every input and do not repeat the files. The page tells her to delete a check that could never say no, and the agent page says so when every run passed first time. It can still happen: use the room to show a T.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Beginner</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="e"><h3>The proposed gaps.md line said the opposite of his reason</h3><p>He wrote <q>[1] is wrong, the PR does say Fixes BILL-2291</q>. It proposed <q>I do not treat a "Fixes BILL-2291" reference as satisfying the ticket-link requirement</q>, ticked.</p><p><b>Now:</b> The LLM is told the line has to agree with the reason. The screen says: read both before you keep them. Does the line say what you meant, or the opposite?</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="i e"><h3>By hand, the go-again message needed the first chat to still be open</h3><p>It carried no job, files or last try. In a new chat the reply was a confused question, which the page read as an M stop and wrote into gaps.md.</p><p><b>Now:</b> By hand, every try is one message for a new chat. It carries the files, the last try and the reason.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s1" data-who="i e"><h3>Work from a try that failed was thrown away when the next try asked a question</h3><p>The M screen showed only the question, and the run was saved as <q>The work: (none)</q>.</p><p><b>Now:</b> The M screen shows the work from the try before, with its checks, and the run keeps it.</p><div class="tags"><span class="tag sev1">High</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="b i e"><h3>The copy for a chat project is a weaker agent, and nothing said so</h3><p>There the same chat checks its own work and counts words by eye. The page called it <q>the same agent as files</q>.</p><p><b>Now:</b> The agent page says what is weaker there. The instructions tell the chat to read its work as a strict second reader.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Beginner</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="e"><h3>The quote rule failed work that was fine</h3><p>With the word <q>harness</q> in quotes twice, it read the text between the two as a quote.</p><p><b>Now:</b> Quote marks are paired in order. Tested.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="e"><h3>A rule made only of signs was dropped without a word</h3><p>He typed <q>|</q> to ban tables and Add did nothing.</p><p><b>Now:</b> It says a rule needs words or numbers, and to ask the second chat about a shape.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="b"><h3>On a phone, the checks on the agent page were two words wide</h3><p>One question ran to eleven lines.</p><p><b>Now:</b> The label sits above the check on a narrow screen.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Beginner</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="b"><h3>What do I do with this tomorrow was at the bottom, next to a terminal command</h3><p></p><p><b>Now:</b> One line under Run it on a new input: open this page, paste the new input, run it.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Beginner</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="i e"><h3>The counts were hard to read</h3><p><q>Used as it is: 1 of 3 runs</q> above a list of eight runs. <q>Written back.</q> when nothing was kept.</p><p><b>Now:</b> It says runs you judged. When nothing is kept the screen says Nothing written back.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Fixed</span></div></li>
+    <li class="gap s2" data-who="b i e"><h3>Guess first, with nowhere to put the guess</h3><p>Four screens ask for a guess. Nothing records it or comes back to it.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Beginner</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Open: say it in the room</span></div></li>
+    <li class="gap s2" data-who="i e"><h3>With the key, the messages cannot be read</h3><p>By hand both read every message and learned most from it. With the key the record says <q>asked the first chat: do the job</q> and stops there. The record never shows the text of an earlier try.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Open: say it in the room</span></div></li>
+    <li class="gap s2" data-who="i"><h3>A check can be removed and added again, not edited</h3><p>Changing 200 words to 60 moved the rule to the bottom of the list.</p><div class="tags"><span class="tag sev2">Medium</span><span class="tag">Intermediate</span><span class="tag">Open: say it in the room</span></div></li>
+    <li class="gap s3" data-who="b i e"><h3>Smaller points</h3><p>The first screen leads with the Groq key, which the beginner does not have. The sample email is an invoice dispute, not her world. <q>The record on the right</q> is far below on a phone. The date tool was ticked and never asked for in eight runs. agent.json does not name the LLM that ran it. The downloaded agent.md is named after the agent.</p><div class="tags"><span class="tag">Low</span><span class="tag">Beginner</span><span class="tag">Intermediate</span><span class="tag">Expert</span><span class="tag">Open: say it in the room</span></div></li>
+  </ol>
+
+  <h2>What they learned</h2>
+  <div class="cols">
+    <div class="box"><h3><span class="dot g"></span>Landed for all three</h3><ul>
+      <li>Ask once with no files, then <q>What did it not know about you?</q> with their own complaint quoted back. The strongest moment for all three.</li>
+      <li><q>That is all "it improves itself" means here: it proposed, you decided, and the file changed.</q></li>
+      <li><q>Like sitting the same exam with the answer key.</q></li>
+      <li>Used as it is, N of N runs, as the score.</li></ul></div>
+    <div class="box"><h3><span class="dot c"></span>Told, but not seen</h3><ul>
+      <li>The loop going again. The beginner never saw a no go back in.</li>
+      <li>All three stops. Only the intermediate saw all three.</li>
+      <li>Tool use. It fired once in 20 runs, when the input asked for it.</li>
+      <li>That a check can be the thing that is wrong.</li></ul></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Student</th><th>What an agent is, in their words</th><th>Still missing</th></tr></thead>
+    <tbody>
+      <tr><td>Beginner</td><td>A chat that reads my notes first, writes the reply, and then another chat checks it against my questions.</td><td>Why there are three tries. How to write a check that can fail. Her honest plan is to paste her ten lines into ChatGPT and skip the second chat.</td></tr>
+      <tr><td>Intermediate</td><td>An LLM, the files it reads every time, a loop that sends the reason for a no back in, and three stops. He can say where each lives as text.</td><td>What to do when the fix is to loosen a check. Whether to use the page, the project or the script next Friday.</td></tr>
+      <tr><td>Expert</td><td>An LLM call in a loop with files, checks and stops, and one decision left to the LLM: ask me, or ask for a tool. Without that decision it is a retry loop with a judge.</td><td>A set of inputs to run across after a check changes. The work of each try. The name of the LLM.</td></tr>
+    </tbody></table></div>
+
+  <h2>Lessons the page produced and did not point at</h2>
+  <div class="cols">
+    <div class="box"><h3><span class="dot c"></span>Say these in the room</h3><ul>
+      <li><b>A check written from one failure fits that failure.</b> Ask: would a yes be right for every input?</li>
+      <li><b>A check that repeats your files cannot say no.</b> Sixteen answers, sixteen yeses.</li>
+      <li><b>T is how you find out two checks pull against each other.</b> Three identical tries cost messages and buy nothing.</li>
+      <li><b>Passing the checks and you using it are two numbers.</b> The expert: 0 done, 2 used. The beginner: 4 done, 1 used.</li></ul></div>
+    <div class="box"><h3><span class="dot g"></span>Good to ask learners</h3><ul>
+      <li>Is your answer to its question true this time, or every time?</li>
+      <li>Did your score go up or down after you wrote back?</li>
+      <li>The second chat reads gaps.md too. So what you type there becomes true for the check.</li>
+      <li>Which check has never said no? Why keep it?</li></ul></div>
+  </div>
+
+  <h2>Limits of this simulation</h2>
+  <ul>
+    <li>Yesterday's simulation said all three would finish. In the room 9 of 22 reached a stop. Expect the real room to be slower than this.</li>
+    <li>Copy and paste was free here. On a phone, the beginner's 12 messages are about 25 minutes of thumbs.</li>
+    <li>The chat stand-ins were Claude Haiku (beginner) and Claude Sonnet (the other two). Only two runs used Groq, to keep the key free for class. Groq may ask and pass differently.</li>
+    <li>The stand-in chats have no memory. Two of the M stops came from that and not from the page. That is also what a learner who opens a new tab would see, so the go-again message was changed.</li>
+    <li>The fixes were tested by script on a phone and a computer. They were not put in front of the three students again.</li>
+  </ul>
+</main>
+<script>
+(function () {
+  var btns = [].slice.call(document.querySelectorAll('.filters button')), gaps = [].slice.call(document.querySelectorAll('.gap'));
+  btns.forEach(function (b) { b.addEventListener('click', function () {
+    var f = b.dataset.f;
+    btns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    gaps.forEach(function (g) { g.hidden = f !== 'all' && g.dataset.who.split(' ').indexOf(f) < 0; });
+  }); });
+})();
+</script>
+</body>
+</html>

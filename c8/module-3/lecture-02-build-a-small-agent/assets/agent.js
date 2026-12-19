@@ -156,7 +156,7 @@
     forward('Save', function () { if (!readKey()) return; VIEW = A() ? 'agent' : DB.agents.length ? 'home' : 'start'; render(); });
   };
   function dots(a) { return '<span class="dots">' + a.runs.map(function (r) { return '<i class="' + (r.verdict || '') + '" title="' + (r.verdict === 'use' ? 'used as it is' : r.verdict === 'change' ? 'changed' : 'not judged') + '"></i>'; }).join('') + '</span>'; }
-  function scoreLine(a) { var s = G.score(a.runs); return s.judged ? 'Used as it is: <b>' + s.use + ' of ' + s.judged + '</b> ' + (s.judged === 1 ? 'run' : 'runs') : s.runs ? plural(s.runs, 'run') + ', none judged yet' : 'Not run yet'; }
+  function scoreLine(a) { var s = G.score(a.runs); return s.judged ? 'Used as it is: <b>' + s.use + ' of ' + s.judged + '</b> ' + (s.judged === 1 ? 'run you judged' : 'runs you judged') : s.runs ? plural(s.runs, 'run') + ', none judged yet' : 'Not run yet'; }
   SCREEN.home = function () {
     show('<p class="eyebrow">Module 3 · Lecture 2</p><h1>My agents</h1>' +
       '<div class="opts">' + DB.agents.map(function (a) { return '<button type="button" class="opt" data-id="' + a.id + '"><b>' + e(a.name || 'My agent') + '</b><span>' + e(a.goal || 'No job written yet') + '</span><span class="sc">' + scoreLine(a) + ' ' + dots(a) + '</span></button>'; }).join('') + '</div>' +
@@ -201,7 +201,7 @@
     forward('Continue', function () {
       if (G.words(a.goal) < 4) return nudge('Write the job as one full line.', $('#goal'));
       if (G.words(a.input) < 5) return nudge('Paste one real input, or use the sample.', $('#input'));
-      if (a.input.length > 9000) return nudge('That input is too long for a free key. Use a shorter one, about 1,200 words at most.', $('#input'));
+      if (a.input.length > 9000) return nudge('That input is too long for one message. Use a shorter one, about 1,200 words at most.', $('#input'));
       if (!a.name) a.name = G.clip(a.goal.replace(/^from\s+/i, ''), 34);
       save(); next(a, a.l0 ? 'reads' : 'l0'); });
     stage.lastChild.insertAdjacentHTML('beforeend', backLink(a, 'task')); wireBack();
@@ -253,7 +253,7 @@
     var row = forward('Continue', function () {
       if (G.words(a.files) < 20) return nudge('Write a little more: at least a few lines about you and how you judge this task.', $('#files'));
       if (/\[[^\]\n]{3,60}\]/.test(a.files)) return nudge('Some square brackets are still there. Put your own words in their place.', $('#files'));
-      if (a.files.length > 9000) return nudge('That is too long for a free key. Keep the lines that matter for this task.', $('#files'));
+      if (a.files.length > 9000) return nudge('That is too long for one message. Keep the lines that matter for this task.', $('#files'));
       save(); reached(3); next(a, 'checks'); });
     row.insertAdjacentHTML('beforeend', backLink(a, 'l0')); wireBack();
   };
@@ -276,13 +276,13 @@
     function rvSync() { var t = $('#rt').value; $('#rv').hidden = t === 'quotes'; $('#rv').placeholder = R[t].hint; $('#rv').type = R[t].num ? 'number' : 'text'; if (s.rule && s.rule.type === t && !$('#rv').value) $('#rv').value = s.rule.value; }
     function redraw() { $('#list').innerHTML = checkRows(a, true); [].forEach.call(stage.querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { a.checks.splice(+b.getAttribute('data-rm'), 1); save(); redraw(); side(); }; }); side(); }
     $('#rt').onchange = function () { $('#rv').value = ''; rvSync(); }; rvSync(); redraw();
-    $('#radd').onclick = function () { var c = { kind: 'rule', type: $('#rt').value, value: $('#rv').value.trim() }; if (!G.ruleOk(c)) return shake($('#rv')); a.checks.push(c); $('#rv').value = ''; save(); redraw(); nudge(''); };
+    $('#radd').onclick = function () { var c = { kind: 'rule', type: $('#rt').value, value: $('#rv').value.trim() }; if (!G.ruleOk(c)) { nudge(c.type === 'max_words' ? 'Type a number.' : 'A rule needs words or numbers. For a shape, such as a table, ask the second chat.'); return shake($('#rv')); } a.checks.push(c); $('#rv').value = ''; save(); redraw(); nudge(''); };
     function addQ() { var q = $('#q').value.trim(); if (G.words(q) < 3) return shake($('#q')); a.checks.push({ kind: 'llm', q: /\?$/.test(q) ? q : q + '?' }); $('#q').value = ''; save(); redraw(); nudge(''); }
     $('#qadd').onclick = addQ; $('#q').onkeydown = function (ev) { if (ev.key === 'Enter') addQ(); };
     $('#sug').onclick = function () {
       var b = this; b.disabled = true; $('#stat').textContent = byKey() ? 'Asking …' : '';
       once('Paste this into a new chat.', G.suggestPrompt(a, a.input, z && z.verdict === 'change' ? z.why : ''), function (t) { $('#stat').textContent = t; }).then(function (text) {
-        var qs = G.parseSuggest(text); b.disabled = false; $('#stat').textContent = qs.length ? 'It suggested ' + qs.length + '. Keep only the ones that are how you judge.' : 'It did not answer in the shape asked for. Write your own, or ask again.';
+        var qs = G.parseSuggest(text); b.disabled = false; $('#stat').textContent = qs.length ? 'It suggested ' + qs.length + '. Delete any that could never say no: a check that only repeats your own lines checks nothing.' : 'It did not answer in the shape asked for. Write your own, or ask again.';
         qs.forEach(function (q) { a.checks.push({ kind: 'llm', q: q, by: 'suggested' }); }); save(); redraw();
       }, function (err) { b.disabled = false; $('#stat').textContent = err.message; });
     };
@@ -360,9 +360,10 @@
         side(); return pause(ev.type === 'try' ? 300 : 0);
         function last(v) { var w = $('#live .work pre'); return w ? w.textContent : ''; }
       },
+      alone: !auto,
       say: function (m) {
         CUR.box = m.chat === 'do' ? 'does' : 'checks'; side();
-        if (!auto) return hand(m.chat === 'check' ? 'Check for try ' + m.t + '. Paste this into a second chat. Open a new one every time.' : m.fresh ? 'Try 1. Paste this into a new chat.' : 'Paste this into the first chat, the one that did the work.', m.prompt).then(function (text) { return text; });
+        if (!auto) return hand(m.chat === 'check' ? 'Check for try ' + m.t + '. Paste this into a second chat. Open a new one every time.' : m.fresh ? 'Try ' + m.t + '. Paste this into a new chat.' + (m.t > 1 ? ' It carries the last try and the reason.' : '') : 'Paste this into the same chat, the one that just asked for it.', m.prompt).then(function (text) { return text; });
         if (m.chat === 'check') return send([{ role: 'user', content: m.prompt }], stat);
         if (m.fresh) chat = [];
         chat.push({ role: 'user', content: m.prompt });
@@ -398,11 +399,20 @@
       '<div class="stats"><span><b>' + r.tries + '</b>' + (r.tries === 1 ? 'try' : 'tries') + '</span><span><b>' + r.chats + '</b>' + (r.mode === 'hand' ? (r.chats === 1 ? 'message you carried' : 'messages you carried') : (r.chats === 1 ? 'message' : 'messages')) + '</span><span><b>' + (r.ms < 90000 ? Math.max(1, Math.round(r.ms / 1000)) + ' s' : Math.round(r.ms / 60000) + ' min') + '</b>' + (r.mode === 'hand' ? 'of you' : 'without you') + '</span></div>';
     if (r.stop === 'M') {
       show('<h1>It stopped to ask you.</h1>' + head + '<p class="said">It asked: “' + e(r.question) + '”</p>' +
-        '<p class="ctx">This is the third stop doing its job. Your answer is something only you knew, so it goes into gaps.md. Then it runs again.</p>' +
-        '<label class="f">Your answer, in one line<input class="t" id="ans" maxlength="300"></label>');
-      forward('Answer and run again', function () {
+        '<p class="ctx">This is the third stop doing its job. Answer it and it runs again. First decide: is your answer true only for this input, or every time?</p>' +
+        (r.out ? '<details class="msg"><summary>The work from the try before it asked (it did not pass)</summary><pre>' + e(r.out) + '</pre>' + chips(r.checks) + '</details>' : '') +
+        '<label class="f">Your answer, in one line<input class="t" id="ans" maxlength="300"></label>' +
+        '<div class="opts two"><button type="button" class="opt on" data-k="once"><b>Only this time</b><span>A fact about this input: a date, a number, a name. It goes with this run and is not kept.</span></button>' +
+        '<button type="button" class="opt" data-k="keep"><b>Every time</b><span>How I work or how I judge. It becomes a line in gaps.md and every run reads it.</span></button></div>');
+      var keepIt = false;
+      [].forEach.call(stage.querySelectorAll('[data-k]'), function (b) { b.onclick = function () { keepIt = b.getAttribute('data-k') === 'keep'; [].forEach.call(stage.querySelectorAll('[data-k]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+      var mrow = forward('Answer and run again', function () {
         var v = $('#ans').value.trim(); if (G.words(v) < 1) return nudge('Type your answer first.', $('#ans'));
-        a.gaps = G.addGap(a, 'It asked: "' + r.question + '" My answer: ' + v); r.verdict = ''; r.added = { gap: 'its question, and my answer', check: '' }; save(); reached(7); reached(8); startRun(r.input); });
+        r.verdict = '';
+        if (keepIt) { a.gaps = G.addGap(a, 'It asked: "' + r.question + '" My answer: ' + v); r.added = { gap: 'its question, and my answer', check: '' }; reached(8); } else r.added = null;
+        save(); reached(7); startRun(keepIt ? r.input : r.input + '\n\nYou asked me: "' + r.question + '" My answer: ' + v); });
+      mrow.insertAdjacentHTML('beforeend', '<button type="button" class="btn link" id="mskip">Is the question about a check that is wrong? Do not answer: go and change the check</button>');
+      $('#mskip').onclick = function () { go('desk'); };
       return;
     }
     var passed = r.stop === 'D';
@@ -432,7 +442,7 @@
   }
   function wireAgain(a, r) {
     $('#same').onclick = function () { startRun(r.input); };
-    $('#newi').onclick = function () { var v = $('#ni').value.trim(); if (G.words(v) < 5) return nudge('Paste a new input first.', $('#ni')); if (v.length > 9000) return nudge('That input is too long for a free key.', $('#ni')); startRun(v); };
+    $('#newi').onclick = function () { var v = $('#ni').value.trim(); if (G.words(v) < 5) return nudge('Paste a new input first.', $('#ni')); if (v.length > 9000) return nudge('That input is too long for one message. About 1,200 words at most.', $('#ni')); startRun(v); };
     $('#todesk').onclick = function () { go('desk'); };
   }
   SCREEN.back = function () {
@@ -446,19 +456,20 @@
       wireAgain(a, r); return;
     }
     if (r.added) {
-      show('<h1>Written back.</h1><p class="ctx">The next run reads it. That is all "it improves itself" means here: it proposed, you decided, and the file changed.</p>' +
+      show((r.added.gap || r.added.check ? '<h1>Written back.</h1><p class="ctx">The next run reads it. That is all "it improves itself" means here: it proposed, you decided, and the file changed.</p>' : '<h1>Nothing written back.</h1><p class="ctx">You dropped what it proposed. That is a decision too: a wrong line in your files is worse than no line.</p>') +
         '<div class="gapline">' + (r.added.gap ? 'gaps.md  + ' + e(r.added.gap) + '\n' : '') + (r.added.check ? 'checks   + ' + e(r.added.check) : '') + (!r.added.gap && !r.added.check ? 'Nothing kept this time.' : '') + '</div>' + againBox(a, r));
       wireAgain(a, r); return;
     }
     show('<h1 class="do">Ask it what was missing.</h1>' +
       '<p class="said">You said: “' + e(r.why) + '”</p>' +
-      '<p class="ctx">' + (passed ? '<b>It passed every check and you would still change it.</b> Same as yesterday: the checks could not see what only you knew. ' : 'Its checks agreed with you: it did not pass. ') +
+      '<p class="ctx">' + (passed ? '<b>It passed every check and you would still change it.</b> Same as yesterday: the checks could not see what only you knew. ' : 'It did not pass its checks either. Look at which check said no below. Is that your reason too? If a check said no to work you think is right, or two checks pull against each other, the check is what is wrong: change it, do not add more. ') +
       'There are two reasons work comes out wrong. It <b class="green">did not know something</b>: that is a line for gaps.md. Or <b class="violet">nobody checked for it</b>: that is a new check. Guess which one this is, then ask.</p>' +
+      (passed ? '' : '<p class="small">On the last try:</p>' + chips(r.checks) + '<div class="row"><button type="button" class="btn" data-edit="checks">Change a check</button></div>') +
       '<div id="props"></div><div id="hand"></div><p class="small" id="stat"></p>');
     var row = forward('Ask it what was missing', ask);
     row.insertAdjacentHTML('beforeend', '<button type="button" class="btn link" id="self">I will write it myself</button><button type="button" class="btn link" id="skip">Not now: go to my agent</button>');
     $('#self').onclick = function () { cards({ gap: '', check: '' }, true); };
-    $('#skip').onclick = function () { go('desk'); };
+    $('#skip').onclick = function () { go('desk'); }; wireEdit('desk');
     function ask() {
       var b = $('#forward'); b.disabled = true; $('#stat').textContent = byKey() ? 'Asking …' : '';
       once('Paste this into a new chat.', G.proposePrompt(a, r, r.why, r.mine), function (t) { $('#stat').textContent = t; }).then(function (text) {
@@ -471,7 +482,8 @@
       row.remove();
       $('#props').innerHTML = '<p class="small">' + (own ? 'Write one, or both.' : 'It proposed this. You decide. Change the words until they are yours, or untick what you do not want.') + '</p>' +
         '<label class="prop g"><input type="checkbox" id="kg"' + (p.gap || own ? ' checked' : '') + '><span><i>A line for gaps.md · it did not know</i><textarea class="t short" id="pg2" maxlength="400" placeholder="I …">' + e(p.gap) + '</textarea></span></label>' +
-        '<label class="prop l"><input type="checkbox" id="kc"' + (p.check ? ' checked' : '') + '><span><i>A new check for the second chat · nobody checked</i><textarea class="t short" id="pc2" maxlength="300" placeholder="Does it …?">' + e(p.check) + '</textarea></span></label>';
+        '<label class="prop l"><input type="checkbox" id="kc"><span><i>A new check for the second chat · nobody checked · not ticked until you decide</i><textarea class="t short" id="pc2" maxlength="300" placeholder="Does it …?">' + e(p.check) + '</textarea></span></label>' +
+        '<p class="small"><b>Read both before you keep them.</b> Does the gaps line say what you meant, or the opposite? A check runs on <b>every</b> input from now on: if a yes would only be right for this one input, leave it unticked or reword it.</p>';
       forward('Keep what is ticked', function () {
         var g = $('#kg').checked ? $('#pg2').value.replace(/\s+/g, ' ').trim() : '', c = $('#kc').checked ? $('#pc2').value.replace(/\s+/g, ' ').trim() : '';
         if ($('#kg').checked && G.words(g) < 3) return nudge('The line for gaps.md is empty. Write it, or untick it.', $('#pg2'));
@@ -489,9 +501,10 @@
     var secs = a.runs.filter(function (r) { return r.mode === 'key'; }).map(function (r) { return r.ms; }), avg = secs.length ? Math.round(secs.reduce(function (x, y) { return x + y; }, 0) / secs.length / 1000) : 0;
     show('<p class="eyebrow">My agent</p><h1>' + e(a.name || 'My agent') + '</h1>' +
       '<div class="sat">' + scoreLine(a).replace(/<\/?b>/g, '') + ' ' + dots(a) + (s.judged >= 2 ? '' : ' · judge a few more runs before you trust the number') + '</div>' +
-      '<div class="card"><h2>Run it on a new input</h2><textarea class="t" id="ni" placeholder="Paste one input: ' + e(starter(a).inputName || 'the input') + '"></textarea><div class="row"><button type="button" class="btn go" id="newi">' + (byKey() ? 'Run it' : 'Run it by hand') + '</button>' + (a.runs.length ? '<button type="button" class="btn link" id="lasti">Put the last input back in</button>' : '') + '<span class="nudge" id="nudge"></span></div></div>' +
+      '<div class="card"><h2>Run it on a new input</h2><textarea class="t" id="ni" placeholder="Paste one input: ' + e(starter(a).inputName || 'the input') + '"></textarea><div class="row"><button type="button" class="btn go" id="newi">' + (byKey() ? 'Run it' : 'Run it by hand') + '</button>' + (a.runs.length ? '<button type="button" class="btn link" id="lasti">Put the last input back in</button>' : '') + '<span class="nudge" id="nudge"></span></div><p class="small">Tomorrow at work: open this page, paste the new ' + e(starter(a).inputName || 'input') + ' here and run it. Your agent stays on this device.</p></div>' +
+      (a.runs.length >= 2 && !a.runs.some(function (r) { return r.stop === 'T' || r.tries > 1; }) ? '<p class="small"><b>Every run passed on the first try.</b> Either the work is always right, or your checks cannot say no. If you changed a run that passed, write the check that would have failed it.</p>' : '') +
       '<h2 class="sec">Its page</h2>' + pageCard(a, true) +
-      '<h2 class="sec">gaps.md</h2><p class="small">Every line here is something only you knew. It is yours to edit. When it gets long, rewrite it as a short rubric.</p><textarea class="t" id="gaps" placeholder="Nothing yet. Lines land here when you judge a run.">' + e(a.gaps) + '</textarea>' +
+      '<h2 class="sec">gaps.md</h2><p class="small">Every line here is something only you knew, and every run reads all of it. It is yours to edit: delete a line that was only true once. When it gets long, rewrite it as a short list of how you judge.</p><textarea class="t" id="gaps" placeholder="Nothing yet. Lines land here when you judge a run.">' + e(a.gaps) + '</textarea>' +
       '<h2 class="sec">Every run</h2>' + (a.runs.length ? '<div class="runs">' + a.runs.map(function (r, k) { return '<details class="msg"><summary><b>' + (k + 1) + '</b> <span class="chip ' + (r.stop === 'D' ? 'you' : r.stop === 'T' ? 'ok r' : 'no') + '">' + r.stop + '</span> ' + plural(r.tries, 'try') + ' · ' + (r.verdict === 'use' ? 'used as it is' : r.verdict === 'change' ? 'changed' : 'not judged') + (r.added && (r.added.gap || r.added.check) ? ' · wrote back' : '') + ' · ' + e(G.clip(r.input, 46)) + '</summary><pre>' + e((r.record || []).join('\n')) + '\n\nThe work:\n' + e(r.out || '(none)') + (r.why ? '\n\nMy verdict: ' + e(r.why) : '') + '</pre></details>'; }).reverse().join('') + '</div>' : '<p class="small">No runs yet.</p>') +
       '<h2 class="sec">What you built today</h2><ol class="recap">' +
         '<li><b>One answer.</b><span class="yours">' + (a.l0 ? 'You asked once with no files and no checks, and said: ' + (a.l0.verdict === 'use' ? 'good enough.' : '“' + e(a.l0.why) + '”') : 'A single message and a single reply.') + '</span><p><i>What it teaches</i>A chat is one try with nobody checking. What was wrong with it tells you what to write next.</p></li>' +
@@ -503,13 +516,13 @@
       '<h2 class="sec">Take it with you</h2><p class="small">This page keeps your agent on this device. These are the same agent as files, so it does not depend on this page.</p>' +
       '<div class="row"><button type="button" class="btn" id="dl1">agent.md</button><button type="button" class="btn" id="dl2">gaps.md</button><button type="button" class="btn" id="dl3">run.md</button><button type="button" class="btn" id="dl4">agent.json</button></div>' +
       '<div class="card"><h2>Use it without this page</h2>' +
-      '<p class="small"><b>In ChatGPT, Claude or Gemini.</b> Make a project, paste this as its instructions, then paste an input into any chat in it. No key.</p><div class="row"><button type="button" class="btn" id="ins">Copy as project instructions</button><span class="small" id="insd"></span></div>' +
+      '<p class="small"><b>In ChatGPT, Claude or Gemini.</b> Make a project (a custom GPT, a Claude project, a Gem), paste this as its instructions, then paste an input into any chat in it. No key. One thing is weaker there: the same chat checks its own work and counts words by eye. Here a second chat that has not seen the work does it.</p><div class="row"><button type="button" class="btn" id="ins">Copy as project instructions</button><span class="small" id="insd"></span></div>' +
       '<p class="small"><b>In a terminal.</b> Download agent.json above and <a href="files/agent.mjs" download>agent.mjs</a>. Then: <code>GROQ_API_KEY=gsk_... node agent.mjs agent.json input.txt</code>. It is the same loop, in one file you can read.</p></div>' +
       '<div class="row"><button type="button" class="btn link" id="home">All my agents</button><button type="button" class="btn link" id="del">Delete this agent</button><span class="small" id="deln"></span></div>');
     wireEdit('desk');
     $('#gaps').oninput = function () { a.gaps = this.value; saveSoon(); };
     if ($('#lasti')) $('#lasti').onclick = function () { $('#ni').value = a.runs[a.runs.length - 1].input; $('#ni').focus(); };
-    $('#newi').onclick = function () { var v = $('#ni').value.trim(); if (G.words(v) < 5) return nudge('Paste an input first.', $('#ni')); if (v.length > 9000) return nudge('That input is too long for a free key.', $('#ni')); startRun(v); };
+    $('#newi').onclick = function () { var v = $('#ni').value.trim(); if (G.words(v) < 5) return nudge('Paste an input first.', $('#ni')); if (v.length > 9000) return nudge('That input is too long for one message. About 1,200 words at most.', $('#ni')); startRun(v); };
     var slug = (a.name || 'agent').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agent';
     $('#dl1').onclick = function () { download(slug + '.md', G.agentMd(a)); cap('agent_keep', { what: 'agent.md' }); };
     $('#dl2').onclick = function () { download('gaps.md', '# gaps.md · ' + (a.name || 'My agent') + '\n\n' + (a.gaps.trim() || '(nothing yet)') + '\n'); };

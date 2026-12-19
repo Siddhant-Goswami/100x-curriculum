@@ -33,7 +33,7 @@
     quotes: { label: function () { return 'anything it puts in quotes is in my files or the input, word for word'; }, ask: '', hint: '',
       test: function (v, out, src) {
         var bad = null, hay = ' ' + norm(src) + ' ';
-        String(out || '').replace(/["“]([^"“”\n]{12,400})["”]/g, function (m, q) { var n = norm(q); if (!bad && n.split(' ').length >= 4 && hay.indexOf(' ' + n + ' ') < 0) bad = q; return m; });
+        String(out || '').replace(/“([^“”\n]*)”|"([^"\n]*)"/g, function (m, q1, q2) { var q = q1 || q2 || ''; if (q.length < 12 || q.length > 400) return m; var n = norm(q); if (!bad && n.split(' ').length >= 4 && hay.indexOf(' ' + n + ' ') < 0) bad = q; return m; });
         return bad ? 'it quotes "' + clip(bad, 70) + '", and that is not in my files or the input' : null;
       } }
   };
@@ -86,6 +86,10 @@
       (ok.length ? 'These passed, keep them passing: ' + ok.map(function (c) { return '"' + clip(c.label, 60) + '"'; }).join(', ') + '.\n' : '') +
       'Do the job again and fix what failed.\n' + DONE + '\n' + askLine(A);
   }
+  /* the same retry as one message that stands alone, for a new chat: by hand, nobody has to find the old chat again */
+  function againFull(A, input, last) {
+    return doPrompt(A, input).split('\n' + DONE)[0] + '\nThis is try ' + (last.t + 1) + '. The last try is below. It did not pass.\n' + block('the last try', last.out) + '\n\n' + againPrompt(A, last);
+  }
   function toolPrompt(name, arg, result) {
     return 'Result of ' + name + (arg ? ' (' + arg + ')' : '') + ':\n' + result + '\n\nNow do the job.\n' + DONE + '\n';
   }
@@ -102,18 +106,24 @@
       'GAP | one line for gaps.md\n' +
       'CHECK | one yes or no question\n\n' +
       'The GAP line is a fact about me, my reader or this job that my files did not say, written the way I would write it in my own notes, in the present tense. ' +
+      'It has to agree with what I said I would change: read my reason twice, and never write the opposite of it. ' +
       'Good: "I do not promise a date I do not control." Bad: "I did not know that..." or "The loop should...".\n' +
       'The CHECK is a question a second reader can answer only by reading the work next to my files, where yes means the work is good. ' +
       'Ask it in the positive, so a plain yes means good: no "avoid", "leave out" or "not" in the question. ' +
       'Good: "Is every date in it one that I control?" Bad: "Does it avoid dates I do not control?", because a yes is easy to misread. Bad: "Did anyone verify...?", because a reader cannot see that in the work.\n' +
-      'Write a GAP when the loop did not know something. Write a CHECK when nobody checked for it. Often it is both.\nNothing else. No note before or after.\n';
+      'Both lines are used on every future input of this job, not only this one. So neither may name a person, a product, a number or a detail that comes from this input. ' +
+      'Bad CHECK: "Does it say the lamp refund is on its way?" Good CHECK: "Does it say when the customer will next hear from me?" ' +
+      'If the only check you can think of fits this one input, leave the CHECK line out. If one of the checks the loop already has is what is wrong, leave the CHECK line out too.\n' +
+      'Write a GAP when the loop did not know something. Write a CHECK when nobody checked for it. One line of either kind is fine.\nNothing else. No note before or after.\n';
   }
   function suggestPrompt(A, input, wrong) {
     return 'I am turning one task from my job into a loop. A second reader will check the work with yes or no questions.\n\n' +
       'The job: ' + String(A.goal).trim() + '\n\n' + block('my files', A.files) + '\n\n' + block('one input', input) + '\n\n' +
       (String(wrong || '').trim() ? 'On a first try without checks, this was wrong with the work: ' + String(wrong).trim() + '\n\n' : '') +
       'Write three yes or no questions a strict second reader could ask of the finished work. Yes must mean the work is good. ' +
-      'Each question is about one thing, and somebody who knows my files could answer it by reading the work. Ask each in the positive: no "avoid" or "not" in the question.\n\n' +
+      'Each question is about one thing only: no "and" joining two things. Somebody who knows my files could answer it by reading the work. Ask each in the positive: no "avoid" or "not" in the question. ' +
+      'Each question has to work on every future input of this job, so it names nothing that comes from this one input. ' +
+      'Do not turn the lines of my files into questions: the first chat has read those lines and will pass them. Ask about what a careless but obedient writer would still get wrong: what the reader needs next, what is promised, what is left out, whether it answers what was asked.\n\n' +
       'Reply with three lines in this shape and nothing else:\nQ | the question\n';
   }
 
@@ -185,9 +195,9 @@
       head('try ' + t + ' of ' + tries);
       await on({ type: 'try', t: t });
       if (t === 1) log('read', 'my files (' + words(A.files) + ' words)' + (String(A.gaps || '').trim() ? ', gaps.md (' + firstLines(A.gaps).length + ' lines)' : '') + ', the input (' + words(input) + ' words)');
-      log('asked', t === 1 ? 'the first chat: do the job' : 'the first chat: again, with the reason');
+      log('asked', t === 1 ? 'the first chat: do the job' : io.alone ? 'a new chat: again, with the last try and the reason' : 'the first chat: again, with the reason');
       await on({ type: 'box', box: 'does', t: t });
-      var reply = await io.say({ chat: 'do', t: t, prompt: t === 1 ? doPrompt(A, input) : againPrompt(A, last), fresh: t === 1 }); chats++;
+      var reply = await io.say({ chat: 'do', t: t, prompt: t === 1 ? doPrompt(A, input) : io.alone ? againFull(A, input, last) : againPrompt(A, last), fresh: t === 1 || !!io.alone }); chats++;
       var got = parseDo(reply, A), rounds = 0;
       while (got.use && rounds < TOOL_ROUNDS) {
         rounds++;
@@ -201,7 +211,7 @@
         got = parseDo(reply, A);
       }
       if (got.use) got = { out: String(reply || '').trim() };
-      if (got.ask) { log('got', 'a question, no work'); last = { t: t, out: '', checks: [] }; history.push(last); return end('M', t, { question: got.ask }); }
+      if (got.ask) { log('got', 'a question, no work'); if (!last) { last = { t: t, out: '', checks: [] }; history.push(last); } return end('M', t, { question: got.ask }); }
       var out = got.out;
       log('got', 'the work: ' + words(out) + ' words');
       await on({ type: 'work', t: t, out: out });
@@ -273,7 +283,7 @@
       'THE JOB\n' + String(A.goal).trim() + '\n\n' +
       'READ THESE FIRST, EVERY TIME\n' + block('my files', A.files) + '\n' + block('gaps.md (what you got wrong before, and why)', A.gaps) + '\n\n' +
       'THE LOOP\n1. I paste one input. Do the job on it.\n2. Before you show me anything, check your own work against every check below. Be strict.\n' +
-      '3. If a check fails, fix the work and check again. ' + (A.tries || 3) + ' tries at most.\n' +
+      '   Read it as a strict second reader who has not seen you write it. Count the words when a check gives a number.\n3. If a check fails, fix the work and check again. ' + (A.tries || 3) + ' tries at most.\n' +
       '4. If you would have to guess something only I know, stop and ask me one question instead.\n\n' +
       'THE CHECKS\n' + (checks.length ? checks.map(function (c) { return '- ' + checkLabel(c); }).join('\n') : '- none yet') + '\n\n' +
       'WHAT TO SHOW ME\nThe finished work. Under it, one line: which try it took, and any check that still fails.\n\n' +
@@ -283,5 +293,5 @@
   return { norm: norm, tidy: tidy, words: words, clip: clip, RULES: RULES, ruleOk: ruleOk, checkLabel: checkLabel, cleanChecks: cleanChecks,
     plainPrompt: plainPrompt, doPrompt: doPrompt, judgePrompt: judgePrompt, againPrompt: againPrompt, toolPrompt: toolPrompt, proposePrompt: proposePrompt, suggestPrompt: suggestPrompt,
     parseDo: parseDo, parseJudge: parseJudge, parsePropose: parsePropose, parseSuggest: parseSuggest,
-    run: run, addGap: addGap, score: score, today: today, agentMd: agentMd, runMd: runMd, runsMd: runsMd, instructions: instructions, TOOL_ROUNDS: TOOL_ROUNDS };
+    run: run, addGap: addGap, score: score, today: today, againFull: againFull, agentMd: agentMd, runMd: runMd, runsMd: runsMd, instructions: instructions, TOOL_ROUNDS: TOOL_ROUNDS };
 });
