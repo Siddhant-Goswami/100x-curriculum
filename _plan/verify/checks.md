@@ -111,3 +111,8 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 ## The room page for the agent build opens (19 Dec)
 - open /c8/module-3/lecture-02-build-a-small-agent/room
 - see "Where the room is"
+
+## The Lecture 2 notes open (19 Dec)
+- open /c8/module-3/lecture-02-build-a-small-agent/notes
+- see "Build a small agent and run it"
+- see "What to Do This Week"

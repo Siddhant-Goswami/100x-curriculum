@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lecture Notes: Build a small agent and run it | 100xEngineers</title>
+<meta name="description" content="Notes for Module 3, Lecture 2, both tracks: one task from your own job, from one answer to an agent that checks its work, stops, asks you and takes your corrections, with what to do in the week after.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/c8/docs.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-04-the-second-interface/assets/l04.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-05-building-apis/assets/l05.css">
+<link rel="stylesheet" href="/c8/module-2/lecture-06-databases-and-domain-modelling/assets/l06.css">
+<script src="/c8/docs.js"></script>
+<style>
+body.read .pt{list-style:none;padding:0;margin:0 0 1em}
+body.read .pt li{padding:5px 0 5px 22px;position:relative}
+body.read .pt li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+body.read .pt b{font-weight:500}
+body.read table.dials{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1.2em}
+body.read table.dials th,body.read table.dials td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+body.read table.dials th{font-weight:500;color:var(--ink2)}
+body.read table.dials td:first-child{white-space:nowrap}
+body.read blockquote.q9{margin:8px 0 14px;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:17px}
+/* the sketches, inline in the notes */
+body.read figure.sk{margin:10px 0 18px}
+body.read figure.sk figcaption{font-size:14px;color:var(--ink3);margin-top:2px}
+.wb .ln .c-act{stroke:var(--coral)}
+.wb .ln .c-det{stroke:var(--det)}.wb .ln .c-prob{stroke:var(--prob)}
+.wb .ln .thin{stroke-width:1.8}
+.wb .ln .f-act{fill:var(--coral-soft);stroke:var(--coral)}
+.wb .ln .f-det{fill:var(--det-soft);stroke:var(--det)}
+.wb .ln .f-prob{fill:var(--prob-soft);stroke:var(--prob)}
+.wb .ln .f-card{fill:var(--bg2)}
+.wb .ln .dash.ink{stroke:var(--ink3)}
+.wb .ln .dash.c-act{stroke:var(--coral)}
+.wb .ln .badge{fill:var(--ink);stroke:none}.wb .ln .badge.act{fill:var(--coral)}
+.wb .tx .bn{font-family:var(--sans);font-size:13px;font-weight:600;fill:var(--bg2)}
+.wb .tx .xs{font-size:19px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxs{font-size:16.5px;font-weight:500;fill:var(--ink2)}
+.wb .tx .xxxs{font-size:14px;font-weight:500;fill:var(--ink2)}
+.wb .tx .mono{font-family:var(--mono);font-size:14px;font-weight:500;fill:var(--ink)}
+.wb .tx .l{text-anchor:start}.wb .tx .r{text-anchor:end}
+.wb .tx .c-act{fill:var(--coral-ink)}.wb .tx .c-det{fill:var(--det-ink)}.wb .tx .c-prob{fill:var(--prob-ink)}
+.wb .tx .c-mute{fill:var(--ink3)}.wb .tx .c-ink{fill:var(--ink)}
+</style>
+<script src="/analytics.js" defer></script>
+</head>
+<body data-page="m3-l02-notes" class="read">
+<header class="top"><div class="in">
+  <a class="brand" href="/">100x<b>·</b><span>C8 Module 3</span></a>
+  <nav aria-label="Lecture 2 pages"><a href="/c8/module-3/lecture-02-build-a-small-agent/notes">Notes</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></nav>
+  <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
+</div></header>
+
+<!-- shared sketch defs: wobble filter, arrowheads, and the drawn objects the sketches reuse -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--ink2)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--coral)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--det)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" style="stroke:var(--prob)" stroke-width="1.6" stroke-linecap="round"/></marker>
+    <symbol id="person" style="overflow:visible">
+      <circle cx="26" cy="15" r="15" vector-effect="non-scaling-stroke"/>
+      <path d="M26 30 V88 M2 58 L26 46 L50 58 M7 128 L26 88 L45 128" vector-effect="non-scaling-stroke"/>
+    </symbol>
+    <symbol id="db" style="overflow:visible">
+      <ellipse cx="45" cy="10" rx="45" ry="10" vector-effect="non-scaling-stroke"/>
+      <path d="M0 10 V60 A45 10 0 0 0 90 60 V10 M0 35 A45 10 0 0 0 90 35" vector-effect="non-scaling-stroke"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <main>
+<details class="mtoc"><summary>Contents</summary><div class="l" id="mtoc"></div></details>
+<div class="hero">
+  <p class="kick">Lecture notes · Module 3, Lecture 2 · 19 December 2026 · Both tracks</p>
+  <h1>Build a small agent and run it</h1>
+  <p class="dek">One task from your own job, taken from one answer to a loop that checks its work, stops, asks you, and takes your corrections</p>
+</div>
+
+<div class="call"><p class="kick">The one thing to keep</p><p>An agent is not a smarter LLM. It is the same LLM with things to read, a loop, checks that say stop, and a file that remembers what it got wrong. You build all of that, and none of it is code you have to write.</p><p>You improve an agent by changing what it reads and how it is checked. Two parts stay yours: saying what good work is, and judging the result.</p></div>
+
+<p><b>Where we left off.</b> In <a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1</a> we wrote a job as a loop: a goal, a way to verify it, and a stop. We ran one by hand on my saved posts. It passed both checks and still got 1 of 2 right, and the miss went into gaps.md. Then the same loop ran without me in 6 seconds. I said we would do this on a task from your own job. That is today. The page is <a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a>, and these notes follow it screen by screen.</p>
+
+<section class="s" id="s01"><h2><span class="n">01</span>Which Task?</h2>
+<p>Yesterday the loop picked from a list of saved posts. That was my task. What is a good first task of your own?</p>
+<p>Three things make a task a good one to start with:</p>
+<ul class="pt">
+  <li><b>You do it often.</b> Every week at least. A loop for a task you do once a year never gets better.</li>
+  <li><b>One thing goes in and one thing comes out.</b> An email goes in, a reply comes out. Notes go in, an update comes out.</li>
+  <li><b>You can tell good from bad in a minute.</b> If you cannot judge the work quickly, you cannot teach a loop to do it.</li>
+</ul>
+<p>Replying to an email, the weekly update, meeting notes into actions, a post, checking something against criteria: these all fit. Write the job as one line, the way you would hand it to a new colleague, and paste one real input.</p>
+</section>
+
+<section class="s" id="s02"><h2><span class="n">02</span>Ask Once, With Nothing</h2>
+<p>Before you build anything, what does an LLM do with this task when it knows nothing about you?</p>
+<p>So the first step is one message: the job line and the input, and nothing else. This is how most people use an LLM. Read what comes back and answer one question: would you hand this over as it is?</p>
+<p>Take a reply to a client who is upset about an invoice. The one answer is polite, and it promises the fix by Friday. Finance controls that date, not you. You would never send it.</p>
+<p>Now say what is wrong in one line. That line is the most useful thing on the page, because it tells you what to write next. If you skip this step, you fix problems you have not seen.</p>
+<p class="pull">One answer is one try with nobody checking. What is wrong with it tells you what the agent has to fix.</p>
+</section>
+
+<section class="s" id="s03"><h2><span class="n">03</span>What Did It Not Know About You?</h2>
+<p>Why was the answer wrong? The LLM is not short of intelligence. It has never met you, your reader or your standards.</p>
+<p>So you write that down. Picture a new colleague on day one who has to do this task your way. What would they need?</p>
+<ul class="pt">
+  <li><b>Who you are</b> and what you are responsible for.</li>
+  <li><b>Who reads the work</b> and what they do with it.</li>
+  <li><b>How you judge this task.</b> What you always do, and what you never do. "I never promise a date that another team controls."</li>
+</ul>
+<p>Ten lines is enough. If you have me.md and told.md from Assignment 2, they go here, with a few lines about this task added. These lines are the cheapest way to make the work better, and you write them once.</p>
+</section>
+
+<section class="s" id="s04"><h2><span class="n">04</span>How Will It Know the Work Is Good?</h2>
+<p>Now the work sounds more like you. But who decides it is good enough to stop? If nobody does, you are back to one answer.</p>
+<p>You write checks, the same two kinds as yesterday:</p>
+<ul class="pt">
+  <li><b>A rule.</b> Something code can answer the same way every time. At most 120 words. At most 8 lines. It does not have the words "I hope this finds you well".</li>
+  <li><b>A question for a second chat.</b> A yes or no question that needs judgment. The second chat has not seen the first one. It reads the work next to your files and answers.</li>
+</ul>
+<p>Three things make a question a good check:</p>
+<ul class="pt">
+  <li><b>One thing per question.</b> "Is it short, friendly and signed" is three questions.</li>
+  <li><b>A plain yes means good.</b> "Is every date in it one that I control?" and not "Does it avoid dates I do not control?", because a yes to the second one is easy to misread.</li>
+  <li><b>It can say no.</b> A question that only repeats a line from your files will pass every time, because the first chat has already read that line. Ask about what a careless but obedient writer would still get wrong.</li>
+</ul>
+<p>A check runs on every input from now on, not only on the one in front of you. Before you keep one, ask: would a yes be right every time?</p>
+<p class="pull">A check that never says no is not checking anything.</p>
+</section>
+
+<section class="s" id="s05"><h2><span class="n">05</span>When Does It Stop?</h2>
+<p>A loop with no way out keeps going and keeps spending. So when does yours end?</p>
+<p>Three ways, the same three as yesterday:</p>
+<ul class="pt">
+  <li><b>D, done.</b> The work passes every check.</li>
+  <li><b>T, tries used.</b> It stops after two, three or five tries, passed or not.</li>
+  <li><b>M, it asks me.</b> When it would have to guess something only you know, it asks and stops.</li>
+</ul>
+<p>Guess which one your first run will end on before you run it. If you guess wrong, you have learned something about your checks.</p>
+<figure class="sk">
+<svg class="wb" viewBox="0 0 760 270" role="img" aria-label="Four boxes from left to right: reads, does, checks, stops. A dashed arrow goes back from checks to does: not passed, go again with the reason. Below, a second dashed arrow goes from you back to reads: you judge it, and what was missing goes into gaps.md or becomes a check.">
+  <g class="ln" filter="url(#wob)">
+    <rect class="f-card" x="20" y="40" width="150" height="86" rx="10"/>
+    <rect class="f-prob" x="210" y="40" width="150" height="86" rx="10"/>
+    <rect class="f-det" x="400" y="40" width="150" height="86" rx="10"/>
+    <rect class="f-act" x="590" y="40" width="150" height="86" rx="10"/>
+    <path class="arw" d="M174 83 H204" marker-end="url(#ah)"/>
+    <path class="arw" d="M364 83 H394" marker-end="url(#ah)"/>
+    <path class="arw" d="M554 83 H584" marker-end="url(#ah)"/>
+    <path class="arw dash ink" d="M475 130 V166 H285 V134" marker-end="url(#ah)"/>
+    <path class="arw dash c-act" d="M665 130 V226 H95 V134" marker-end="url(#ahc)"/>
+  </g>
+  <g class="tx">
+    <text x="95" y="76" class="m">Reads</text><text x="95" y="104" class="xxs">files, gaps.md, input</text>
+    <text x="285" y="76" class="m c-prob">Does</text><text x="285" y="104" class="xxs">an LLM works</text>
+    <text x="475" y="76" class="m c-det">Checks</text><text x="475" y="104" class="xxs">rule, second chat</text>
+    <text x="665" y="76" class="m c-act">Stops</text><text x="665" y="104" class="xxs">D · T · M</text>
+    <text x="380" y="188" class="xxs c-mute">not passed: go again, with the reason</text>
+    <text x="380" y="250" class="xxs c-act">you judge it: what was missing goes into gaps.md, or becomes a check</text>
+  </g>
+</svg>
+<figcaption>The loop, and the second loop around it: the one that goes through you.</figcaption>
+</figure>
+</section>
+
+<section class="s" id="s06"><h2><span class="n">06</span>Run It, and Read the Record</h2>
+<p>You have five lines on one page: the job, what it reads, the checks, the stops, and what it writes back. How does that run?</p>
+<p>Two ways, and nothing else changes between them:</p>
+<ul class="pt">
+  <li><b>With a Groq key.</b> The page carries the messages. A run takes seconds.</li>
+  <li><b>By hand.</b> You copy each message into any free chat and paste the reply back. It is slower, and you read every message.</li>
+</ul>
+<p>Either way the page keeps a record: what it read, what it asked, what came back, which check said no and why. You can open every message it sent. Read the record. You can only trust a run you can read, and when a step surprises you, that is where to look.</p>
+<p>When a check says no, the reason goes back in as the next message, and it tries again. Between two tries that is the only thing that changed. That is the loop.</p>
+</section>
+
+<section class="s" id="s07"><h2><span class="n">07</span>It Passed Its Checks. Would You Use It?</h2>
+<p>The run stops on D. Every check passed. Is the work good?</p>
+<p>No check can answer that. Only you know what you would hand over. So after every run you answer one question: would I use this as it is? Yes, or no with a reason.</p>
+<p>Now you have two numbers, and they are different numbers:</p>
+<ul class="pt">
+  <li><b>How often it passes its checks.</b></li>
+  <li><b>How often you would use the work as it is.</b> This one is the score.</li>
+</ul>
+<p>When they disagree, look at the checks. If it passed and you would still change it, a check is missing. If it did not pass and you would use it anyway, a check is stricter than you are.</p>
+<p class="pull">Passing its checks and you using the work are two numbers. The second one is the score.</p>
+</section>
+
+<section class="s" id="s08"><h2><span class="n">08</span>It Proposes, You Decide</h2>
+<p>You said you would change it, and why. What do you do with that reason?</p>
+<p>There are two reasons work comes out wrong:</p>
+<ul class="pt">
+  <li><b>It did not know something.</b> That is one line for gaps.md, written the way you would write it in your own notes. "I say what happens next if another team is late."</li>
+  <li><b>Nobody checked for it.</b> That is one new check.</li>
+</ul>
+<p>You can ask the LLM which one it was. It reads your reason and proposes one line, one check, or both. Then you decide. Change the words until they are yours, or drop them.</p>
+<p>This is all "it improves itself" means here. You judged, it proposed, you decided, and a file changed. The next run reads the file.</p>
+<p>Read what it proposes with care. Four things go wrong here:</p>
+<ul class="pt">
+  <li><b>A check written from one failure fits that failure.</b> "Does it say I am checking with the courier?" is right for an order that is lost, and wrong for one that has arrived.</li>
+  <li><b>The line can say the opposite of what you meant.</b> Read it against your reason.</li>
+  <li><b>An answer is not always a rule.</b> When it asks you something, your answer may be true only this time: a date, a number. Keep in gaps.md only what is true every time.</li>
+  <li><b>Sometimes a check is what is wrong.</b> If a check said no to work you think is good, or two checks pull against each other, change the check. Do not add another.</li>
+</ul>
+</section>
+
+<section class="s" id="s09"><h2><span class="n">09</span>One Thing It Can Ask For</h2>
+<p>So far the agent only has what you pasted. What if the job needs something else, like today's date?</p>
+<p>You can give it one thing it may ask for: the date, or a search of the 100x lecture notes. You only give it the option. When the job needs it, the LLM replies with a line that asks for it, the loop fetches it, and the LLM carries on.</p>
+<p>The LLM decided when. The loop did the fetching. That one decision is what people mean by tool use. On many runs it will not ask at all, because the job does not need it.</p>
+</section>
+
+<section class="s" id="s10"><h2><span class="n">10</span>From One Answer to an Agent</h2>
+<p>Look at what you added, one step at a time. What do you lose if you take each one away?</p>
+<table class="dials">
+<thead><tr><th>You added</th><th>What it gives you</th></tr></thead>
+<tbody>
+<tr><td>One answer</td><td>A chat. One try, nobody checks.</td></tr>
+<tr><td>It shows every step</td><td>A record you can read, so you can trust it or find where it went wrong.</td></tr>
+<tr><td>It checks and goes again</td><td>The reason for a no goes back in. That is the loop.</td></tr>
+<tr><td>It can ask for something</td><td>A tool. The LLM decides when to use it.</td></tr>
+<tr><td>It stops three ways</td><td>Done, tries used, or it asks you.</td></tr>
+<tr><td>It takes your corrections</td><td>gaps.md and new checks. The next run starts better.</td></tr>
+</tbody></table>
+<p>An LLM, the things it reads and can ask for, a loop, checks that say stop, and a file that remembers what it got wrong: together they are an agent. The LLM never changed today. Everything you built is around it.</p>
+<p class="pull">Agent = an LLM + what it reads + a loop + checks + stops + what it writes back.</p>
+</section>
+
+<section class="s" id="s11"><h2><span class="n">11</span>The Same Input, or a New One?</h2>
+<p>You wrote a line back and ran it again on the same input. It did better. Did the agent get better?</p>
+<p>Not yet. That is like sitting the same exam with the answer key. It shows the fix was read. The real test is an input it has not seen.</p>
+<p>So one run proves little, and five runs on the same afternoon prove little more. What tells you something is five different inputs from your real work, each one judged by you. After a change to a check or to gaps.md, run the old inputs again as well, because a fix for one input can break another.</p>
+</section>
+
+<section class="s" id="s12"><h2><span class="n">12</span>Take It With You</h2>
+<p>The page keeps your agent on your device. How do you use it where you work?</p>
+<ul class="pt">
+  <li><b>On the page.</b> Open it, paste the new input, run it. This is the simplest way.</li>
+  <li><b>In ChatGPT, Claude or Gemini.</b> Copy the agent as project instructions and paste it into a project. No key. One thing is weaker there: the same chat checks its own work.</li>
+  <li><b>As files.</b> agent.md, gaps.md, run.md and agent.json. They are yours and do not depend on the page.</li>
+  <li><b>In a terminal.</b> One file, agent.mjs, runs the same loop. The first half of the file is the loop you ran today, and you can read it.</li>
+</ul>
+</section>
+
+<section class="s" id="s13"><h2><span class="n">13</span>What to Do This Week</h2>
+<ul class="pt">
+  <li><b>Run it on five real inputs.</b> Each time the task comes up at work, paste the input and run it. Judge every run.</li>
+  <li><b>When you would change the work, say why.</b> Keep one line or one check. If a check is wrong, change the check.</li>
+  <li><b>Watch one number: used as it is.</b> Aim for four of five. If it goes down after a change, undo the change.</li>
+  <li><b>When gaps.md passes ten lines, rewrite it</b> as a short list of how you judge, and delete what was only true once.</li>
+  <li><b>Then build a second agent</b> for the next task you do every week. Your lines about you carry over.</li>
+  <li><b>Bring it on Sat 2 Jan.</b> In Lecture 3 you sort every step of this agent: rule, LLM or person.</li>
+</ul>
+<p><a class="btn" href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></p>
+<p><i>Say what good work is. Judge the result. Let the loop carry the rest.</i></p>
+</section>
+
+<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent: the live exercise</a></li>
+  <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes">Lecture 1 notes: write any job as a loop</a></li>
+  <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/build">Build your loop</a></li>
+  <li><a href="/c8/module-2/lecture-16-deriving-harness-engineering/card">Assignment 2: signal from noise</a></li>
+  <li><a href="/c8/delegation-framework/">The AI delegation framework</a></li>
+  <li><a href="/">Curriculum map</a></li>
+</ul></nav>
+
+<p class="sig"><small>Next: Lecture 3, Sat 2 Jan. Say which steps stay yours.</small></p>
+  </main>
+</div>
+<footer><div class="wrap"><span>100xEngineers · Cohort 8 · Module 3 · Lecture 2: Build a small agent and run it · Both tracks</span><a href="/">Curriculum map</a><a href="/c8/module-3/lecture-02-build-a-small-agent/build">Build your agent</a></div></footer>
+</body>
+</html>

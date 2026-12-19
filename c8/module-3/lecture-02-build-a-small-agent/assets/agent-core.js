@@ -18,6 +18,8 @@
 })(this, function () {
   function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function tidy(s) { return String(s || '').replace(/[*`_]/g, '').replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim(); }
+  function soft(s) { return String(s || '').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim(); }
+  function lines(s) { return String(s || '').split('\n').filter(function (l) { return l.trim(); }).length; }
   function words(s) { var m = String(s || '').trim().match(/\S+/g); return m ? m.length : 0; }
   function clip(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
   function cells(line) { return line.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); }); }
@@ -26,6 +28,10 @@
   var RULES = {
     max_words: { label: function (v) { return 'at most ' + v + ' words'; }, ask: 'At most how many words?', hint: '120', num: true,
       test: function (v, out) { var n = words(out); return n <= +v ? null : 'it has ' + n + ' words, the limit is ' + v; } },
+    max_lines: { label: function (v) { return 'at most ' + v + ' lines'; }, ask: 'At most how many lines?', hint: '8', num: true,
+      test: function (v, out) { var n = lines(out); return n <= +v ? null : 'it has ' + n + ' lines, the limit is ' + v; } },
+    starts: { label: function (v) { return 'it starts with one of: ' + v; }, ask: 'Which openings are allowed? Put a comma between them.', hint: 'APPROVE, REQUEST CHANGES, COMMENT',
+      test: function (v, out) { var o = norm(String(out || '').trim().slice(0, 200)); return String(v).split(',').some(function (x) { var n = norm(x); return n && o.indexOf(n) === 0; }) ? null : 'it does not start with one of: ' + v; } },
     has: { label: function (v) { return 'it has the words "' + v + '"'; }, ask: 'Which words must be in it?', hint: 'Next step:',
       test: function (v, out) { return norm(out).indexOf(norm(v)) >= 0 ? null : 'the words "' + v + '" are not in it'; } },
     not: { label: function (v) { return 'it does not have the words "' + v + '"'; }, ask: 'Which words must not be in it?', hint: 'I hope this finds you well',
@@ -51,7 +57,7 @@
       '\nWhat to work on this time:\n' + block('the input', input);
   }
   function askLine(A) {
-    var t = A.tools || {}, s = '\nIf you would have to guess something only I know, do not do the work. Reply with this one line instead:\nASK | your one question for me\n';
+    var t = A.tools || {}, s = '\nIf you would have to guess something only I know, do not do the work. Reply with this one line instead:\nASK | what you need from me, all of it, in one line\n';
     if (t.date || t.brain) {
       s += '\nYou can ask for one thing before you do the work. Reply with one of these lines, alone, and wait for the result:\n' +
         (t.date ? 'USE | date | today\n' : '') + (t.brain ? 'USE | brain | two or three words to search the 100x lecture notes for\n' : '');
@@ -151,7 +157,7 @@
       if (!m || !v) return;
       var i = +m[1] - 1;
       if (i < 0 || i >= n || out[i]) return;
-      out[i] = { yes: /^y/i.test(v[1]), why: tidy(c.slice(2).join(' ')) };
+      out[i] = { yes: /^y/i.test(v[1]), why: soft(c.slice(2).join(' | ')) };
     });
     return out;
   }
@@ -187,10 +193,12 @@
     function end(stop, t, extra) {
       var w = { D: checks.length ? 'done: the work passed every check' : 'done: one answer, nothing checked it', T: 'tries used: ' + tries + ' of ' + tries, M: 'it asked me' };
       head('stopped  ' + w[stop] + (extra && extra.question ? ': ' + extra.question : ''));
-      var res = { stop: stop, tries: t, chats: chats, out: last ? last.out : '', checks: last ? last.checks : [], question: extra && extra.question || '', record: record, history: history, input: input, tools: toolsUsed };
+      var nos = {}; history.forEach(function (h) { (h.checks || []).forEach(function (c) { if (c.ok === false) nos[c.label] = 1; }); });
+      var res = { stop: stop, tries: t, chats: chats, nos: Object.keys(nos), out: last ? last.out : '', checks: last ? last.checks : [], question: extra && extra.question || '', record: record, history: history, input: input, tools: toolsUsed };
       return on({ type: 'stop', result: res }).then(function () { return res; });
     }
 
+    if (io.who) head('carried  ' + io.who);
     for (var t = 1; t <= tries; t++) {
       head('try ' + t + ' of ' + tries);
       await on({ type: 'try', t: t });
@@ -223,7 +231,7 @@
       if (rules.length) {
         rules.forEach(function (k) { var why = RULES[checks[k].type].test(checks[k].value, out, src); res[k].ok = !why; res[k].why = why || ''; });
         log('check', 'by rule: ' + rules.map(function (k) { return (res[k].ok ? 'pass' : 'FAIL') + ' (' + clip(res[k].label, 40) + ')'; }).join(' · '));
-        rules.forEach(function (k) { if (!res[k].ok) head('           ' + clip(res[k].why, 110)); });
+        rules.forEach(function (k) { if (!res[k].ok) head('           ' + clip(res[k].why, 220)); });
       }
       await on({ type: 'rules', t: t, checks: res });
       if (qs.length) {
@@ -232,7 +240,7 @@
         var v = parseJudge(jr, qs.length);
         qs.forEach(function (k, j) { var x = v[j]; res[k].ok = !!(x && x.yes); res[k].why = x ? x.why : 'the second chat gave no answer to this'; });
         log('check', 'second chat: ' + qs.map(function (k) { return res[k].ok ? 'yes' : 'NO'; }).join(' · '));
-        qs.forEach(function (k) { if (!res[k].ok) head('           no to "' + clip(res[k].label, 50) + '": ' + clip(res[k].why, 90)); });
+        qs.forEach(function (k) { if (!res[k].ok) head('           no to "' + clip(res[k].label, 50) + '": ' + clip(res[k].why, 220)); });
       }
       last = { t: t, out: out, checks: res }; history.push(last);
       var pass = res.every(function (c) { return c.ok; });
@@ -269,7 +277,8 @@
   }
   function runMd(r, n) {
     return '## Run ' + n + (r.at ? ' · ' + r.at : '') + '\n\n' + (r.verdict ? 'My verdict: ' + (r.verdict === 'use' ? 'I would use it as it is.' : 'I would change it. ' + (r.why || '')) + '\n\n' : '') +
-      '```\n' + (r.record || []).join('\n') + '\n```\n\nThe work:\n\n' + (r.out || '(none)') + '\n';
+      '```\n' + (r.record || []).join('\n') + '\n```\n\nThe work:\n\n' + (r.out || '(none)') + '\n' +
+      ((r.msgs || []).length ? '\nEvery message:\n\n' + r.msgs.map(function (m, k) { return '### ' + (k + 1) + '. ' + m.to + '\n\nSent:\n\n```\n' + m.prompt + '\n```\n\nCame back:\n\n```\n' + m.reply + '\n```\n'; }).join('\n') : '');
   }
   function runsMd(A) {
     var s = score(A.runs);
@@ -290,7 +299,7 @@
       'WHEN I SAY I WOULD CHANGE IT\nAsk me why in one line. Then give me one line to add to gaps.md, starting with "- I", and one yes or no check that would have caught it. I decide what to keep.\n';
   }
 
-  return { norm: norm, tidy: tidy, words: words, clip: clip, RULES: RULES, ruleOk: ruleOk, checkLabel: checkLabel, cleanChecks: cleanChecks,
+  return { norm: norm, tidy: tidy, soft: soft, lines: lines, words: words, clip: clip, RULES: RULES, ruleOk: ruleOk, checkLabel: checkLabel, cleanChecks: cleanChecks,
     plainPrompt: plainPrompt, doPrompt: doPrompt, judgePrompt: judgePrompt, againPrompt: againPrompt, toolPrompt: toolPrompt, proposePrompt: proposePrompt, suggestPrompt: suggestPrompt,
     parseDo: parseDo, parseJudge: parseJudge, parsePropose: parsePropose, parseSuggest: parseSuggest,
     run: run, addGap: addGap, score: score, today: today, againFull: againFull, agentMd: agentMd, runMd: runMd, runsMd: runsMd, instructions: instructions, TOOL_ROUNDS: TOOL_ROUNDS };
