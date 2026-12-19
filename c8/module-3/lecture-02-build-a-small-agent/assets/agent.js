@@ -80,7 +80,7 @@
     var part = !a ? -1 : idx <= 6 ? 0 : idx <= 8 ? 1 : 2;
     [].forEach.call(document.getElementById('seg').children, function (li, k) { li.className = !a ? '' : at === 'desk' || at === 'done' ? 'done' : k < part ? 'done' : k === part ? 'on' : ''; });
     document.getElementById('now').textContent = !a ? '' : at === 'desk' ? (a.name || 'My agent') : at === 'run' && CUR.t ? 'Try ' + CUR.t + ' of ' + a.tries : NAMES[at] || '';
-    var mine = document.getElementById('mine'); mine.hidden = !(DB.agents.length && VIEW !== 'home');
+    var mine = document.getElementById('mine'); mine.hidden = VIEW === 'home';
     var sideEl = document.getElementById('side'); sideEl.hidden = !a;
     if (!a) return;
     var box = at === 'reads' ? 'reads' : at === 'l0' ? 'does' : at === 'checks' ? 'checks' : at === 'stops' || at === 'stopped' ? 'stops' : CUR.live ? CUR.box : '';
@@ -160,15 +160,15 @@
   function dots(a) { return '<span class="dots">' + a.runs.map(function (r) { return '<i class="' + (r.verdict || '') + '" title="' + (r.verdict === 'use' ? 'used as it is' : r.verdict === 'change' ? 'changed' : 'not judged') + '"></i>'; }).join('') + '</span>'; }
   function scoreLine(a) { var s = G.score(a.runs); return s.judged ? 'Used as it is: <b>' + s.use + ' of ' + s.judged + '</b> ' + (s.judged === 1 ? 'run you judged' : 'runs you judged') : s.runs ? plural(s.runs, 'run') + ', none judged yet' : 'Not run yet'; }
   SCREEN.home = function () {
-    show('<p class="eyebrow">Module 3 · Lecture 2</p><h1>My agents</h1>' +
-      '<div class="opts">' + DB.agents.map(function (a) { return '<button type="button" class="opt" data-id="' + a.id + '"><b>' + e(a.name || 'My agent') + '</b><span>' + e(a.goal || 'No job written yet') + '</span><span class="sc">' + scoreLine(a) + ' ' + dots(a) + '</span></button>'; }).join('') + '</div>' +
+    show('<p class="eyebrow">Module 3 · Lecture 2</p><h1>My agents</h1>' + (DB.agents.length ? '' : '<p class="ctx">None on this device yet. Build one, or restore an agent.json you saved.</p>') +
+      '<div class="opts">' + DB.agents.map(function (a) { return '<button type="button" class="opt" data-id="' + a.id + '"><b>' + e(a.name || 'My agent') + '</b><span>' + e(a.goal || 'No goal written yet') + '</span><span class="sc">' + scoreLine(a) + ' ' + dots(a) + '</span></button>'; }).join('') + '</div>' +
       '<div class="row"><button type="button" class="btn go" id="newa">Build a new agent</button><button type="button" class="btn link" id="keys">' + (byKey() ? 'Messages travel with your Groq key' : 'You carry the messages by hand') + ' · change</button></div>' +
-      '<div class="row"><button type="button" class="btn link" id="bk">Download a backup of all my agents</button><label class="btn link">Restore a backup<input type="file" id="rs" accept=".json,application/json" hidden></label><span class="small" id="rsn"></span></div>');
+      '<div class="row"><button type="button" class="btn link" id="bk">Download a backup of all my agents</button><label class="btn link">Restore a backup or an agent.json<input type="file" id="rs" accept=".json,application/json" hidden></label><span class="small" id="rsn"></span></div>');
     [].forEach.call(stage.querySelectorAll('[data-id]'), function (b) { b.onclick = function () { DB.cur = b.getAttribute('data-id'); VIEW = 'agent'; save(); render(); }; });
     $('#newa').onclick = function () { if (!DB.mode) { VIEW = 'start'; render(); return; } VIEW = 'agent'; newAgent(); };
     $('#keys').onclick = function () { DB.cur = ''; VIEW = 'key'; render(); };
     $('#bk').onclick = function () { download('my-agents.json', JSON.stringify({ v: 1, agents: DB.agents }, null, 1), 'application/json'); };
-    $('#rs').onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result), list = d.agents || (d.goal ? [d] : []), have = {}; DB.agents.forEach(function (a) { have[a.id] = 1; }); var n = 0; list.forEach(function (a) { if (a && a.goal != null) { if (!a.id || have[a.id]) a.id = uid(); a.runs = a.runs || []; a.checks = a.checks || []; a.at = a.at || 'desk'; DB.agents.push(a); n++; } }); save(); render(); } catch (x) { $('#rsn').textContent = 'That file is not a backup from this page.'; } }; rd.readAsText(f); };
+    $('#rs').onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result), list = d.agents || (d.goal ? [d] : []), have = {}; DB.agents.forEach(function (a) { have[a.id] = 1; }); var n = 0; list.forEach(function (a) { if (a && a.goal != null) { if (!a.id || have[a.id]) a.id = uid(); a.runs = a.runs || []; a.checks = G.cleanChecks(a.checks || []); a.at = a.at || 'desk'; a.name = String(a.name || ''); a.goal = String(a.goal || ''); a.files = String(a.files || ''); a.gaps = String(a.gaps || ''); a.input = String(a.input || ''); a.starter = a.starter || 'own'; a.tries = [2, 3, 5].indexOf(+a.tries) >= 0 ? +a.tries : 3; a.tools = { date: !!(a.tools && a.tools.date), brain: !!(a.tools && a.tools.brain) }; a.l0 = a.l0 || null; a.ret = ''; a.made = a.made || G.today(); DB.agents.push(a); n++; } }); if (!n) throw new Error('none'); if (!DB.mode) DB.mode = 'hand'; save(); render(); } catch (x) { $('#rsn').textContent = 'That file is not an agent.json or a backup from this page.'; } }; rd.readAsText(f); };
   };
   function uid() { return Math.random().toString(36).slice(2, 10); }
   function newAgent() {
