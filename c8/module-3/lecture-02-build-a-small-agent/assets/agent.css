@@ -1,0 +1,63 @@
+/* Build your agent (Module 3, Lecture 2). Everything shared with Lecture 1 is in loop.css; this file is what the agent page adds.
+   Colours keep their meaning: green = you, purple = an LLM, amber = a rule, coral = the one thing to press. */
+.bar .now{margin-left:auto}.bar #mine{margin-left:6px;white-space:nowrap}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:0}
+.amber{color:var(--det-ink)}.violet{color:var(--llm-ink)}.green{color:var(--hum-ink)}
+.said{margin:0;padding:10px 14px;border-left:3px solid var(--hum);background:var(--hum-soft);border-radius:0 10px 10px 0;font-size:15.5px;color:var(--ink)}
+code{font:400 12.5px var(--mono);background:var(--bg2);border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+
+.opts.two{grid-template-columns:1fr}
+@media (min-width:640px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt.on{border-color:var(--hum);background:var(--hum-soft)}
+.opt.static{cursor:default}.opt.static:hover{border-color:var(--line2)}.opt.static .btn{align-self:flex-start;margin-top:4px}
+.opt .sc{font-size:13.5px;color:var(--ink3);display:flex;gap:8px;align-items:center;margin-top:4px}
+label.opt input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+label.opt .t{margin-top:8px;font:400 14px var(--mono)}
+label.opt .keep{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin-top:6px}
+label.opt a{color:var(--llm-ink)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:10px;height:10px;border-radius:3px;background:var(--line2)}.dots i.use{background:var(--hum)}.dots i.change{background:var(--coral)}
+
+textarea.t.tall{min-height:240px}textarea.t.short{min-height:70px;font:400 15px/1.45 var(--sans)}
+select.t{border:1.5px solid var(--line2);border-radius:12px;background:var(--card);padding:11px 12px;font-size:15px;max-width:100%}
+.add{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.add.r{border-left-color:var(--det)}.add.l{border-left-color:var(--llm)}
+.add b{font-size:15px}.add .row{flex-wrap:nowrap}.add .row .t{flex:1;min-width:0}.add #rt{flex:0 1 auto}.add #rv{flex:1 1 90px}
+@media (max-width:560px){.add .row{flex-wrap:wrap}}
+.cks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cks li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14.5px;animation:in .3s var(--e-out) both}
+.cks i{font:500 11px var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.04em}
+.cks .r i{color:var(--det-ink)}.cks .l i{color:var(--llm-ink)}
+.cks em{font:500 11px var(--mono);font-style:normal;color:var(--ink3);border:1px dashed var(--line2);border-radius:99px;padding:1px 7px;white-space:nowrap}
+.cks .x{border:0;background:none;font-size:20px;line-height:1;color:var(--ink3);cursor:pointer;padding:0 4px}.cks .x:hover{color:var(--coral-ink)}
+.pagecard .cks li{border:0;padding:2px 0;background:none;grid-template-columns:84px 1fr}
+.map.pagecard div{grid-template-columns:96px 1fr auto}.map.pagecard span{overflow-wrap:anywhere;min-width:0}
+
+.fold.tools .in{padding:0 16px 14px;display:flex;flex-direction:column;gap:10px}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}.tick input{width:18px;height:18px;margin-top:2px;accent-color:var(--llm);flex:none}
+
+.hand{background:var(--card);border:1.5px solid var(--hum);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;animation:in .3s var(--e-out) both}
+.hand .hl{margin:0;font-weight:600;font-size:16px}
+.work{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;animation:in .35s var(--e-out) both}
+.work pre{margin:0;font:400 15px/1.55 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.res li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;font-size:14.5px}
+.res .chip{white-space:nowrap}.res .chip.wait{color:var(--ink3)}
+.res em{display:block;font-style:normal;font-size:13.5px;color:var(--coral-ink)}
+#live{display:flex;flex-direction:column;gap:10px}
+
+.prop{display:grid;grid-template-columns:22px 1fr;gap:12px;background:var(--card);border:1.5px solid var(--line2);border-radius:14px;padding:14px 16px;margin-top:10px;animation:in .35s var(--e-out) both}
+.prop input[type=checkbox]{width:20px;height:20px;margin-top:2px}
+.prop.g{border-color:var(--hum)}.prop.g input{accent-color:var(--hum)}.prop.l{border-color:var(--llm)}.prop.l input{accent-color:var(--llm)}
+.prop span{display:flex;flex-direction:column;gap:6px;min-width:0}
+.prop i{font:500 11.5px var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.04em}
+.prop.g i{color:var(--hum-ink)}.prop.l i{color:var(--llm-ink)}
+.back.wb{border-style:dotted}.back.wb.on{border-color:var(--hum);color:var(--hum-ink);background:var(--hum-soft)}
+.who .btn.link{padding:0 2px;font-size:13px}
+.sat .dots{margin-left:6px}
+.runs{display:grid;gap:6px}.runs summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.runs summary b{font:700 13px var(--mono)}
+.card .small{margin:0}
+.bars div.end2 u b{background:var(--det)}
+.judged{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.judged span{border-radius:16px;padding:16px 18px;font-size:15px;color:var(--ink2)}.judged b{display:block;font:700 44px/1 var(--sans);color:var(--ink)}
+.judged .u{background:var(--hum-soft)}.judged .c{background:var(--coral-soft)}

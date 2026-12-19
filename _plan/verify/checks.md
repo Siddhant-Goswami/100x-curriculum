@@ -96,3 +96,18 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - press "Start try 1"
 - see "Try 1 of 3. Copy this and paste it into a new chat."
 - see "Copy the message"
+
+## A learner builds an agent by hand and gets to the first message (19 Dec)
+- open /c8/module-3/lecture-02-build-a-small-agent/build?new
+- press "By hand, in any free chat"
+- press "Start"
+- press "Reply to an email"
+- press "I have nothing to paste right now: use a sample"
+- press "Continue"
+- press "Ask once"
+- see "Paste this into a new chat."
+- see "Copy the message"
+
+## The room page for the agent build opens (19 Dec)
+- open /c8/module-3/lecture-02-build-a-small-agent/room
+- see "Where the room is"

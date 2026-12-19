@@ -1,10 +1,12 @@
-/* The server behind the Module 3, Lecture 1 live build (/c8/module-3/lecture-01-write-any-job-as-a-loop/build).
+/* The server behind the Module 3 live builds: Lecture 1 (/loop, room 'l1') and Lecture 2 (/agent, room 'l2').
 
      POST /api/loop  {op:'ask', messages:[{role, content}]}   -> {text, ms}   one message to the LLM (reasoning effort low, so a free key lasts)
      POST /api/loop  {op:'step', id, step}                    -> {ok}         this browser reached that step of the build
      POST /api/loop  {op:'stop', id, stop:'D'|'T'|'M'}        -> {ok}         how this browser's by-hand run stopped
      POST /api/loop  {op:'forget', id}                        -> {ok}         drop this id from every count (test runs)
+     POST /api/loop  {op:'judge', id, v:'use'|'change'}       -> {ok}         this browser's verdict on its last run (room 'l2')
      GET  /api/loop                                           -> {steps:[n...], stops:{D,T,M}, at}   counts for the room page
+     step, stop, judge, forget and GET take room:'l2' (GET: ?room=l2) for the Lecture 2 page. No room means Lecture 1.
 
    The loop itself runs in the page (assets/loop-core.js). 'ask' only carries one message to Groq and the reply back,
    so "without you" is the same loop with this call in place of copy and paste.
@@ -15,8 +17,11 @@
 const GROQ = process.env.GROQ_URL || 'https://api.groq.com/openai/v1/chat/completions';
 const MODEL = 'openai/gpt-oss-120b';
 const KEY_RE = /^gsk_[A-Za-z0-9]{20,}$/;
-const MAX = { messages: 9, content: 24000 };
-export const STEPS = 9;   /* 1 job, 2 reads, 3 checks, 4 stops, 5 try 1, 6 first verdict, 7 stopped, 8 wrote back, 9 kept the page */
+const MAX = { messages: 15, content: 24000 };
+export const STEPS = 9;   /* Lecture 1: 1 job, 2 reads, 3 checks, 4 stops, 5 try 1, 6 first verdict, 7 stopped, 8 wrote back, 9 kept the page */
+/* Lecture 2: 1 picked a task, 2 got one answer, 3 gave it files, 4 wrote a check, 5 started the loop, 6 it stopped, 7 judged it, 8 kept a gap or a check, 9 ran again, 10 kept the agent */
+const ROOMS = { l1: { pre: 'loop:m3l1b:', steps: STEPS }, l2: { pre: 'loop:m3l2:', steps: 10 } };
+const VERDICTS = ['use', 'change'];
 const R_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const R_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -25,7 +30,6 @@ const HEAD = {
   'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, x-groq-key'
 };
 const reply = (status, body, extra) => new Response(JSON.stringify(body), { status, headers: Object.assign({}, HEAD, extra || {}) });
-const k = part => 'loop:m3l1b:' + part;
 
 async function redis(cmds) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3000);
@@ -74,9 +78,12 @@ export async function handle(request) {
   try {
     if (request.method === 'GET') {
       if (!R_URL || !R_TOKEN) return reply(503, { error: 'no_store', message: 'Counting is not set up.' });
-      const cmds = Array.from({ length: STEPS }, (_, n) => ['SCARD', k('s:' + (n + 1))]).concat(['D', 'T', 'M'].map(s => ['SCARD', k('stop:' + s)]));
+      const room = ROOMS[new URL(request.url, 'http://x').searchParams.get('room') || 'l1'];
+      if (!room) return reply(400, { error: 'bad_request', message: 'Unknown room.' });
+      const N = room.steps, k = part => room.pre + part;
+      const cmds = Array.from({ length: N }, (_, n) => ['SCARD', k('s:' + (n + 1))]).concat(['D', 'T', 'M'].map(s => ['SCARD', k('stop:' + s)]), VERDICTS.map(v => ['SCARD', k('judge:' + v)]));
       const r = await redis(cmds);
-      return reply(200, { steps: r.slice(0, STEPS), stops: { D: r[STEPS], T: r[STEPS + 1], M: r[STEPS + 2] }, at: Date.now() });
+      return reply(200, { steps: r.slice(0, N), stops: { D: r[N], T: r[N + 1], M: r[N + 2] }, judged: { use: r[N + 3], change: r[N + 4] }, at: Date.now() });
     }
     if (request.method !== 'POST') return reply(405, { error: 'post_only', message: 'Send a POST.' });
     let b;
@@ -89,18 +96,24 @@ export async function handle(request) {
       if (!messages) return reply(400, { error: 'bad_request', message: 'The message is missing or too long.' });
       return await ask(key, messages);
     }
-    if (op === 'step' || op === 'stop' || op === 'forget') {
+    if (op === 'step' || op === 'stop' || op === 'judge' || op === 'forget') {
       if (typeof b.id !== 'string' || !/^[a-z0-9]{6,40}$/i.test(b.id)) return reply(400, { error: 'bad_request', message: 'Bad id.' });
+      const room = ROOMS[b.room == null ? 'l1' : b.room];
+      if (!room) return reply(400, { error: 'bad_request', message: 'Unknown room.' });
+      const STEPS = room.steps, k = part => room.pre + part;
       const n = Math.floor(+b.step);
       if (op === 'step' && !(n >= 1 && n <= STEPS)) return reply(400, { error: 'bad_request', message: 'Unknown step.' });
+      if (op === 'judge' && VERDICTS.indexOf(b.v) < 0) return reply(400, { error: 'bad_request', message: 'Unknown verdict.' });
       if (op === 'stop' && ['D', 'T', 'M'].indexOf(b.stop) < 0) return reply(400, { error: 'bad_request', message: 'Unknown stop.' });
       if (!R_URL || !R_TOKEN) return reply(200, { ok: false });
       if (op === 'step') {
         await redis([['SADD', k('s:' + n), b.id]]);
       } else if (op === 'stop') {
         await redis(['D', 'T', 'M'].map(s => [s === b.stop ? 'SADD' : 'SREM', k('stop:' + s), b.id]));
+      } else if (op === 'judge') {
+        await redis(VERDICTS.map(v => [v === b.v ? 'SADD' : 'SREM', k('judge:' + v), b.id]));
       } else {
-        await redis(Array.from({ length: STEPS }, (_, n) => ['SREM', k('s:' + (n + 1)), b.id]).concat(['D', 'T', 'M'].map(s => ['SREM', k('stop:' + s), b.id])));
+        await redis(Array.from({ length: STEPS }, (_, n) => ['SREM', k('s:' + (n + 1)), b.id]).concat(['D', 'T', 'M'].map(s => ['SREM', k('stop:' + s), b.id]), VERDICTS.map(v => ['SREM', k('judge:' + v), b.id])));
       }
       return reply(200, { ok: true });
     }

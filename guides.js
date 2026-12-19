@@ -171,6 +171,7 @@ var GUIDE_LINKS = {
   l16Notes: '/c8/module-2/lecture-16-deriving-harness-engineering/notes',
   m1Notes: '/c8/module-3/lecture-01-write-any-job-as-a-loop/notes',  /* Module 3, Lecture 1 (Fri 18 Dec 2026): post-read notes in the instructor's voice, four sketches */
   m1Build: '/c8/module-3/lecture-01-write-any-job-as-a-loop/build',  /* the live build page, also at /loop */
+  m2Build: '/c8/module-3/lecture-02-build-a-small-agent/build',  /* Module 3, Lecture 2 (Sat 19 Dec 2026): the agent a learner builds on a task from their own job and keeps, also at /agent */
   bridgeNotes: '/c8/module-2/bridge-to-module-3/notes',  /* post-read of the Sat 12 Dec bridge lecture, the instructor's own copy, whiteboard inline */
   l11Checklist: '/c8/module-2/checklist/',  /* Before Lecture 11: everything from the probabilistic half so far, as ticks */
   groqPlay: 'https://console.groq.com/playground',
@@ -913,6 +914,11 @@ GUIDES.L16 = { all: {
 /* Module 3, Lecture 1 (Fri 18 Dec 2026, both tracks): the notes and the live build page. */
 GUIDES.M1 = { all: {
   hub: {link:'m1Notes', title:'Open the Lecture 1 notes', sub:'From prompts to the loop, with the whiteboard', more:[['m1Build','Build your loop']]}
+}};
+
+/* Module 3, Lecture 2 (Sat 19 Dec 2026, both tracks): the live build page. The notes follow the lecture. */
+GUIDES.M2 = { all: {
+  hub: {link:'m2Build', title:'Build your agent', sub:'One task from your job, as a loop you run, judge and keep'}
 }};
 
 GUIDES.A2 = { all: {

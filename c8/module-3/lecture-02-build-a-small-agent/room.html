@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The room | Build your agent | 100xEngineers</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/loop.css?v=1">
+<link rel="stylesheet" href="assets/agent.css?v=1">
+</head>
+<body>
+<div class="room">
+  <div><span class="where">C8 · Module 3 · Lecture 2 · for the instructor</span><h1>Where the room is</h1></div>
+  <p class="ctx" id="top">Counting …</p>
+  <div class="bars" id="bars"></div>
+  <div class="dtm" id="dtm"></div>
+  <div class="judged" id="judged"></div>
+  <div class="row"><button class="btn" id="go">Refresh</button><span class="small" id="at"></span></div>
+  <p class="small">One count per browser. Nothing a learner types is counted or stored. Press R to refresh. It also refreshes by itself every 20 seconds.</p>
+</div>
+<script>
+var NAMES = [['Picked a task', ''], ['Got one answer', ''], ['Gave it files', ''], ['Wrote a check', ''], ['Started the loop', 'run'], ['It stopped', 'run'], ['Judged the work', 'end'], ['Kept a gap or a check', 'end'], ['Ran it again', 'end'], ['Opened its desk', 'end2']];
+function draw(d) {
+  var max = Math.max.apply(null, d.steps.concat([1]));
+  document.getElementById('top').innerHTML = '<b>' + d.steps[0] + '</b> picked a task. <b>' + d.steps[5] + '</b> ran their agent until it stopped. <b>' + d.steps[7] + '</b> wrote something back.';
+  document.getElementById('bars').innerHTML = NAMES.map(function (n, k) { return '<div class="' + n[1] + '"><span>' + (k + 1) + '. ' + n[0] + '</span><u><b style="width:' + (100 * d.steps[k] / max) + '%"></b></u><em>' + d.steps[k] + '</em></div>'; }).join('');
+  document.getElementById('dtm').innerHTML = '<span class="d"><b>' + d.stops.D + '</b>D · done</span><span class="t"><b>' + d.stops.T + '</b>T · tries used</span><span class="m"><b>' + d.stops.M + '</b>M · it asked me</span>';
+  var j = d.judged || { use: 0, change: 0 };
+  document.getElementById('judged').innerHTML = '<span class="u"><b>' + j.use + '</b>would use the last run as it is</span><span class="c"><b>' + j.change + '</b>would change it</span>';
+  document.getElementById('at').textContent = 'As of ' + new Date(d.at).toLocaleTimeString();
+}
+function load() { fetch('/api/loop?room=l2').then(function (r) { return r.json(); }).then(function (d) { if (d.steps) draw(d); else document.getElementById('top').textContent = d.message || 'No counts yet.'; }, function () { document.getElementById('top').textContent = 'Could not reach the counts. Press Refresh.'; }); }
+document.getElementById('go').onclick = load;
+addEventListener('keydown', function (e) { if (e.key === 'r' || e.key === 'R') load(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+setInterval(function () { if (!document.hidden) load(); }, 20000);
+load();
+</script>
+</body>
+</html>
