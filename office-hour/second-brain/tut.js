@@ -6,7 +6,12 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var KEY = 'sb.tutorial.1';
+  /* another page can reuse this file: body[data-tut-key] names its own saved progress, body[data-end-href] and
+     body[data-end-label] set the last step's button (an empty data-end-href hides it) */
+  var BODY = document.body;
+  var KEY = BODY.getAttribute('data-tut-key') || 'sb.tutorial.1';
+  var END = BODY.hasAttribute('data-end-href') ? BODY.getAttribute('data-end-href') : '/me-md';
+  var ENDLAB = BODY.getAttribute('data-end-label') || 'Write your me.md';
   var st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   if (!Array.isArray(st.found)) st.found = [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -136,7 +141,8 @@
     mid.textContent = n ? n + ' of ' + total : 'Steps';
     var nx = steps[cur + 1], card = $('figure.try', s);
     next.classList.remove('task', 'nudge'); next.removeAttribute('data-href');
-    if (!nx) { next.classList.add('pri', 'task'); next.setAttribute('data-href', '/me-md'); next.innerHTML = '<span class="nt">Write your me.md</span> →'; return; }
+    next.hidden = !nx && !END;
+    if (!nx) { if (END) { next.classList.add('pri', 'task'); next.setAttribute('data-href', END); next.innerHTML = '<span class="nt">' + esc(ENDLAB) + '</span> →'; } return; }
     next.innerHTML = '<span class="nt">' + (cur === 0 ? 'Start step 1' : 'Next: ' + esc(nx.getAttribute('data-short') || nx.getAttribute('data-t'))) + '</span> →';
     next.classList.toggle('pri', cur === 0 || !card || card.classList.contains('won') || card.classList.contains('done'));
   }

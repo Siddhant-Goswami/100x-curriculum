@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teach Claude your job: a 100x crash course</title>
+<meta name="description" content="Ten steps you do, not read. Take one task you do every week and turn it into a Claude skill and plugin that checks its own work and gets better each time you use it.">
+<meta property="og:title" content="Teach Claude your job: a 100x crash course">
+<meta property="og:description" content="Ten steps you do, not read. One weekly task becomes a Claude skill and plugin that checks its own work and gets better each time.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#F4F3EF">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/office-hour/second-brain/tut.css?v=3">
+<link rel="stylesheet" href="/claude-crash-course/cc.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" media="print" onload="this.media='all'">
+<script src="/analytics.js"></script>
+</head>
+<body data-page="claude-crash-course" data-tut-key="cc.course.1" data-end-href="">
+
+<header class="top"><div class="in">
+  <a class="brand" href="/claude-crash-course/">100x<b>E</b></a>
+  <span class="crumb">Crash course: Claude</span>
+</div></header>
+<main>
+<script>document.documentElement.className += ' js';</script>
+<div class="where" hidden>
+  <div class="row"><span class="meta"></span><button class="tocb" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Steps</button></div>
+  <div class="segs"></div>
+</div>
+
+<section class="step" id="start" data-t="Start">
+  <p class="kickline">100x crash course · <span data-total-steps>11</span> steps · about <span data-total-min>30</span> min</p>
+  <h1>Teach Claude your job</h1>
+  <p class="lede">Pick <b>one task you do every week</b>. In ten steps it becomes something Claude does your way, checks on its own, and gets better every time you use it.</p>
+  <figure class="sketch">
+    <svg class="wb" viewBox="0 0 640 176" role="img" aria-label="Four moves: see how you check it, say how you judge, save it in a file, scale it.">
+      <defs><marker id="ah0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M2 1.5L8 5L2 8.5"/></marker></defs>
+      <g class="ln">
+        <rect class="f-card" x="10" y="30" width="130" height="78" rx="12"/><rect class="f-prob" x="173" y="30" width="130" height="78" rx="12"/>
+        <rect class="f-det" x="336" y="30" width="130" height="78" rx="12"/><rect class="f-hum" x="499" y="30" width="130" height="78" rx="12"/>
+        <path class="arw" marker-end="url(#ah0)" d="M144 69H168"/><path class="arw" marker-end="url(#ah0)" d="M307 69H331"/><path class="arw" marker-end="url(#ah0)" d="M470 69H494"/>
+      </g>
+      <g class="tx">
+        <text class="m" x="75" y="66">See it</text><text class="xs" x="75" y="92">how you check</text>
+        <text class="m c-prob" x="238" y="66">Say it</text><text class="xs" x="238" y="92">how you judge</text>
+        <text class="m c-det" x="401" y="66">Save it</text><text class="xs" x="401" y="92">in a file</text>
+        <text class="m c-hum" x="564" y="66">Scale it</text><text class="xs" x="564" y="92">it improves</text>
+        <text class="xs" x="75" y="140">steps 1, 2</text><text class="xs" x="238" y="140">steps 3, 4</text><text class="xs" x="401" y="140">steps 5 to 7</text><text class="xs" x="564" y="140">steps 8 to 10</text>
+      </g>
+    </svg>
+  </figure>
+  <p class="why-line">Our example failed three tries in a row. Then one line went into a file, and the same Claude passed on <b>try 1</b>.</p>
+  <p class="howto"><b>How each step works:</b> try it on our example, see what you found, then do it with your own task.</p>
+  <p class="howto"><b>The example:</b> a product manager's Friday update to her VP. Every Claude reply here is real, word for word.</p>
+  <p class="howto"><b>You need:</b> a Claude account (free works for most steps) and one task you do every week.</p>
+  <div class="resume" id="resume" hidden></div>
+  <div class="lessons">
+    <p class="lp">First principles <span>see it</span></p>
+    <ol>
+      <li data-id="s1"><a href="#s1"><i class="dot"></i><span class="n">1</span><span class="t"><b>Ask once, with nothing</b><small>See what Claude has to guess.</small></span><span class="m">2 min</span></a></li>
+      <li data-id="s2"><a href="#s2"><i class="dot"></i><span class="n">2</span><span class="t"><b>Sort your week</b><small>By how you would check each task.</small></span><span class="m">3 min</span></a></li>
+    </ol>
+    <p class="lp">Convert your expertise <span>say it</span></p>
+    <ol>
+      <li data-id="s3"><a href="#s3"><i class="dot"></i><span class="n">3</span><span class="t"><b>Write down what good looks like</b><small>Checks a stranger could apply.</small></span><span class="m">4 min</span></a></li>
+      <li data-id="s4"><a href="#s4"><i class="dot"></i><span class="n">4</span><span class="t"><b>Run it as a loop</b><small>Goal, checks, and when to stop.</small></span><span class="m">4 min</span></a></li>
+    </ol>
+    <p class="lp">Codify it <span>save it</span></p>
+    <ol>
+      <li data-id="s5"><a href="#s5"><i class="dot"></i><span class="n">5</span><span class="t"><b>Save it as a skill</b><small>Build the file right here.</small></span><span class="m">4 min</span></a></li>
+      <li data-id="s6"><a href="#s6"><i class="dot"></i><span class="n">6</span><span class="t"><b>Give it reach</b><small>Connect the apps your work lives in.</small></span><span class="m">3 min</span></a></li>
+      <li data-id="s7"><a href="#s7"><i class="dot"></i><span class="n">7</span><span class="t"><b>Bundle it into a plugin</b><small>One thing anyone can install.</small></span><span class="m">3 min</span></a></li>
+    </ol>
+    <p class="lp">Scale it <span>it improves</span></p>
+    <ol>
+      <li data-id="s8"><a href="#s8"><i class="dot"></i><span class="n">8</span><span class="t"><b>Turn every miss into one line</b><small>The loop that improves itself.</small></span><span class="m">3 min</span></a></li>
+      <li data-id="s9"><a href="#s9"><i class="dot"></i><span class="n">9</span><span class="t"><b>Test before you trust</b><small>Three saved cases.</small></span><span class="m">2 min</span></a></li>
+      <li data-id="s10"><a href="#s10"><i class="dot"></i><span class="n">10</span><span class="t"><b>Do it again</b><small>The next task, and your team's.</small></span><span class="m">2 min</span></a></li>
+      <li data-id="check"><a href="#check"><i class="dot"></i><span class="n">11</span><span class="t"><b>Check yourself</b><small>Four questions.</small></span><span class="m">1 min</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="step" id="s1" data-n="1" data-part="First principles" data-t="Ask once, with nothing" data-short="Ask once" data-min="2">
+  <h2 class="st">Ask once, with nothing</h2>
+  <p class="lede">Start the way everyone starts: one line, no files. Watch what Claude does with it.</p>
+  <figure class="try" id="tryBare">
+    <figcaption>Guess first. I typed one line. What comes back?</figcaption>
+    <p class="note">Pick one.</p>
+    <div class="chat"><div class="msg me"><span class="who">Me, in a new chat</span>Write the Friday update I send my VP.</div></div>
+    <div class="opts" data-name="bare">
+      <button class="opt" type="button" data-say="It can't be. Claude has never seen her week.">A finished update, ready to send</button>
+      <button class="opt" type="button" data-right data-say="Right. 214 words, and none of them about her week.">A template full of blanks, and questions</button>
+      <button class="opt" type="button" data-say="It tried. It wrote 214 words.">A refusal</button>
+    </div>
+    <div class="chat" id="bareChat" data-play>
+      <div class="msg ai wide" data-think="1300"><span class="who">Claude, the start of its reply</span><p>I don't have your work details for this week, so I can't write the real update yet. Here's a draft structure you can fill in, or paste in your raw notes (wins, metrics, blockers, next steps) and I'll turn them into a finished version.</p>
+<p><b>Highlights</b><br>- [Top win or milestone, with the outcome or metric]<br>- [Second win, with its impact]</p>
+<p><b>Asks / decisions needed</b><br>- [Specific ask, who it's from, and by when]</p></div>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <div class="tiles"><div class="tile"><small>Words it wrote</small><b>214</b></div><div class="tile"><small>About her week</small><b>0</b></div></div>
+      <p>So I pasted her notes for the week and asked again. This time: <b>277 words</b>, every fact right. It opened with "Hi [VP name]", and put the decision she needs in the third block.</p>
+      <p>Anita, her VP, reads two lines and stops. Claude had no way to know that.</p>
+      <p class="pull"><small>Principle 1</small>Claude knows only what is on the page. The rest it has to guess.</p>
+    </div>
+    <p class="lockrow">This opens after your guess. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn</p>
+    <p>Pick one task you do every week that turns one thing into another: notes into an update, a call into a follow-up, numbers into a report.</p>
+    <label class="mine" data-nolabel><span>My task (kept on this device, used in the prompts ahead)</span><input type="text" data-bind="task" placeholder="Turn my week's notes into the Friday update for my manager" autocomplete="off"></label>
+    <p>Ask Claude for it in one line, with nothing else. Keep the reply. You will compare it at the end.</p>
+  </aside>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="step" id="s2" data-n="2" data-part="First principles" data-t="Sort your week" data-short="Sort your week" data-min="3">
+  <h2 class="st">Sort your week by how you'd check it</h2>
+  <p class="lede">Before you hand over any task, ask one thing: <b>how would I know it was done right?</b></p>
+  <p class="legend"><span class="r"><i></i>By rule</span><span class="j"><i></i>By judgment</span><span class="y"><i></i>Only you</span></p>
+  <figure class="try" id="trySort">
+    <figcaption>Six tasks from the product manager's week. How would you check each one?</figcaption>
+    <p class="note">Pick a way to check for each task.</p>
+    <div class="sorter" id="sort1" data-bins="rule:By rule|judgment:By judgment|you:Only you">
+      <div class="srow" data-a="rule" data-say="A count is right or wrong. Anyone can check it, and so can code."><p class="t">Turn the signup sheet into a count per day</p></div>
+      <div class="srow" data-a="judgment" data-say="No rule says it's good. She knows when she reads it, and that can be written down."><p class="t">Turn the week's notes into the Friday update</p></div>
+      <div class="srow" data-a="you" data-say="Nobody can say today whether it was right. It stays with her."><p class="t">Decide whether to cut step 3 or test it</p></div>
+      <div class="srow" data-a="rule" data-say="The name follows the pattern or it doesn't."><p class="t">Rename 30 files as date, client, topic</p></div>
+      <div class="srow" data-a="judgment" data-say="A good follow-up is a matter of judgment. Hers can be captured."><p class="t">Turn customer call notes into a follow-up email</p></div>
+      <div class="srow" data-a="you" data-say="No check exists for this one yet. It stays with her."><p class="t">Choose which of three candidates to hire</p></div>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p><b>By rule:</b> hand it over today. <b>By judgment:</b> write down how you judge first, then hand it over. That is steps 3 and 4. <b>Only you:</b> it stays yours.</p>
+      <p class="pull"><small>Principle 2</small>If you can say how you would check it, you can hand it over.</p>
+    </div>
+    <p class="lockrow">This opens when all six are sorted. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn</p>
+    <p>Paste this into Claude and sort your own week. Then keep one <b>by judgment</b> task for the rest of this page.</p>
+    <details class="pr" data-at="sort"><summary><span class="lab">The prompt</span><button class="cp" type="button">Copy</button></summary><pre>Help me sort my work week.
+
+Ask me what I do in a normal week, one question at a time, until we have about ten tasks. Write each one as "turn X into Y".
+
+Then put each task in one of three groups:
+- By rule: anyone could check it with a rule or a count.
+- By judgment: I know good work when I see it, but no rule says so.
+- Only me: nobody could say today whether it was done right.
+
+Show the three groups as a table. Do not do any of the tasks.</pre></details>
+    <label class="mine" data-nolabel><span>My task for this page (change it if you found a better one)</span><input type="text" data-bind="task" placeholder="Turn my week's notes into the Friday update for my manager" autocomplete="off"></label>
+    <p class="src">For your whole job, picked from a list: <a href="/c8/delegation-framework/">the 100x Delegation Framework</a>.</p>
+  </aside>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="step" id="s3" data-n="3" data-part="Convert your expertise" data-t="Write down what good looks like" data-short="What good looks like" data-min="4">
+  <h2 class="st">Write down what good looks like</h2>
+  <p class="lede">You judge this task in seconds. Claude can't see how. Turn it into <b>checks</b> that someone else could apply.</p>
+  <figure class="try" id="tryChecks">
+    <figcaption>Six checks for the Friday update. Pick the three a stranger could apply.</figcaption>
+    <p class="note">Pick three, then check.</p>
+    <div class="saves" id="pick1" data-need="3">
+      <button class="save" type="button"><span class="t">Sounds professional</span></button>
+      <button class="save" type="button" data-right data-tag="rule"><span class="t">At most 90 words</span></button>
+      <button class="save" type="button"><span class="t">Clear and concise</span></button>
+      <button class="save" type="button" data-right data-tag="judgment"><span class="t">Could Anita make the decision from the update alone, without asking me anything?</span></button>
+      <button class="save" type="button"><span class="t">Good structure</span></button>
+      <button class="save" type="button" data-right data-tag="judgment"><span class="t">For everything that is stuck, does it name who has to move next?</span></button>
+    </div>
+    <div class="go"><button class="btn" type="button" id="pick1go" disabled>Pick three</button></div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>"Professional" means something different to every reader. The three you kept give the same answer whoever applies them.</p>
+      <p>One is <b>by rule</b>: you count it. Two are <b>by judgment</b>: a yes or no question that a second reader can answer.</p>
+      <p>She also wrote down how she judges, in her own words:</p>
+      <div class="file tall"><div class="fh">how I judge this task</div><pre>The person who reads this: Anita, my VP. She reads the first two lines and stops.
+
+- Good work always puts the decision I need in the first two lines.
+- I never bury a decision under a list of what I did.
+- I say what each option costs, so she can decide without asking me back.
+- I leave out anything that does not change what she does or knows, like a sick day.</pre></div>
+      <p class="pull"><small>Principle 3</small>A check is good when a stranger could apply it and get your answer.</p>
+    </div>
+    <p class="lockrow">This opens when you pick the right three. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn <span>about 5 questions</span></p>
+    <p>Let Claude interview you. You talk, it writes your judgment down.</p>
+    <details class="pr" data-at="checks"><summary><span class="lab">The prompt</span><button class="cp" type="button">Copy</button></summary><pre>I do this task every week: <span class="fill" data-fill="task" data-ph="[your task]"></span>
+
+Do not do the task yet. Ask me up to five questions, one at a time, to find out: who reads the result, what they do with it, and what makes me say "this one is good" or "this one is not".
+
+Then write, in my own words:
+1. How I judge this task: five lines or fewer.
+2. One check by rule: something you can count.
+3. Two checks by judgment: each a yes or no question a stranger could answer.</pre></details>
+    <p>Keep what it writes. You need it in the next two steps.</p>
+  </aside>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="step" id="s4" data-n="4" data-part="Convert your expertise" data-t="Run it as a loop" data-short="Run the loop" data-min="4">
+  <h2 class="st">Run it as a loop</h2>
+  <p class="lede">Now Claude has a goal, your checks, and a rule for when to stop. It writes, the checks answer, and it goes again with the reason.</p>
+  <figure class="try" id="tryLoop">
+    <figcaption>Run the loop on her week. Watch what the checks say.</figcaption>
+    <p class="note">Press the button to run try 1.</p>
+    <div class="card3">
+      <div><small>Goal</small><span>From one week of rough notes, write the Friday update she would send her VP.</span></div>
+      <div><small>Checks</small><ul><li>At most 90 words, counted by code</li><li>Could Anita decide from the update alone?</li><li>Is everyone who is stuck told who moves next?</li></ul></div>
+      <div><small>Stop</small><span>All checks say yes, or 3 tries used, or it has to ask me.</span></div>
+    </div>
+    <div class="tries" id="tries"></div>
+    <div class="go"><button class="btn" type="button" id="runBtn">Run try 1</button></div>
+    <div id="loopQ" hidden>
+      <div class="q"><p>Three tries used. What would fix it?</p>
+        <div class="opts" data-name="loopfix">
+          <button class="opt" type="button" data-say="The check said no three times for the same reason. A fourth try would guess again.">Give it more tries</button>
+          <button class="opt" type="button" data-right data-say="Yes. It is not in her notes. Only she knows it.">Tell it how long the test runs</button>
+          <button class="opt" type="button" data-say="No model knows a fact that is not on the page.">Use a smarter model</button>
+        </div>
+        <p class="note"></p>
+      </div>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>It stopped on <b>tries used</b>. The second reader said no three times for one reason: nobody said how long the test runs.</p>
+      <p>The check did its job. It showed you what was missing before Anita had to ask.</p>
+      <figure class="sketch">
+        <svg class="wb" viewBox="0 0 640 210" role="img" aria-label="The loop: Claude does the job, the checks answer, on a no it goes again with the reason, and it stops when done, when tries are used, or when it has to ask you.">
+          <defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M2 1.5L8 5L2 8.5"/></marker></defs>
+          <g class="ln">
+            <rect class="f-prob" x="20" y="24" width="150" height="66" rx="12"/><rect class="f-det" x="245" y="24" width="150" height="66" rx="12"/><rect class="f-hum" x="470" y="24" width="150" height="66" rx="12"/>
+            <path class="arw" marker-end="url(#ah4)" d="M176 57H238"/><path class="arw" marker-end="url(#ah4)" d="M401 57H463"/>
+            <path class="arw" marker-end="url(#ah4)" d="M320 96C320 170 95 170 95 98"/>
+          </g>
+          <g class="tx">
+            <text class="s c-prob" x="95" y="54">Claude does it</text><text class="xs" x="95" y="77">one try</text>
+            <text class="s c-det" x="320" y="54">checks answer</text><text class="xs" x="320" y="77">yes or no, and why</text>
+            <text class="s c-hum" x="545" y="54">stop</text><text class="xs" x="545" y="77">done · tries · asks you</text>
+            <text class="xs" x="208" y="190">no: go again with the reason</text>
+          </g>
+        </svg>
+      </figure>
+      <p>A goal, checks and a stop rule make a <b>loop</b>. Claude working in a loop like this, with your files, is what people call an <b>agent</b>.</p>
+      <p class="pull"><small>Principle 4</small>More tries can't fix a missing fact. Read why the check said no.</p>
+    </div>
+    <p class="lockrow">This opens when the loop stops. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn</p>
+    <p>New chat. Paste this with what Claude wrote for you in step 3, and one real input from this week.</p>
+    <details class="pr" data-at="loop"><summary><span class="lab">The prompt</span><button class="cp" type="button">Copy</button></summary><pre>Run this task as a loop.
+
+Goal: <span class="fill" data-fill="task" data-ph="[your task]"></span>
+
+How I judge this task:
+[paste your lines from step 3]
+
+Checks:
+[paste your three checks from step 3]
+
+This week's input:
+[paste it]
+
+How to run:
+1. Do the job. Write the work and nothing else.
+2. Check the work. One line per check: check | yes or no | why, in a few words. For a rule, count. Do not estimate. Be strict: not sure means no.
+3. If a check said no, go again and fix only that.
+4. Stop when every check says yes, or after 3 tries, or the moment you would have to guess something only I know. Then do not write. Ask me in one line.
+
+Show every try and every answer. Then ask me: would you use this as it is?</pre></details>
+    <p>If you would not use it as it is, say what you would change. That sentence is your next check.</p>
+  </aside>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="step" id="s5" data-n="5" data-part="Codify it" data-t="Save it as a skill" data-short="Save it as a skill" data-min="4">
+  <h2 class="st">Save it as a skill</h2>
+  <p class="lede">Your way of doing this task lives in one chat. A <b>skill</b> is a small file that keeps it. Claude opens the file whenever the task comes up.</p>
+  <figure class="try" id="trySkill">
+    <figcaption>Claude reads only a skill's name and description to decide when to open it. Which description gets this skill used?</figcaption>
+    <p class="note">Pick one.</p>
+    <div class="opts" data-name="desc">
+      <button class="opt" type="button" data-say="It says what the skill is, not when to use it.">Friday update skill.</button>
+      <button class="opt" type="button" data-right data-say="Yes. It names the situations she will be in, in the words she will use.">Write my Friday update. Use when I paste a week of notes, or ask for a weekly update, a status update or a Friday update for my VP.</button>
+      <button class="opt" type="button" data-say="It fits every request, so it marks none of them.">A powerful tool for all professional communication needs.</button>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>The description is the trigger. Write it as the situations you will be in. The rest of the file is what you already made: goal, how you judge, checks, when to stop.</p>
+      <div class="file"><div class="fh">friday-update/SKILL.md</div><pre id="skillEx"></pre></div>
+      <p class="pull"><small>Principle 5</small>A skill is your way of doing one task, in a file Claude opens when the task comes up.</p>
+    </div>
+    <p class="lockrow">This opens when you pick the right one. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn <span>build the file here</span></p>
+    <div class="build" data-nolabel>
+      <label class="mine"><span>The task</span><input type="text" data-bind="task" placeholder="Turn my week's notes into the Friday update for my manager" autocomplete="off"></label>
+      <label class="mine"><span>Use when… (the words you would type)</span><input type="text" data-bind="when" placeholder="I paste a week of notes, or ask for a weekly update or a Friday update" autocomplete="off"></label>
+      <label class="mine"><span>How I judge (paste from step 3)</span><textarea data-bind="judge" placeholder="- Good work always puts the decision I need in the first two lines."></textarea></label>
+      <label class="mine"><span>Checks (paste from step 3)</span><textarea data-bind="checks" placeholder="- By rule: at most 90 words.&#10;- By judgment: could the reader decide from this alone?"></textarea></label>
+      <div class="file"><div class="fh" id="skillName">my-task/SKILL.md</div><pre id="skillOut"></pre></div>
+      <div class="acts"><button class="btn" type="button" id="skillZip">Download the skill (.zip)</button><button class="btn ghost" type="button" id="skillCopy">Copy the file</button></div>
+    </div>
+    <ol class="do">
+      <li>In Claude, open <b>Settings</b>, then <b>Capabilities</b>, and turn on <b>Code execution and file creation</b>.</li>
+      <li>Open <b>Plugins</b> in the sidebar, select <b>Add</b>, then <b>Upload plugin</b>, and upload the zip.</li>
+      <li>New chat. Paste this week's input and ask for the task in your usual words.</li>
+    </ol>
+    <p class="src">If your sidebar shows Customize: Customize, Skills, the + button, Create skill, Upload a skill. Skills work on every plan, free included. <a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude">Anthropic's help page</a>.</p>
+  </aside>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="step" id="s6" data-n="6" data-part="Codify it" data-t="Give it reach" data-short="Give it reach" data-min="3">
+  <h2 class="st">Give it reach</h2>
+  <p class="lede">The skill knows how. It still waits for you to paste the notes in and carry the result out. A <b>connector</b> lets Claude reach the apps where your work lives.</p>
+  <figure class="try" id="tryReach">
+    <figcaption>Six things the Friday update needs. Is each one a skill's job or a connector's?</figcaption>
+    <p class="note">Pick one for each line.</p>
+    <div class="sorter" id="sort2" data-bins="how:Skill|reach:Connector">
+      <div class="srow" data-a="how" data-say="That is how she does it. It lives in the skill."><p class="t">The decision goes in the first two lines</p></div>
+      <div class="srow" data-a="reach" data-say="That is reach. The skill can't open Drive on its own."><p class="t">Read this week's notes from Google Drive</p></div>
+      <div class="srow" data-a="how" data-say="A check. It lives in the skill."><p class="t">At most 90 words</p></div>
+      <div class="srow" data-a="reach" data-say="Reach again: the connector writes the draft, she presses send."><p class="t">Save the update as a draft in Gmail</p></div>
+      <div class="srow" data-a="how" data-say="Her judgment. It lives in the skill."><p class="t">Leave out sick days</p></div>
+      <div class="srow" data-a="reach" data-say="The calendar is an app. A connector reaches it."><p class="t">Look at Anita's calendar for Monday</p></div>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>A skill holds what you know. A connector is what Claude can touch. You need both for the task to run without copy and paste.</p>
+      <p>Connectors all speak one shared standard, <b>MCP</b> (Model Context Protocol). Any app that offers an MCP server can plug in.</p>
+      <p class="pull"><small>Principle 6</small>A skill is how you do it. A connector is what Claude can reach.</p>
+    </div>
+    <p class="lockrow">This opens when all six are sorted. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn</p>
+    <ol class="do">
+      <li>Open <a href="https://claude.ai/customize/connectors">your connectors page</a> and connect the one app your input lives in.</li>
+      <li>In a chat, select the <b>+</b> at the lower left, then <b>Connectors</b>, and switch it on.</li>
+      <li>Ask for your task again. This time name the file instead of pasting it.</li>
+    </ol>
+    <p>Start with reading and drafts. Let Claude write the draft. You press send.</p>
+    <p class="src">An app with its own MCP server address goes in through Add, then Add custom connector. <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Anthropic's help page</a>.</p>
+  </aside>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="step" id="s7" data-n="7" data-part="Codify it" data-t="Bundle it into a plugin" data-short="Bundle it" data-min="3">
+  <h2 class="st">Bundle it into a plugin</h2>
+  <p class="lede">One skill and one connector work for you. A <b>plugin</b> packs them into one thing a colleague installs in a click.</p>
+  <figure class="try" id="tryTree">
+    <figcaption>This is a whole plugin. Open each file to see what it holds.</figcaption>
+    <p class="note">Open all four.</p>
+    <div class="tree" id="tree">
+      <div class="root">friday-update/</div>
+      <button type="button"><span class="f">.claude-plugin/plugin.json</span><span class="d">The label: the plugin's name, version and one-line description.</span></button>
+      <button type="button"><span class="f">skills/friday-update/SKILL.md</span><span class="d">Your skill from step 5, unchanged. A plugin can hold several.</span></button>
+      <button type="button"><span class="f">.mcp.json</span><span class="d">The connectors it needs, by address. Never a password or a key.</span></button>
+      <button type="button"><span class="f">README.md</span><span class="d">How a person uses it, in plain words.</span></button>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>Four plain text files in a folder. No code. Everything in it is something you already made on this page.</p>
+      <p class="pull"><small>Principle 7</small>A plugin is a folder: your skills, plus the connectors they need.</p>
+    </div>
+    <p class="lockrow">This opens when you have opened all four. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn <span>no files needed</span></p>
+    <ol class="do">
+      <li>Open <a href="https://claude.ai/customize/plugins/yours">your plugins</a> and select <b>Add</b>, then <b>Create with Claude</b>.</li>
+      <li>Describe the job the way you would to a colleague. Paste this to start.</li>
+    </ol>
+    <details class="pr" data-at="plugin"><summary><span class="lab">The prompt</span><button class="cp" type="button">Copy</button></summary><pre>Make a plugin for one job: <span class="fill" data-fill="task" data-ph="[your task]"></span>
+
+Use my skill below as it is. Do not rewrite how I judge or my checks.
+
+The input lives in: [the app from step 6]
+The result should go to: [where you send it], as a draft I approve.
+
+My skill:
+[paste your SKILL.md from step 5]</pre></details>
+    <ol class="do" start="3">
+      <li>Answer its questions, then select <b>Save plugin</b> on the file card it shows.</li>
+    </ol>
+    <p class="src">No Create with Claude in your Add menu? Your account can't create plugins yet. Your skill from step 5 still works. Ready-made examples: <a href="https://github.com/anthropics/knowledge-work-plugins">Anthropic's knowledge work plugins</a>. Steps from <a href="https://claude.com/docs/plugins/create-with-claude">Anthropic's guide</a>.</p>
+  </aside>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="step" id="s8" data-n="8" data-part="Scale it" data-t="Turn every miss into one line" data-short="Every miss, one line" data-min="3">
+  <h2 class="st">Turn every miss into one line</h2>
+  <p class="lede">Some week it will get something wrong. Don't fix the output. <b>Fix the file.</b></p>
+  <figure class="try" id="tryGaps">
+    <figcaption>In step 4 the loop failed because nobody said how long the test runs. Which line goes into the file?</figcaption>
+    <p class="note">Pick one.</p>
+    <div class="opts" data-name="gap">
+      <button class="opt" type="button" data-say="True this week only. Next week a different fact will be missing.">The step 3 test runs 7 days.</button>
+      <button class="opt" type="button" data-right data-say="Yes. It holds for every week, not only this one. Now watch the next run.">If my notes do not say what an option costs or how long it takes, ask me before you write.</button>
+      <button class="opt" type="button" data-say="Nobody could apply that, Claude included.">Write better updates.</button>
+    </div>
+    <div class="chat" id="gapChat" data-play>
+      <div class="msg ai wide" data-think="1400"><span class="who">Claude, with the new line, before writing anything</span><p>ASK | What does running the step 3 test cost (eng days, test duration, share of users affected), and what does cutting step 3 risk beyond the 2 eng days? Also, is "pricing page live by Wed" contingent on legal replying on the terms line (blocked 4 days), and if so, should I say so to Anita?</p></div>
+      <div class="msg me"><span class="who">Me</span>The test runs 7 days and needs 1 day of eng to set up.</div>
+    </div>
+    <div id="gapRun" hidden>
+      <div class="tries" id="tries2"></div>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>Same Claude, same notes, one new line. Three failed tries became one that passed: <b>80 words</b>, both questions yes.</p>
+      <p>The line goes in a list inside the skill: what earlier runs got wrong. Claude can propose a line. <b>Only you add it.</b></p>
+      <p>Teams run this on a schedule. A second skill reads what people changed in the output and proposes the edit. A person approves it. <a href="https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude">How Warp does it</a>.</p>
+      <p class="pull"><small>Principle 8</small>Don't fix the output. Fix the file, one line per miss.</p>
+    </div>
+    <p class="lockrow">This opens after the next run. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn <span>after every use</span></p>
+    <p>Whenever you change what Claude wrote before you send it, paste both versions with this.</p>
+    <details class="pr" data-at="gaps"><summary><span class="lab">The prompt</span><button class="cp" type="button">Copy</button></summary><pre>Below is what you wrote, then what I actually sent.
+
+Find what I changed and why. Propose ONE line for my skill's list "What earlier runs got wrong". It has to hold for every week, not only this one. If the change is really a new check, propose the check instead.
+
+One line only. I decide whether it goes in.
+
+What you wrote:
+[paste]
+
+What I sent:
+[paste]</pre></details>
+    <p>Add the line to your skill file and upload it again.</p>
+  </aside>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="step" id="s9" data-n="9" data-part="Scale it" data-t="Test before you trust" data-short="Test it" data-min="2">
+  <h2 class="st">Test before you trust</h2>
+  <p class="lede">You changed the file. Did it get better, or only different? Keep a few saved inputs and run them after every change.</p>
+  <figure class="try" id="tryCases">
+    <figcaption>Five inputs you could save as tests. Pick the three that tell you the most.</figcaption>
+    <p class="note">Pick three, then check.</p>
+    <div class="saves" id="pick2" data-need="3">
+      <button class="save" type="button" data-right data-tag="usual"><span class="t">A normal week, with one decision to ask for</span></button>
+      <button class="save" type="button"><span class="t">Another normal week, much like the first</span></button>
+      <button class="save" type="button" data-right data-tag="awkward"><span class="t">A week with nothing to decide</span></button>
+      <button class="save" type="button"><span class="t">The first week again, with the days in a different order</span></button>
+      <button class="save" type="button" data-right data-tag="not for it"><span class="t">"What should I name my cat?"</span></button>
+    </div>
+    <div class="go"><button class="btn" type="button" id="pick2go" disabled>Pick three</button></div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>One usual case, one awkward case, and one the skill should stay out of. Two cases that look alike tell you the same thing twice.</p>
+      <p>Run each case <b>with</b> the skill and <b>without</b> it. The difference is what your skill adds.</p>
+      <p class="pull"><small>Principle 9</small>You can trust a skill only as far as the cases you have run it on.</p>
+    </div>
+    <p class="lockrow">This opens when you pick the right three. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn</p>
+    <ol class="do">
+      <li>Save three inputs in a note: usual, awkward, not for it.</li>
+      <li>After any change to the skill, run each one in a new chat.</li>
+      <li>Write yes or no per check. If a yes turned into a no, undo the change.</li>
+    </ol>
+    <p class="src">Using Claude Code? <code>claude plugin eval init</code> writes the cases with you, and <code>claude plugin eval .</code> runs each one three times with the plugin and three times without. <a href="https://code.claude.com/docs/en/plugin-evals">Anthropic's guide</a>.</p>
+  </aside>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="step" id="s10" data-n="10" data-part="Scale it" data-t="Do it again" data-short="Do it again" data-min="2">
+  <h2 class="st">Do it again</h2>
+  <p class="lede">One task is done. The same moves work on the next one, and on a team's.</p>
+  <figure class="try" id="tryOrder">
+    <figcaption>You did these six moves. Pick them in the order you did them.</figcaption>
+    <p class="note">Which came first?</p>
+    <div class="order" id="order">
+      <button type="button" data-o="4"><span class="n"></span>Save it as a skill</button>
+      <button type="button" data-o="2"><span class="n"></span>Write the checks</button>
+      <button type="button" data-o="6"><span class="n"></span>Turn each miss into one line</button>
+      <button type="button" data-o="1"><span class="n"></span>Sort tasks by how you would check them</button>
+      <button type="button" data-o="5"><span class="n"></span>Connect the apps and bundle a plugin</button>
+      <button type="button" data-o="3"><span class="n"></span>Run the loop</button>
+    </div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>That order is the whole method. Moves 1 to 3 need nothing but a chat. Moves 4 to 6 make it last.</p>
+      <p>As Claude gets smarter, your files get shorter. Three things stay with you.</p>
+      <p class="pull"><small>Principle 10</small>What stays yours: the goal, the checks, and the final call.</p>
+    </div>
+    <p class="lockrow">This opens when all six are in order. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <aside class="yours">
+    <p class="yk">Your turn <span>three ways to grow it</span></p>
+    <ol class="do">
+      <li><b>Next task.</b> Go back to your sorted week from step 2 and take the next by judgment task.</li>
+      <li><b>Your team.</b> On a Team or Enterprise plan, share the plugin from its page. Everyone gets your checks.</li>
+      <li><b>On a schedule.</b> By rule tasks can run without you. By judgment tasks run, then wait for your yes.</li>
+    </ol>
+  </aside>
+</section>
+
+<!-- ============ check ============ -->
+<section class="step" id="check" data-n="11" data-part="Scale it" data-t="Check yourself" data-short="Check yourself" data-min="1">
+  <h2 class="st">Check yourself</h2>
+  <p class="lede">Four questions. A wrong answer tells you why, and you try again.</p>
+  <figure class="try" id="tryCheck">
+    <figcaption>Answer all four.</figcaption>
+    <p class="note" id="checkNote">0 of 4 right so far.</p>
+    <div class="q"><p><span class="qn">1 of 4</span>Claude wrote 277 correct words and Anita still could not use them. Why?</p>
+      <div class="opts" data-name="c1">
+        <button class="opt" type="button" data-say="The facts were all right. Something else was missing.">The model was not smart enough</button>
+        <button class="opt" type="button" data-right data-say="Yes. How she reads was not on the page.">Nothing told it how Anita reads</button>
+        <button class="opt" type="button" data-say="The notes had every fact it needed.">The notes were too short</button>
+      </div><p class="note"></p></div>
+    <div class="q"><p><span class="qn">2 of 4</span>A loop fails three times, and the check gives the same reason each time. What do you do?</p>
+      <div class="opts" data-name="c2">
+        <button class="opt" type="button" data-say="It would guess a fourth time.">Raise the limit to ten tries</button>
+        <button class="opt" type="button" data-say="Dropping the check hides the gap. Anita would find it instead.">Remove that check</button>
+        <button class="opt" type="button" data-right data-say="Yes. The reason names what is missing.">Read the reason and supply what is missing</button>
+      </div><p class="note"></p></div>
+    <div class="q"><p><span class="qn">3 of 4</span>What decides whether Claude opens your skill?</p>
+      <div class="opts" data-name="c3">
+        <button class="opt" type="button" data-right data-say="Yes. Name and description are all it reads first.">Its description</button>
+        <button class="opt" type="button" data-say="Length plays no part.">How long the file is</button>
+        <button class="opt" type="button" data-say="Claude does not count uses.">How often you have used it</button>
+      </div><p class="note"></p></div>
+    <div class="q"><p><span class="qn">4 of 4</span>Claude got something wrong this week. What is the best fix?</p>
+      <div class="opts" data-name="c4">
+        <button class="opt" type="button" data-say="Then it makes the same miss next week.">Correct the output and move on</button>
+        <button class="opt" type="button" data-right data-say="Yes. One line, general enough for every week.">Add one line to the file that holds for every week</button>
+        <button class="opt" type="button" data-say="You would lose every line that already works.">Rewrite the whole skill</button>
+      </div><p class="note"></p></div>
+    <div class="found" hidden>
+      <p class="fk">What you just found</p>
+      <p>You can now take any task you judge, write the judgment down, run it as a loop, save it, and make it better each week. Ask Claude for your task again and compare it with the reply you kept in step 1.</p>
+    </div>
+    <p class="lockrow">This opens when all four are right. <button class="linkb" type="button">Show it now</button></p>
+  </figure>
+  <h3>Keep going</h3>
+  <ul class="links">
+    <li><a href="/c8/module-3/lecture-01-write-any-job-as-a-loop/notes"><b>Write any job as a loop</b><small>100x notes. The loop, with a live run.</small></a></li>
+    <li><a href="/c8/module-3/lecture-02-build-a-small-agent/notes"><b>Build a small agent and run it</b><small>100x notes. Steps 1 to 4 of this page, in depth.</small></a></li>
+    <li><a href="https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf"><b>The Complete Guide to Building Skills for Claude</b><small>Anthropic. Use it as a reference.</small></a></li>
+    <li><a href="https://claude.com/docs/plugins/quickstart"><b>Build your first plugin</b><small>Anthropic. The folder by hand, for when you want to own the files.</small></a></li>
+    <li><a href="https://creatoreconomy.so/p/full-tutorial-build-self-improving-claude-skills-in-20-min"><b>Build self-improving Claude skills in 20 minutes</b><small>Peter Yang. A skill, its checks and a list of lessons, built on video.</small></a></li>
+  </ul>
+  <details class="words"><summary>Words you now own</summary>
+    <dl>
+      <div><dt>Context</dt><dd>Everything on the page when Claude answers. What is not there, it guesses.</dd></div>
+      <div><dt>Check</dt><dd>How you know the work is right. By rule: you count it. By judgment: a yes or no question a second reader answers.</dd></div>
+      <div><dt>Loop</dt><dd>A goal, checks and a stop rule. Do, check, go again with the reason.</dd></div>
+      <div><dt>Stop rule</dt><dd>Done, tries used, or it asks you.</dd></div>
+      <div><dt>Agent</dt><dd>Claude working in a loop with your files.</dd></div>
+      <div><dt>Skill</dt><dd>A file that holds your way of doing one task. Claude opens it when its description fits.</dd></div>
+      <div><dt>Connector</dt><dd>What lets Claude reach an app. Connectors speak MCP, the Model Context Protocol.</dd></div>
+      <div><dt>Plugin</dt><dd>A folder of skills and the connectors they need, installed as one thing.</dd></div>
+      <div><dt>Eval</dt><dd>Saved cases you run again after every change, with the skill and without it.</dd></div>
+    </dl>
+  </details>
+</section>
+
+</main>
+
+<script src="/office-hour/second-brain/tut.js?v=4"></script>
+<script src="/claude-crash-course/cc.js?v=1"></script>
+</body>
+</html>

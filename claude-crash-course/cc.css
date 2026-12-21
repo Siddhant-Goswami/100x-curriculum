@@ -1,0 +1,94 @@
+/* Teach Claude your job: the extra pieces this lesson needs on top of the shared lesson look
+   (/office-hour/second-brain/tut.css). Colours keep one meaning each: amber = by rule and files,
+   violet = by judgment and Claude, green = you and right, coral = wrong. */
+
+/* the learner's own task, typed once and reused in every prompt */
+.mine{display:block;margin:0 0 12px}
+.mine span{display:block;font:500 13px var(--sans);color:var(--ink3);margin:0 0 5px}
+.mine input,.mine textarea{width:100%;border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:11px 12px;font:16px/1.45 var(--sans);color:var(--ink)}
+.mine textarea{min-height:92px;resize:vertical;font-size:15px}
+.mine input:focus,.mine textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
+.fill{border-bottom:1px dashed #8A8A8A}
+.fill.has{border-bottom-color:transparent;color:#fff}
+ol.do{margin:0 0 12px;padding-left:22px}
+ol.do li{margin:0 0 7px;font-size:16px}
+.yours ol.do:last-child{margin:0}
+
+/* sort each row into one of a few bins */
+.sorter{display:grid;gap:8px;margin:0 0 4px}
+.srow{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);transition:background .2s,border-color .2s}
+.srow .t{font:15.5px/1.42 var(--sans);margin:0 0 9px}
+.srow .bins{display:flex;flex-wrap:wrap;gap:6px}
+.bin{border:1px solid var(--line2);background:var(--bg);border-radius:8px;padding:7px 12px;font:500 13.5px var(--sans);color:var(--ink)}
+.bin:hover{border-color:var(--ink)}
+.bin.shake{animation:shake .4s}
+.bin.no{color:var(--ink3);border-style:dashed;cursor:default}
+.srow.ok .bins{display:none}
+.srow .tag{display:none;font:600 12.5px var(--sans);padding:4px 8px;border-radius:6px}
+.srow.ok .tag{display:inline-flex}
+.srow.ok .t{margin:0 0 7px}
+.srow.ok[data-a="rule"],.srow.ok[data-a="reach"]{background:var(--det-soft);border-color:color-mix(in srgb,var(--det) 40%,transparent)}
+.srow.ok[data-a="rule"] .tag,.srow.ok[data-a="reach"] .tag{background:var(--det);color:#fff}
+.srow.ok[data-a="judgment"],.srow.ok[data-a="how"]{background:var(--prob-soft);border-color:color-mix(in srgb,var(--prob) 35%,transparent)}
+.srow.ok[data-a="judgment"] .tag,.srow.ok[data-a="how"] .tag{background:var(--prob);color:#fff}
+.srow.ok[data-a="you"]{background:var(--hum-soft);border-color:color-mix(in srgb,var(--hum) 40%,transparent)}
+.srow.ok[data-a="you"] .tag{background:var(--hum);color:#fff}
+.legend .r i{background:var(--det)}.legend .j i{background:var(--prob)}.legend .y i{background:var(--hum)}
+
+/* the loop card and its tries */
+.card3{display:grid;gap:6px;margin:0 0 14px;padding:12px 14px;border-radius:11px;background:var(--bg);font-size:15px;line-height:1.45}
+.card3 div{display:grid;grid-template-columns:64px 1fr;gap:10px}
+.card3 small{font:600 12.5px var(--sans);color:var(--ink3);padding-top:2px}
+.card3 ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.tries{display:grid;gap:8px;margin:0 0 14px}
+.tr{border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden;animation:foundin .45s var(--e-out)}
+.tr .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}
+.tr .hd b{font:600 15px var(--sans);margin-right:auto}
+.ck{display:inline-flex;align-items:center;gap:5px;font:500 12.5px/1 var(--sans);padding:5px 8px;border-radius:6px;white-space:nowrap}
+.ck.y{background:var(--hum-soft);color:var(--hum-ink)}.ck.y::before{content:"✓"}
+.ck.n{background:var(--coral-soft);color:var(--coral-ink)}.ck.n::before{content:"×"}
+.tr .why{margin:0!important;padding:0 12px 10px;font-size:14.5px!important;color:var(--ink2)}
+.tr .why b{color:var(--coral-ink)}
+.tr details{border-top:1px solid var(--line)}
+.tr summary{cursor:pointer;padding:8px 12px;font:500 13.5px var(--sans);color:var(--ink2)}
+.tr .work{padding:0 12px 12px;font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+.tr.stop{border-style:dashed;background:var(--bg);padding:11px 12px;font:600 15px var(--sans)}
+.tr.stop.good{border:1px solid var(--hum);background:var(--hum-soft);color:var(--hum-ink)}
+
+/* a folder you open file by file */
+.tree{margin:0 0 6px;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+.tree .root{padding:9px 12px;font:500 13px var(--mono);color:var(--ink2);border-bottom:1px solid var(--line);background:var(--card)}
+.tree button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px 10px 26px}
+.tree button:last-child{border-bottom:0}
+.tree button:hover{background:var(--card)}
+.tree .f{display:block;font:500 13px var(--mono);color:var(--ink)}
+.tree .d{display:none;margin-top:4px;font:15px/1.45 var(--sans);color:var(--ink2)}
+.tree button.on{background:var(--card)}
+.tree button.on .f{color:var(--det-ink)}
+.tree button.on .d{display:block}
+
+/* put the moves in order */
+.order{display:grid;gap:7px;margin:0 0 4px}
+.order button{order:99;display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:15.5px/1.4 var(--sans);color:var(--ink)}
+.order button:hover{border-color:var(--ink3)}
+.order .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--bg2);font:600 12px var(--mono);color:var(--ink3)}
+.order button.ok{background:var(--hum-soft);border-color:color-mix(in srgb,var(--hum) 40%,transparent);cursor:default}
+.order button.ok .n{background:var(--hum);color:#fff}
+.order button.shake{animation:shake .4s}
+
+/* the skill builder */
+.build{display:grid;gap:0}
+.build .file{margin-top:4px}
+.build .file pre{max-height:300px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{color:var(--ink);opacity:1;box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* where to go on */
+.links{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.links li+li{border-top:1px solid var(--line)}
+.links a{display:block;padding:11px 14px;text-decoration:none}
+.links a:hover{background:var(--bg)}
+.links b{display:block;font-weight:500;font-size:15.5px;line-height:1.35}
+.links small{display:block;color:var(--ink3);font-size:13.5px;margin-top:2px}
+.src{font-size:14px;color:var(--ink3)}
