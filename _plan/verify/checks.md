@@ -87,6 +87,21 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /c8/module-3/capstone/who-to-call
 - don't see "100x has it too"
 
+## The map and the calendar lead to the capstone, and all three give the 7 Feb date (22 Dec)
+- open /#cap
+- press "Code"
+- see "in someone's hands"
+- press "Open the capstone page"
+- see "One real problem. One agent."
+- see "Sun 7 Feb"
+- see "You can still build the capstone"
+- see "Masked data counts as real"
+- open /c8/calendar
+- see "Put your agent in someone's hands"
+- don't see "From our list on 22 Dec"
+- press "Read the five problems"
+- see "One real problem. One agent."
+
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - see "Set the test"
@@ -94,6 +109,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "Copy my Assignment 2"
 - press "What if I miss Sun 20 Dec?"
 - see "You can still watch every Module 3 session"
+- see "you can still build the capstone"
 
 ## A learner writes a loop and gets to the first message (18 Dec)
 - open /c8/module-3/lecture-01-write-any-job-as-a-loop/build?new

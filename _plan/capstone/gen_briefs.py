@@ -64,10 +64,11 @@ HANDIN = '''<p>The same seven things for every capstone problem, in the order of
 <table class="dates">
   <tr><td>Thu 14 Jan</td><td>You lock one problem. It does not change after this.</td></tr>
   <tr><td>Fri 15 to Mon 18 Jan</td><td>The 72-hour hackathon, on this problem. Items 1 and 2 can be done by Monday night.</td></tr>
+  <tr><td>Sun 7 Feb</td><td>Your agent is in someone's hands, so two weeks of use fit before the end.</td></tr>
   <tr><td>Sun 21 Feb</td><td>Capstone due.</td></tr>
   <tr><td>Sun 7 Mar</td><td>Demo Day, Bangalore.</td></tr>
 </table>
-<p>All the dates are on the <a href="%s">calendar</a>.</p>''' % CAL
+<p>Stuck while you build? Ask on Discord: the mentors and the 100x team are there. All the dates are on the <a href="%s">calendar</a>.</p>''' % CAL
 
 P = []
 
@@ -126,7 +127,7 @@ P.append(dict(
         'What the reviewer does when the tool is wrong twice in a row.',
     ]),
     number='Problems caught. Honest claims wrongly flagged. Minutes per application.',
-    care='Never use a real person\'s private application. Anything you write as a test stays marked as a test and is never published.',
+    care='Never use a real person\'s private application. For the two weeks of use, your reviewer works on applications that are already public, or on masked ones, with their team\'s yes. Masked means nothing in it says who the person is. Anything you write as a test stays marked as a test and is never published.',
 ))
 
 # ---------------------------------------------------------------- 2
@@ -231,7 +232,7 @@ P.append(dict(
         'Show me the last one you made. How long did it take? Who looked at it after you?',
         'When did this last go wrong? What happened then?',
         'Which part of your week would you give away tomorrow? Which part would you never give away?',
-    ]) + '''<p><b>Then choose one task, and do it yourself.</b> Three times, by hand, with a timer. Then once more with a plain chat helping you, and write down every prompt you used.</p>
+    ]) + '''<p><b>Then choose one task, and do it yourself.</b> Three times to begin with, by hand, with a timer. They count towards the ten you hand in. Then once more with a plain chat helping you, and write down every prompt you used.</p>
 <p>Write the card: what goes in, each step, what comes out, the minutes before and after. Only then build the agent, the way you did in <a href="%s">Build your agent</a>.</p>''' % BUILD + ta('hand', 'Which team? Who gives the written yes? Which five people?', 3),
     loop=qs([
         'Write the goal for the one task as what goes in and what comes out.',
@@ -248,7 +249,7 @@ P.append(dict(
         'What to say when the honest answer is "none of these, yet".',
     ]),
     number='Hours on that task before and after. Errors before and after. How many people still use it after two weeks.',
-    care='A written yes from the manager before you start. No customer data, salaries or private files in any chat.',
+    care='A written yes from the manager before you start. No customer data, salaries or private files in any chat. Masked data is fine, and it counts as real.',
 ))
 
 # ---------------------------------------------------------------- 4
@@ -293,7 +294,7 @@ P.append(dict(
         'Who do you never call? How did you learn that?',
         'What do you do with the rows you never reach?',
     ]) + '''<p><b>Then rank by hand.</b> Take fifty past leads where you know how it ended. Have someone hide the ending. Rank them, write one reason each, then look. Time yourself.</p>
-<p>Write the card: what goes in, each step, what comes out. Then use your daily list for two weeks, on your own calls or messages.</p>''' + ta('hand', 'Whose leads? Who can hide the ending for you? Who makes the calls?', 3),
+<p>Write the card: what goes in, each step, what comes out. Then use your daily list for two weeks, on your own calls or messages. This part is still you, by hand. Once the agent is built, someone who is not you uses it for two weeks.</p>''' + ta('hand', 'Whose leads? Who can hide the ending for you? Who makes the calls?', 3),
     loop=qs([
         'Write the goal as what goes in and what comes out. Is the output a list, a reason, a first sentence, or all three?',
         'Which checks are rules with no exceptions? You already keep a file for <a href="%s">rules like that</a>.' % FILES,

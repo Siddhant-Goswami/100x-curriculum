@@ -50,6 +50,7 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
 .plan .g{break-inside:avoid;margin:0 0 16px}
 .plan h3{font:500 13px var(--sans);color:var(--ink2);margin:0 0 4px;padding:0 8px 4px;border-bottom:1px solid var(--line)}
 .plan ol{list-style:none;margin:0;padding:0}
+.ev a{white-space:nowrap}
 .ev{display:grid;grid-template-columns:136px 1fr;gap:0 10px;padding:4px 8px;border-radius:8px;scroll-margin:90px}
 .ev .when{font:500 13.5px/21px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap;display:flex;gap:8px}
 .ev .when::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--k);border:1.5px solid var(--kb,var(--k));margin-top:5.5px;box-sizing:border-box}
@@ -119,7 +120,7 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   <div class="plan" id="plan" data-nolink></div>
   <div class="more"><h2>Your checklist</h2><span class="n" id="todoN" aria-live="polite"></span></div>
   <ol class="todo" id="todo" data-nolink></ol>
-  <noscript><p>This calendar needs JavaScript. Key dates: Assignment 2 due Sun 20 Dec, capstone problem locked Thu 14 Jan, hackathon 15 to 18 Jan, capstone due Sun 21 Feb, Demo Day Sun 7 Mar.</p></noscript>
+  <noscript><p>This calendar needs JavaScript. Key dates: Assignment 2 due Sun 20 Dec, capstone problem locked Thu 14 Jan, hackathon 15 to 18 Jan, agent in someone's hands Sun 7 Feb, capstone due Sun 21 Feb, Demo Day Sun 7 Mar.</p></noscript>
 </main>
 <script>
 (function(){
@@ -148,12 +149,15 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   for(var w=day('2026-12-14'), last=day('2027-03-07'); w<=last; w=new Date(w.getFullYear(),w.getMonth(),w.getDate()+7)){
     var row='';
     for(var k=0;k<7;k++){
-      var d=new Date(w.getFullYear(),w.getMonth(),w.getDate()+k), on=E.filter(function(e){ return e.a<=d&&d<=e.b; }), e=on[0];
+      var d=new Date(w.getFullYear(),w.getMonth(),w.getDate()+k), on=E.filter(function(e){ return e.a<=d&&d<=e.b; }), e;
+      /* a date inside the build weeks shows as itself */
+      if(on.length>1) on=on.filter(function(x){ return x.kind!=='build'; });
+      e=on[0];
       var cls=(d<today?' past':'')+(+d===+today?' today':''), num='<i>'+d.getDate()+(d.getDate()===1||(k===0&&+w===+day('2026-12-14'))?' '+MO[d.getMonth()]:'')+'</i>';
       if(!e){ row+='<div class="day'+cls+'">'+num+'</div>'; continue; }
       /* a stretch of days is named on its first day and on each Monday; a phone gets the short name */
       var SM={due:'Due',out:'Out',hack:'Hack',demo:'Demo'};
-      row+='<button type="button" class="day '+(on.length>1?'split':e.kind)+cls+'" data-i="'+on.map(function(x){ return x.i; }).join(' ')+'" title="'+on.map(function(x){ return x.t; }).join(' · ')+'" aria-label="'+fmt(d)+': '+on.map(function(x){ return x.t; }).join(', ')+'">'+num+on.map(function(x){ return x.end&&+d!==+x.a&&k!==0 ? '' : '<span data-sm="'+(x.m?'L'+x.m:SM[x.kind]||'')+'">'+x.s+'</span>'; }).join('')+'</button>';
+      row+='<button type="button" class="day '+(on.length>1?'split':e.kind)+cls+'" data-i="'+on.map(function(x){ return x.i; }).join(' ')+'" title="'+on.map(function(x){ return x.t; }).join(' · ')+'" aria-label="'+fmt(d)+': '+on.map(function(x){ return x.t; }).join(', ')+'">'+num+on.map(function(x){ return x.end&&+d!==+x.a&&k!==0 ? '' : '<span data-sm="'+(x.m?'L'+x.m:x.sm||SM[x.kind]||'')+'">'+x.s+'</span>'; }).join('')+'</button>';
     }
     out+='<div class="wk">'+row+'</div>';
   }
@@ -164,9 +168,10 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   var TODO=[
     ['block','Today','Block the six lecture days','18 and 19 Dec, 2, 8, 9 and 15 Jan.'],
     ['a2','2026-12-20','Hand in Assignment 2','On the LMS. It unlocks Module 3.'],
-    ['pick','2027-01-07','Choose your capstone problem','From our list on 22 Dec, or hand in your own by this date.'],
-    ['lock','2027-01-14','Lock your capstone problem','No changes after this.'],
+    ['own','2027-01-07','Hand in your own capstone problem','Only if you are not picking one of the five.'],
+    ['lock','2027-01-14','Lock your capstone problem','One of the five, or your own. No changes after this.'],
     ['hack','2027-01-15','Keep 15 to 18 Jan free','The hackathon, Fri 9 PM to Mon 9 PM IST.'],
+    ['use','2027-02-07','Put your agent in someone\'s hands','Two weeks of use, before the capstone is due.'],
     ['cap','2027-02-21','Hand in your capstone',''],
     ['travel','2027-03-07','Be in Bangalore for Demo Day','Book your travel early.']
   ], KEY='c8-cal-todo', done={}; try{ done=JSON.parse(localStorage.getItem(KEY))||{}; }catch(x){}

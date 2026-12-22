@@ -1625,7 +1625,7 @@ function stopCard(s, focus){
     if(days(TODAY,ST.A2.due2)>=0) h += '<p>Handing in <a href="'+esc(gl('l16Card')||'#A2')+'" style="color:inherit">Assignment 2</a> by '+fmt(ST.A2.due2)+' unlocks Module 3.</p>';
     h += calHTML();
   } else if(s.id==='cap'){
-    h += calHTML() + canHTML(s) + '<h3>Dates</h3><dl class="ag">'+C8_DATES.filter(function(e){ return e.cap; }).map(function(e){ return '<dt>'+(e.end ? isoDay(e.date).getDate()+' to '+fmt(isoDay(e.end)).slice(4) : fmt(isoDay(e.date)))+'</dt><dd>'+esc(e.t)+'<br><i>'+esc(e.note)+'</i></dd>'; }).join('')+'</dl>';
+    h += '<a class="hub" href="/c8/module-3/capstone"><span><b>Open the capstone page</b><i>The five problems, and what to do this week</i></span><em aria-hidden="true">→</em></a>' + calHTML() + canHTML(s) + '<h3>Dates</h3><dl class="ag">'+C8_DATES.filter(function(e){ return e.cap; }).map(function(e){ return '<dt>'+(e.end ? isoDay(e.date).getDate()+' to '+fmt(isoDay(e.end)).slice(4) : fmt(isoDay(e.date)))+'</dt><dd>'+esc(e.t)+'<br><i>'+esc(e.note)+'</i></dd>'; }).join('')+'</dl>';
   } else if(upcomingLec(s)){
     h += hubHTML(s) + '<p class="soon"><span class="pill hot">Coming soon</span></p>';
   } else {
