@@ -3,7 +3,8 @@
    Run: python3 _plan/capstone/gen_index.py
    A reading page, in the same quiet layout as the five briefs. It is written as the questions a learner
    has on opening it, in the order they have them: why this counts, what the problems are, can I do this,
-   what will I have, what do I do this week, when, the rules.
+   what will I have, what do I do this week, when, the rules, a problem of my own. The questions sit at the
+   end, closed, one line each. A link to one (#q-...) opens it.
    The North Star shares come from reading the 204 statements in cohort-8-north-stars.csv (22 Dec 2026), sorted by hand into four groups: rough shares only, nobody's words. "111 had never coded" is from the Launch Pad form.
    Dates must agree with c8/calendar/dates.js. No partner names except PropAI (its story is public), no 100x fees or sales figures. Only problem 3 is 100x's own."""
 import os
@@ -91,44 +92,6 @@ S2 = '''<p>None of these is a made-up exercise. Four belong to people outside 10
 <p>Read all five before you choose. Each brief asks you to try one case by hand before it tells you anything, so reading one is already the start of the work.</p>
 <p><b>What happens to good work.</b> I will show the best work on each problem to people who have that problem. That gets you a conversation with them. It is not a promise of a job.</p>'''
 
-S3 = '''<p>Most of you are asking this, in one of the forms below. Find yours.</p>
-<h3>"I am on the no-code track."</h3>
-<p>The problems and what you hand in are the same on both tracks. The hard part of each problem is not code. It is deciding what a right answer looks like, what a rule can check, and where a person must say yes. You start from the agent you built after Lecture 2, on either track.</p>
-<h3>"I am not technical."</h3>
-<p>111 of you had never written code when you joined. Look at what the problems need: someone who knows what a weak application looks like, what a stuck student looks like, what a wasted sales call looks like. That is your years of work, and it is the part an engineer does not have. The first two things you hand in need no tool at all.</p>
-<h3>"I missed a lot of classes."</h3>
-<p>You do not need all of them to start. You need three things, in this order:</p>
-<ol>
-  <li><b>Read three short sections of Lecture 1</b>, from <a href="''' + L1 + '''#s10">How will it know?</a> to "Try one, by hand". About 5 minutes.</li>
-  <li><b>Read one section on the files</b> <a href="''' + FILES + '''#files">your agent reads first</a>. About 1 minute.</li>
-  <li><b>Do one page:</b> <a href="''' + L2 + '''">build your agent</a>. It takes you one step at a time.</li>
-</ol>
-<p>Lectures 3 to 6 run from 2 to 15 January. Each one adds one part to your capstone, so come to those live.</p>
-<h3>"I did not hand in Assignment 2."</h3>
-<p>You can still build the capstone. For the A+ certificate, we recommend all three: Assignment 1, Assignment 2 and the capstone.</p>
-<h3>"The data I would use is private."</h3>
-<p>Mask it first: take out everything that says who a person is. Masked data counts as real. We do not judge the data. We judge the outcome you can prove, and we do not want to see anyone's personal details.</p>
-<h3>"I do not have much time."</h3>
-<p>Then make the problem smaller, not the standard lower. One person, one task, twenty cases. A narrow thing that one person really uses is worth more than a wide thing nobody has tried. There are no lectures from 19 January to 20 February, so those weeks are yours to build. Plan backwards from Sun 7 Feb, the last day someone can start and still use it for two weeks.</p>
-<h3>"I do not know where to start."</h3>
-<p>Nobody does on the first day. Go to <a href="#s05">what to do this week</a>. It has five steps, and the first one is reading.</p>
-<h3>"I do not know anyone who has these problems."</h3>
-<p>You are closer than you think. One idea for each:</p>
-<ul>
-  <li><b>Problem 1:</b> your college's placement or admissions office, or anyone who hires.</li>
-  <li><b>Problem 2:</b> a teacher who taught you, and five adults who will try a chapter.</li>
-  <li><b>Problem 3:</b> a relative's or friend's office, or a college club that runs events.</li>
-  <li><b>Problem 4:</b> a coaching centre, clinic or shop near you.</li>
-  <li><b>Problem 5:</b> the broker who found a flat for someone you know.</li>
-</ul>
-<p>Then send the message in <a href="#s05">what to do this week</a>.</p>
-<h3>"I want this to lead to a job."</h3>
-<p>Then choose the problem closest to the work you want to be hired for, and treat the person who has it as your first client. What makes work worth showing is the same every time: a real user, a number that moved, and one failure you were honest about.</p>
-<p>Several of you wrote "Forward Deployed Engineer" in your North Star. Look at what that job is: go to someone who has a problem, build the agent with them, and stay until they use it. That is this capstone.</p>
-<h3>"I already have my own idea."</h3>
-<p>Good. Read the five anyway, because the bar is the same. Then put yours through the <a href="''' + B + '''self-check">self-check</a>.</p>
-<p>None of the five problems needs a tool you pay for.</p>'''
-
 S4 = '''<p>Seven things. Each one answers a question that someone who was not in the room would ask you.</p>
 <div class="scroll"><table class="ns">
   <tr><th>What you hand in</th><th>What it tells a stranger</th></tr>
@@ -147,7 +110,7 @@ S5 = '''<p>Five steps. A free chat is the only tool you need.</p>
 <ol>
   <li><b>Read all five briefs.</b> Do not choose yet.</li>
   <li><b>Pick the two that pull you.</b> In each, do the part called "Try it once, with nothing". Write your answer by hand before you open anything.</li>
-  <li><b>Name one real person</b> who has the problem and whom you can reach this week. If you cannot name anyone, that problem is not yours. Try the other one.</li>
+  <li><b>Name one real person</b> who has the problem and whom you can reach this week. If you cannot name anyone, try the other one, or see <a href="#q-nobody">who to ask</a>.</li>
   <li><b>Talk to that person</b> before lectures start again on 2 January. Ask how they do the work today. Do not pitch anything.</li>
   <li><b>Write one guess that can fail:</b> who, what goes wrong, why, what you would change, the number, the date, and what would prove you wrong.</li>
 </ol>
@@ -185,12 +148,57 @@ S8 = '''<p>The five above are the ones we chose and checked, and the ones whose 
 </table>
 <p>From there it is the same capstone: the same seven things to hand in, using all six parts of Module 3.</p>'''
 
-S9 = '''<p>Three things are still open. This page will say so when they are settled.</p>
+FAQ = '''<p>Find yours, and open it.</p>
+<div class="faq">
+<details class="acc" id="q-nocode"><summary>I am on the no-code track.</summary><div class="b">
+<p>The problems and what you hand in are the same on both tracks. The hard part of each problem is not code. It is deciding what a right answer looks like, what a rule can check, and where a person must say yes. You start from the agent you built after Lecture 2, on either track.</p>
+</div></details>
+<details class="acc" id="q-nontech"><summary>I am not technical.</summary><div class="b">
+<p>111 of you had never written code when you joined. Look at what the problems need: someone who knows what a weak application looks like, what a stuck student looks like, what a wasted sales call looks like. That is your years of work, and it is the part an engineer does not have. The first two things you hand in need no tool at all.</p>
+</div></details>
+<details class="acc" id="q-missed"><summary>I missed a lot of classes.</summary><div class="b">
+<p>You do not need all of them to start. You need three things, in this order:</p>
+<ol>
+  <li><b>Read three short sections of Lecture 1</b>, from <a href="''' + L1 + '''#s10">How will it know?</a> to "Try one, by hand". About 5 minutes.</li>
+  <li><b>Read one section on the files</b> <a href="''' + FILES + '''#files">your agent reads first</a>. About 1 minute.</li>
+  <li><b>Do one page:</b> <a href="''' + L2 + '''">build your agent</a>. It takes you one step at a time.</li>
+</ol>
+<p>Lectures 3 to 6 run from 2 to 15 January. Each one adds one part to your capstone, so come to those live.</p>
+</div></details>
+<details class="acc" id="q-a2"><summary>I did not hand in Assignment 2.</summary><div class="b">
+<p>You can still build the capstone. For the A+ certificate, we recommend all three: Assignment 1, Assignment 2 and the capstone.</p>
+</div></details>
+<details class="acc" id="q-private"><summary>The data I would use is private.</summary><div class="b">
+<p>Mask it first: take out everything that says who a person is. Masked data counts as real. We do not judge the data. We judge the outcome you can prove, and we do not want to see anyone's personal details.</p>
+</div></details>
+<details class="acc" id="q-time"><summary>I do not have much time.</summary><div class="b">
+<p>Then make the problem smaller, not the standard lower. One person, one task, twenty cases. A narrow thing that one person really uses is worth more than a wide thing nobody has tried. There are no lectures from 19 January to 20 February, so those weeks are yours to build. Plan backwards from Sun 7 Feb, the last day someone can start and still use it for two weeks.</p>
+</div></details>
+<details class="acc" id="q-start"><summary>I do not know where to start.</summary><div class="b">
+<p>Nobody does on the first day. Go to <a href="#s04">what to do this week</a>. It has five steps, and the first one is reading.</p>
+</div></details>
+<details class="acc" id="q-nobody"><summary>I do not know anyone who has these problems.</summary><div class="b">
+<p>You are closer than you think. One idea for each:</p>
 <ul>
-  <li>Where and how you submit.</li>
-  <li>Whether you may work in pairs.</li>
-  <li>How projects are chosen to present at Demo Day.</li>
-</ul>'''
+  <li><b>Problem 1:</b> your college's placement or admissions office, or anyone who hires.</li>
+  <li><b>Problem 2:</b> a teacher who taught you, and five adults who will try a chapter.</li>
+  <li><b>Problem 3:</b> a relative's or friend's office, or a college club that runs events.</li>
+  <li><b>Problem 4:</b> a coaching centre, clinic or shop near you.</li>
+  <li><b>Problem 5:</b> the broker who found a flat for someone you know.</li>
+</ul>
+<p>Then send the message in <a href="#s04">what to do this week</a>.</p>
+</div></details>
+<details class="acc" id="q-job"><summary>I want this to lead to a job.</summary><div class="b">
+<p>Then choose the problem closest to the work you want to be hired for, and treat the person who has it as your first client. What makes work worth showing is the same every time: a real user, a number that moved, and one failure you were honest about.</p>
+<p>Several of you wrote "Forward Deployed Engineer" in your North Star. Look at what that job is: go to someone who has a problem, build the agent with them, and stay until they use it. That is this capstone.</p>
+</div></details>
+<details class="acc" id="q-own"><summary>I already have my own idea.</summary><div class="b">
+<p>Good. Read the five anyway, because the bar is the same. Then put yours through the <a href="''' + B + '''self-check">self-check</a>.</p>
+</div></details>
+<details class="acc" id="q-tool"><summary>Do I need to pay for a tool?</summary><div class="b">
+<p>No. A free chat is enough for all five problems.</p>
+</div></details>
+</div>'''
 
 CSS = '''
 body.read .pc{border-top:1px solid var(--line);padding:22px 0 6px;margin:0}
@@ -205,6 +213,10 @@ body.read .pc dt{color:var(--ink2)}
 body.read .pc dd{margin:0}
 body.read .pc .go{margin:0 0 1em}
 body.read .pc .go a{font-weight:500}
+body.read .faq{border-top:1px solid var(--line)}
+body.read .faq details.acc{border-bottom:1px solid var(--line);border-radius:0;margin:0;scroll-margin-top:76px}
+body.read .faq details.acc summary{padding:13px 0}
+body.read .faq details.acc .b{padding:0 0 14px}
 body.read table.ns{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.5;margin:.4em 0 1.4em}
 body.read table.ns th{text-align:left;font-weight:500;color:var(--ink2);padding:8px 14px 8px 0;border-bottom:1px solid var(--line2);vertical-align:bottom}
 body.read table.ns td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
@@ -235,7 +247,7 @@ PAGE = '''<!DOCTYPE html>
 <body data-page="capstone" class="read">
 <header class="top"><div class="in">
   <a class="brand" href="/#cap">100x<b>·</b><span>C8 Capstone</span></a>
-  <nav aria-label="This page"><a href="#s02">Problems</a><a href="#s03">Can I do this?</a><a href="#s05">This week</a><a href="#s06">Dates</a></nav>
+  <nav aria-label="This page"><a href="#s02">Problems</a><a href="#s04">This week</a><a href="#s05">Dates</a><a href="#s08">Questions</a></nav>
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
 <div class="wrap">
@@ -249,19 +261,23 @@ PAGE = '''<!DOCTYPE html>
 <div class="call"><p class="kick">The capstone in one line</p><p>Pick one of five real problems, build one agent for it, and get someone who is not you to use it for two weeks. You lock your problem by Thu 14 Jan. Your agent is in their hands by Sun 7 Feb. The capstone is due on Sun 21 Feb.</p></div>
 ''' + sec(1, 'Why This Is the Part That Counts', S1) \
     + sec(2, 'The Five Problems', S2) \
-    + sec(3, 'Can I Do This?', S3) \
-    + sec(4, 'What You Will Have at the End', S4) \
-    + sec(5, 'What to Do This Week', S5) \
-    + sec(6, 'The Dates', S6) \
-    + sec(7, 'The Rules', S7) \
-    + sec(8, 'A Problem of Your Own', S8) \
-    + sec(9, 'Not Decided Yet', S9) + '''<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+    + sec(3, 'What You Will Have at the End', S4) \
+    + sec(4, 'What to Do This Week', S5) \
+    + sec(5, 'The Dates', S6) \
+    + sec(6, 'The Rules', S7) \
+    + sec(7, 'A Problem of Your Own', S8) \
+    + sec(8, 'Questions', FAQ) + '''<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
 ''' + ''.join('  <li><a href="%s%s">Problem %d: %s</a></li>\n' % (B, p[0], i + 1, p[1]) for i, p in enumerate(PROBS)) + '''  <li><a href="''' + CAL + '''">The calendar, to Demo Day</a></li>
   <li><a href="/">Curriculum map</a></li>
 </ul></nav>
   </main>
 </div>
 <footer><div class="wrap"><span>100xEngineers · Cohort 8 · Capstone · Both tracks</span><a href="/">Curriculum map</a></div></footer>
+<script>
+/* a link to one question opens it */
+(function(){function go(){var d=/^#q-[a-z0-9]+$/.test(location.hash)&&document.querySelector(location.hash);if(d){d.open=true;d.scrollIntoView({block:'start'})}}
+addEventListener('hashchange',go);go()})();
+</script>
 </body>
 </html>
 '''

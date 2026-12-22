@@ -150,7 +150,7 @@ S4 = '''<p>Nine boxes and one short video. You have written eight of the boxes a
   <tr><td>Thu 14 Jan</td><td>Locked. All eight are green, or you take one of the five problems.</td></tr>
 </table>
 <p>We give feedback from 2 January, so sending early leaves you time to fix a yellow. The hackathon starts on 15 January: use it to build, not to look for a problem.</p>
-<p>Where to send it is still being settled. The <a href="''' + B + '''#s09">capstone page</a> will say.</p>'''
+<p>You send it on our platform.</p>'''
 
 CSS = '''
 body.read{--g:#17794A;--y:#8A5F00;--r:#BF3226}
