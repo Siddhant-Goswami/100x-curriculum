@@ -126,7 +126,7 @@ S3 = '''<p>Most of you are asking this, in one of the forms below. Find yours.</
 <p>Then choose the problem closest to the work you want to be hired for, and treat the person who has it as your first client. What makes work worth showing is the same every time: a real user, a number that moved, and one failure you were honest about.</p>
 <p>Several of you wrote "Forward Deployed Engineer" in your North Star. Look at what that job is: go to someone who has a problem, build the agent with them, and stay until they use it. That is this capstone.</p>
 <h3>"I already have my own idea."</h3>
-<p>Good. Read the five anyway, because the bar is the same. Then see <a href="#s08">a problem of your own</a>.</p>
+<p>Good. Read the five anyway, because the bar is the same. Then put yours through the <a href="''' + B + '''self-check">self-check</a>.</p>
 <p>None of the five problems needs a tool you pay for.</p>'''
 
 S4 = '''<p>Seven things. Each one answers a question that someone who was not in the room would ask you.</p>
@@ -177,14 +177,13 @@ S7 = '''<ol>
   <li><b>Consent.</b> You ask before you use anyone's data, and you take out names and personal details before anything is posted or handed in.</li>
 </ol>'''
 
-S8 = '''<p>The five above are the ones we chose and checked, and the ones whose best work we can show to people who have the problem. You may also bring a problem of your own. It is due on <b>Thu 7 Jan</b>, a week before everyone locks, and it has to meet the same bar:</p>
-<ul>
-  <li>One named person who has the problem, who is not you, and who will use what you build.</li>
-  <li>The problem in one line, with no solution in it.</li>
-  <li>A number that would move.</li>
-  <li>A use for all six parts of Module 3.</li>
-</ul>
-<p>If it does not meet the bar by 7 Jan, you pick one of the five.</p>'''
+S8 = '''<p>The five above are the ones we chose and checked, and the ones whose best work we can show to people who have the problem. You may also bring a problem of your own, if it can carry a capstone.</p>
+<p>Find out before you send it. The <a href="''' + B + '''self-check"><b>self-check</b></a> has eight checks, from "did I see this happen?" to "does it fit the month?". It tells you whether to build it, test it, narrow it or drop it. We mark what you send with the same eight.</p>
+<table class="dates">
+  <tr><td>Thu 7 Jan</td><td>Your nine boxes and a 60-second video, sent. Checks 1 to 5 are green.</td></tr>
+  <tr><td>Thu 14 Jan</td><td>All eight checks are green, or you take one of the five.</td></tr>
+</table>
+<p>From there it is the same capstone: the same seven things to hand in, using all six parts of Module 3.</p>'''
 
 S9 = '''<p>Three things are still open. This page will say so when they are settled.</p>
 <ul>

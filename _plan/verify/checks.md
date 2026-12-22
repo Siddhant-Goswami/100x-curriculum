@@ -102,6 +102,19 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - press "Read the five problems"
 - see "One real problem. One agent."
 
+## A problem of your own goes through the self-check (22 Dec)
+- open /c8/module-3/capstone
+- see "Thu 14 Jan"
+- press "self-check"
+- see "Can your own problem carry a capstone?"
+- see "Not started"
+- press "picked it because it sounds good"
+- see "Your answer: Drop"
+- see "Your first red is check 1"
+- open /c8/calendar
+- press "Run the self-check"
+- see "Can your own problem carry a capstone?"
+
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - see "Set the test"

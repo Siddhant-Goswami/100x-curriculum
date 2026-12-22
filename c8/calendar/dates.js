@@ -11,7 +11,7 @@ var C8_DATES = [
   {date:'2026-12-22', kind:'out', cap:1, t:'Capstone problems released', s:'Problems out', note:'Pick one, or bring your own.', href:'/c8/module-3/capstone', link:'Read the five problems'},
   {date:'2026-12-25', end:'2027-01-01', kind:'hol', t:'Holiday', s:'Holiday', note:'No lectures.'},
   {date:'2027-01-02', kind:'lec', m:3, t:'Say which steps stay yours', s:'Lecture 3', note:'Sort every step: rule, LLM or person.'},
-  {date:'2027-01-07', kind:'due', cap:1, t:'Your own capstone problem due', s:'Own problem due', note:'Only if you bring your own.'},
+  {date:'2027-01-07', kind:'due', cap:1, t:'Your own capstone problem due', s:'Own problem due', note:'Only if you bring your own.', href:'/c8/module-3/capstone/self-check', link:'Run the self-check'},
   {date:'2027-01-08', kind:'lec', m:4, t:'Make it stop and ask you', s:'Lecture 4', note:'It pauses before anything that cannot be undone.'},
   {date:'2027-01-09', kind:'lec', m:5, t:'Prove that it works', s:'Lecture 5', note:'Score ten runs, then fix one thing that failed.'},
   {date:'2027-01-14', kind:'due', cap:1, t:'Capstone problem locked', s:'Problem locked', note:'For everyone. No changes after this.'},
