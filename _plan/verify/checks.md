@@ -75,6 +75,18 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /#cap
 - see "Due Sun 21 Feb"
 
+## The capstone page leads to the PropAI problem, and problem 4 is not 100x's (22 Dec)
+- open /c8/module-3/capstone
+- see "One, the third, is our own"
+- don't see "100x has it too"
+- don't see "about to give up"
+- see "Which message in the group has the flat my client wants?"
+- open /c8/module-3/capstone/lost-in-the-group
+- see "Capstone problem 5 of 5"
+- see "PropAI"
+- open /c8/module-3/capstone/who-to-call
+- don't see "100x has it too"
+
 ## Assignment 2 has all three parts and one deadline (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - see "Set the test"

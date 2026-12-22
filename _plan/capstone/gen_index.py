@@ -5,7 +5,7 @@
    has on opening it, in the order they have them: why this counts, what the problems are, can I do this,
    what will I have, what do I do this week, when, the rules.
    The North Star shares come from reading the 204 statements in cohort-8-north-stars.csv (22 Dec 2026), sorted by hand into four groups: rough shares only, nobody's words. "111 had never coded" is from the Launch Pad form.
-   Dates must agree with c8/calendar/dates.js. No partner names, no 100x fees or sales figures."""
+   Dates must agree with c8/calendar/dates.js. No partner names except PropAI (its story is public), no 100x fees or sales figures. Only problem 3 is 100x's own."""
 import os
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -35,14 +35,14 @@ PROBS = [
      'You work in a team and want to be the person it turns to for AI. This is that job, done once, with a number at the end.'),
     ('who-to-call', 'Who should we call today, and who should we leave alone?',
      '900 people have asked about what you sell. One person has two hours for calls today. They start at the top of the sheet.',
-     'Anyone who sells: a coach, a clinic, a consultant, a small brand. 100x has it too. You bring your own list, or your employer\'s with a written yes.',
+     'Anyone who sells: a coach, a clinic, a consultant, a small brand. We have partners who have it today. You bring your own list, or your employer\'s with a written yes.',
      'Replies or sales for every 100 people contacted, next to the old order, and how many good people it wrongly skipped.',
      'You run a business, freelance or sell, and you have a list of people you have not followed up with.'),
-    ('about-to-give-up', 'Which learner is about to give up, and what would help?',
-     'Twenty people start a seven-day sprint with one mentor. By day four, six have gone quiet. Could you have known on day two?',
-     '100x has this problem in every sprint. So does anyone who mentors, manages or teaches more people than they have hours for.',
-     'How many people who went quiet were noticed a day earlier, and how many learners one mentor can now look after.',
-     'You lead, mentor or teach. You have also been the learner in this story, so you know what going quiet feels like.'),
+    ('lost-in-the-group', 'Which message in the group has the flat my client wants?',
+     'Property brokers post flats and requests in dozens of WhatsApp groups a day. The right flat was posted this morning. By evening nobody can find it.',
+     'PropAI, started by a Mumbai property broker, worked on this and has opened its code. Car dealers, builders and recruiters who work from chat groups have it too.',
+     'How many of the matches your agent picked were worth a call, how many good ones it missed, and the minutes from a request to the first call.',
+     'You know a trade that runs on WhatsApp groups, such as property, cars, hiring or wholesale, or you know one person who works in it.'),
 ]
 
 
@@ -86,7 +86,7 @@ S1 = '''<p>Until now, everything had a safety net. The analyst in the lectures w
   <tr><td>A new role in AI</td><td>A hiring manager cannot tell what you can do from a course name.</td><td>One page they can check: the problem, your test cases, what failed, the number.</td></tr>
 </table></div>'''
 
-S2 = '''<p>None of these is a made-up exercise. Two came to us from organisations outside 100x. Three are problems we have ourselves. In every one, a real person is doing this work by hand today, and it goes wrong in ways that cost them.</p>
+S2 = '''<p>None of these is a made-up exercise. Four belong to people outside 100x. One, the third, is our own. In every one, a real person is doing this work by hand today, and it goes wrong in ways that cost them.</p>
 <p>They are also open. I do not have a clean answer to any of them. That is why they are worth your two months.</p>
 ''' + '\n'.join(card(i + 1, p) for i, p in enumerate(PROBS)) + '''
 <p>Read all five before you choose. Each brief asks you to try one case by hand before it tells you anything, so reading one is already the start of the work.</p>

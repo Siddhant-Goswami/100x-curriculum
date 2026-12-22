@@ -3,7 +3,9 @@
    Run: python3 _plan/capstone/gen_briefs.py
    Edit the words here, not the HTML. Each page stands alone: nothing links to it yet.
    Rules for the words: the question comes before the answer, the learner writes a guess before
-   opening anything, and no page gives the solution. No partner names, no 100x fees or sales figures."""
+   opening anything, and no page gives the solution. No 100x fees or sales figures.
+   No partner names, with one exception: PropAI (problem 5), whose code and story are public.
+   Problem 4 comes from partners who are not named yet. Problems 4 and 5 are not 100x's own, so do not tie them to 100x."""
 import os, html
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -256,10 +258,10 @@ P.append(dict(
     dek='900 people have asked about what you sell. One person has two hours for calls today.',
     desc='C8 capstone problem: from a list of people who showed interest, decide who to contact today, why, and who should not be contacted at all. Use your own leads.',
     one='From a list of people who once showed interest, build what picks who to contact today, gives the reason, and says who to leave alone.',
-    who='Anyone who sells has this problem: a coach, a clinic, a consultant, a small brand. 100x has it too. Bring your own list, or your employer\'s with a written yes.',
-    scene='''<p>There is a sheet. Each row is a person who filled a form, or came to a free session, or asked the price on WhatsApp and then went silent.</p>
+    who='Anyone who sells has this problem: a coach, a clinic, a consultant, a small brand. We have partners who have it today. Bring your own list, or your employer\'s with a written yes.',
+    scene='''<p>There is a sheet. Each row is a person who filled a form, or walked into the shop, or asked the price on WhatsApp and then went silent.</p>
 <p>The caller starts at the top, because the top is newest, and gets through fifteen rows. The person who would have said yes today was on row 412. The person on row 3 has now been called three times and has blocked the number.</p>
-<p>Many of you were once a row in a sheet like this. You know what the wrong call feels like.</p>
+<p>All of us have been a row in a sheet like this. You know what the wrong call feels like.</p>
 <p class="pull">The caller worked hard all day. What was the mistake?</p>''',
     know=pts([
         '<b>A lead is a person who showed some interest.</b> A signal is one thing they said or did.',
@@ -269,9 +271,9 @@ P.append(dict(
         '<b>You learn the result only for the people you called.</b> Nobody records what the skipped ones would have done. Hold on to that when someone says "it works".',
         '<b>A number was given for one reason.</b> Real names and numbers never go into a public tool, a shared sheet or your code.',
     ]),
-    tryit='''<p>Six people have asked about a weekend baking course. All made up.</p>''' + case('Six rows', '''<p><b>A.</b> Signed up two days ago. Stayed for the whole free session. Asked "what is the price?" twice. A student, 19.</p>
+    tryit='''<p>Six people have asked about a weekend baking course. All made up.</p>''' + case('Six rows', '''<p><b>A.</b> Signed up two days ago. Came to the open day and stayed to the end. Asked "what is the price?" twice. A student, 19.</p>
 <p><b>B.</b> Signed up five months ago. Has opened every email and never replied. Runs a bakery from home.</p>
-<p><b>C.</b> Has come to three free sessions and asks many questions. Has said "next month" four times.</p>
+<p><b>C.</b> Has come to three open days and asks many questions. Has said "next month" four times.</p>
 <p><b>D.</b> Signed up yesterday from a friend's link. Wrote: "My café opens in March. I need to learn bread."</p>
 <p><b>E.</b> Asked to be taken off the list in August. Signed up again last week.</p>
 <p><b>F.</b> Nothing for a year. Job: pastry chef at a hotel.</p>''') + ta('try-hand', 'You can call two today. Which two? Who do you leave alone? What is your first sentence to each?', 4) + '''<p>Now ask any free chat to rank the six.</p>''' + ta('try-chat', 'How sure did the chat sound? What was it sure about?', 3) + reveal('Open this after you have written both', '''<p>What I have seen:</p><ul class="pt"><li>The chat gives a confident order, often with scores.</li><li>There is no right answer on this page. Nobody knows who bought.</li><li>Look at your own order. Which rows did you pick for interest, and which for fit?</li><li>What did you do with E?</li></ul><p>If nobody knows who bought, how would you ever score a ranking? Work out what you would need to have, and where you could get it.</p>'''),
@@ -312,63 +314,69 @@ P.append(dict(
 ))
 
 # ---------------------------------------------------------------- 5
+# Facts about PropAI come from its public README and docs (github.com/vishalgojha/propai-open-source, read 22 Dec 2026).
+PROPAI = 'https://github.com/vishalgojha/propai-open-source'
 P.append(dict(
-    slug='about-to-give-up', n=5,
-    title='Which learner is about to give up, and what would help?',
-    dek='Twenty people start a seven-day sprint with one mentor. By day four, six have gone quiet. Could you have known on day two?',
-    desc='C8 capstone problem: read what each person in a group posts every day, and tell the mentor who needs a human today, and why.',
-    one='A group works on something for seven days and posts a short update each day. Build what tells the mentor who needs a person today, why, and who only needs a hint.',
-    who='This is 100x\'s own problem. A mentor can look after about ten people well, so most people who want a sprint do not get one. You have been the learner in this story.',
-    scene='''<p>Day 3, 11 PM. The mentor opens twenty updates.</p>
-<p>One says "all good, slightly behind". One is four hundred words about a bug. One person posted nothing. One posted a link and the word "done".</p>
-<p>The mentor has the energy for three good replies tonight.</p>
-<p class="pull">Which three? And how sure are you about the one who posted nothing?</p>''',
+    slug='lost-in-the-group', n=5,
+    title='Which message in the group has the flat my client wants?',
+    dek='Property brokers post flats and requests in dozens of WhatsApp groups a day. The right flat was posted this morning. By evening nobody can find it.',
+    desc='C8 capstone problem, from PropAI: read the messages in a trade\'s WhatsApp groups, find the few that fit one client\'s request, and say why each is worth a call.',
+    one='A broker has a client\'s request and a phone full of group messages. Build what finds the few messages worth a call today, says why, and says so when nothing fits.',
+    who='This is the problem PropAI worked on. It was started by a Mumbai property broker, for the groups brokers use every day, and its <a href="%s">code is open</a> for you to read. Any trade that runs on chat groups has the same problem: car dealers, builders, recruiters.' % PROPAI,
+    scene='''<p>10:15 AM. A client calls a broker in Mumbai. Two bedrooms, on rent, in Bandra West, and they have a dog.</p>
+<p>The broker opens WhatsApp. There are dozens of groups, and every one has new messages. Some offer a flat. Some ask for one. One message lists eight flats. The same flat appears in three groups, at two prices. The broker scrolls, searches "Bandra", scrolls again, and calls about four flats. Two are gone.</p>
+<p>The flat that fits was posted at 9:40, in a group the broker did not open.</p>
+<p class="pull">Every message was there to read. So what was missing?</p>''',
     know=pts([
-        '<b>Quiet has many causes.</b> Stuck. Busy at work. Bored. Finished. Embarrassed. Each one needs something different.',
-        '<b>The people who struggle most often ask the least.</b> When did you last stay quiet in this cohort, and why?',
-        '<b>A hint, an answer and a person are three different things.</b> The wrong one wastes time, or insults.',
-        '<b>Early signs are small.</b> A shorter update. A later one. "Will catch up tomorrow." The same problem two days running.',
-        '<b>The mentor\'s attention is the scarce thing.</b> The job is to spend it well, not to replace it.',
-        '<b>People should know what is reading their updates.</b> A message that pretends to be the mentor breaks trust the first time it is found out.',
+        '<b>There are two kinds of message.</b> An offer: "I have a flat." A request: "I need a flat." They use almost the same words.',
+        '<b>One message is not one flat.</b> A broker may list eight in one post. And one flat may be in three posts.',
+        '<b>A post is a claim, not a fact.</b> It says what a broker wrote, at the time they wrote it. A flat can be gone within hours.',
+        '<b>What is not said matters.</b> The post does not mention pets. Is that a yes, a no, or a question to ask?',
+        '<b>Every trade has its own shorthand.</b> In these groups, "(+1)" after a flat means the person posting does not hold it directly. It comes through another broker. Who would tell you that?',
+        '<b>The reading has been built once already.</b> PropAI turned these messages into rows you can search, and it works. In its own words, what it never had was distribution: only a handful of brokers connected. So what else does a broker need, besides a search that works?',
     ]),
-    tryit='''<p>Five updates from day 3 of 7. All made up.</p>''' + case('Day 3', '''<p><b>1.</b> "Day 3: all good, slightly behind, will catch up on the weekend."</p>
-<p><b>2.</b> Four hundred words about an error connecting the database, three things already tried, ending with "any ideas?"</p>
-<p><b>3.</b> Nothing today. Yesterday: "Day 2 done. The form works."</p>
-<p><b>4.</b> "Done! Link below."</p>
-<p><b>5.</b> "Changed my idea again. Starting over with a better one."</p>''') + ta('try-hand', 'The mentor has time for two. Which two? What would you say to each? Who needs nothing?', 4) + '''<p>Now give the five updates to any free chat and ask the same.</p>''' + ta('try-chat', 'Who did the chat pick? What was its reason?', 3) + reveal('Open this after you have written both', '''<p>What I have seen:</p><ul class="pt"><li>The chat usually picks number 2: the longest update, and the only one that asks.</li><li>Number 2 is still trying. Does that person need the mentor, or a hint?</li><li>Read 1 and 5 again. What might they be saying without saying it?</li><li>Is number 4 done on day 3, or done with it?</li></ul><p>One day's update was not enough for you to be sure. What else did you want to know about each person? Write that list. It is the input you have not designed yet.</p>'''),
+    tryit='''<p>One client and six messages. All made up.</p>''' + case('The client', '''<p>"2 BHK on rent in Bandra West. Up to ₹1.2 lakh a month. Family of three with a dog. One car. Moving in on 1 February."</p>''') + case('From the groups', '''<p><b>1.</b> Nine days ago, Broker P: "Direct. 2 BHK, Sea Pearl, Bandra W, 750 carpet, semi furnished, 1.15 L, 1 parking, avl 1 Feb"</p>
+<p><b>2.</b> Today, Broker Q: "2 bhk Bandra West, high floor, 1.1 L, 1 parking, family only, no pets"</p>
+<p><b>3.</b> Today, Broker R: "Need 2 BHK Bandra West, budget 1.2 L, family, 1 parking, urgent"</p>
+<p><b>4.</b> Today, Broker S: "Avl on rent. A) Palm Court, Khar W, 2 BHK, 95k. B) Palm Court, 3 BHK, 1.6 L. C) Rosewood, Bandra W, 2 BHK, 1.3 L nego, 2 parking, pets ok"</p>
+<p><b>5.</b> Today, Broker T: "2 BHK Sea Pearl Bandra W, 750 cpt, semi furn, 1.2 L, parking (+1)"</p>
+<p><b>6.</b> Today, Broker U: "Bandra W 2 BHK, sea facing, 1.2, call for details"</p>''') + '''<p>L is lakh, "avl" is available, "nego" is negotiable, and carpet is the floor area you can use.</p>''' + ta('try-hand', 'You have time for two calls. Which two, and what is your first question on each? Which messages do you drop, and why?', 4) + '''<p>Now give the client and the six messages to any free chat and ask: "Which messages fit my client?"</p>''' + ta('try-chat', 'How many did the chat give you to call? What did it say (+1) means?', 3) + reveal('Open this after you have written both', '''<p>Compare your answer with the chat's:</p><ul class="pt"><li>It probably dropped 2 and 3, as you did. Those are the easy ones.</li><li>You had time for two calls. Did it choose two, or hand you a longer list?</li><li>Are 1 and 5 the same flat? If they are, who do you call, and at which price?</li><li>4C is over the budget and is the only one that says yes to the dog. Is it a match? Who decides?</li><li>If it explained "(+1)", was it right? Did it sound unsure?</li></ul><p>None of the six is certain. So what should your agent hand to a broker: an answer, or a reason to call? And what would it say on a day when nothing fits?</p>'''),
     assume=qs([
-        'People give up because they are stuck. Or because work got busy? Or because nobody noticed?',
-        'A message at the right moment brings someone back.',
-        'A daily update tells the truth.',
-        'The mentor will act on a flag from a tool.',
-        'People are fine with a tool reading what they post.',
-        'Finishing is the right thing to count.',
+        'The broker\'s trouble is finding the message. Or is it knowing whether the flat is still there?',
+        'More matches are better. Or does a broker want two good ones?',
+        'A broker will open a new app for this. Or does the answer have to reach them where they already are?',
+        'The client said everything that matters in the first call.',
+        'The group will be fine with a tool reading what they post.',
+        'PropAI had few users because of selling. Or was something missing in what it gave a broker each morning?',
     ]),
-    broken='An AI mentor assistant will improve completion rates.',
-    hand='''<p><b>Talk to three people who dropped something.</b> A course, a challenge, a gym. And to one person who mentors, teaches or manages.</p>''' + qs([
-        'Tell me about the day you stopped. What happened the day before?',
-        'Did anyone notice? What did they say?',
-        'What would have helped, and from whom?',
-        'For the mentor: tell me about someone you lost. When did you first sense it? What did you do?',
-    ]) + '''<p><b>Then be the tool.</b> You need a group of about ten people who post something every day and have agreed to let you read it. 100x will offer one in February. A study group or a team stand-up also works.</p>
-<p>Every evening, before you see any replies: mark who needs a person, who needs a hint and who needs nothing, with one line of why. On day seven, compare your marks with what happened. Thirty marked updates is a good first set.</p>''' + ta('hand', 'Which three people? Which mentor? Which group could you read?', 3),
+    broken='An AI search over WhatsApp groups will help brokers close more deals.',
+    hand='''<p><b>Find one person whose work runs on chat groups.</b> A property broker is the closest. A recruiter, a car dealer or a wholesaler works too. Ask about what happened, not what they think:</p>''' + qs([
+        'Tell me about the last request a client gave you. What did you do in the next ten minutes?',
+        'Show me how you looked for it. Which groups did you open, and which did you skip?',
+        'When did you last find out about the right one too late? Where had it been posted?',
+        'Tell me about a post you called on that wasted your time. Could you have known from the message?',
+        'Have you tried any tool for this? What made you stop?',
+    ]) + '''<p><b>Then be the tool for one week.</b> Ask them for ten real requests, and for the chat export of one group, with the group told and in agreement. For each request, read the last seven days by hand. Write down every message you would call about, and why. Time it.</p>
+<p>Then show your list to the person. Which would they have called? Which did you miss? Their answers are your first test cases. Keep the requests where nothing fits: you need at least five.</p>
+<p>Write the card: what goes in, each step, what comes out, the minutes before and after.</p>''' + ta('hand', 'Who is the person? Which group, and who will you ask for a yes? Where will ten real requests come from?', 3),
     loop=qs([
-        'Write the goal as what goes in and what comes out. Is the input today\'s update, or the whole week so far?',
-        'Which signs can a rule catch? Which need judgment?',
-        'May it answer a simple question by itself, or does every message wait for the mentor\'s yes? Decide where the line is, and be ready to defend it.',
-        'The mentor\'s sense of "this one worries me" is written nowhere. How do you get it into a file, and test it before the LLM sees a single mark?',
-        'Would a flag be better if it knew each person\'s aim and what their week looks like? You wrote two <a href="%s">short files like that</a> about yourself.' % FILES,
-        'It flags someone who was fine. What goes into the file of gaps?',
-        'When does it run, and what is waiting for the mentor when they sit down?',
+        'Write the goal as what goes in and what comes out. Is the output a list, a reason, a question to ask on the call, or all three?',
+        'Which checks can a rule do? Think of price, area and the date of the post.',
+        'Which need judgment? "₹1.3 L, negotiable" against a budget of ₹1.2 L: is that a rule or a judgment? Whose?',
+        'What does it do when a message does not say? How does the broker see the difference between "fits" and "did not say"?',
+        'When does it stop: done, tries used, or it asks? What does it say when nothing fits?',
+        'What must it never do without a yes? Think about messages to another broker, and about telling a client a flat is available.',
+        'The shorthand and the broker\'s taste are written nowhere. How do you get them into a <a href="%s">file</a>, and test the file before the LLM sees a single marked answer?' % FILES,
+        'When should it run, and what should be waiting for the broker in the morning?',
     ]),
     nottold=pts([
-        'How early is early enough to matter.',
-        'How to tell busy from stuck without asking.',
-        'What a false alarm costs, and who pays for it.',
-        'Whether more people finishing is the same as more people learning.',
+        'How to tell that two posts are the same flat.',
+        'How old a post can be before it stops being worth a call.',
+        'How to count the good flats it missed.',
+        'Why a search that works was not enough, and what would make a broker come back on day two.',
     ]),
-    number='People per mentor. How many finish. How many who went quiet were flagged a day earlier.',
-    care='Only groups where everyone has agreed. Say plainly when a message comes from a tool.',
+    number='Matches worth a call, out of all it showed. Good ones it missed. Minutes from request to first call, next to searching by hand.',
+    care='Use chat exports only, and only when the group has agreed. Do not connect a tool to a live WhatsApp account: the live reader in PropAI\'s code is an unofficial one, and that is against WhatsApp\'s terms. Take out names and phone numbers before anything goes into a chat. You do not need to run PropAI\'s code to do this problem.',
 ))
 
 
