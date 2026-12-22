@@ -38,11 +38,11 @@ PROBS = [
      'Anyone who sells: a coach, a clinic, a consultant, a small brand. We have partners who have it today. You bring your own list, or your employer\'s with a written yes.',
      'Replies or sales for every 100 people contacted, next to the old order, and how many good people it wrongly skipped.',
      'You run a business, freelance or sell, and you have a list of people you have not followed up with.'),
-    ('lost-in-the-group', 'Which message in the group has the flat my client wants?',
-     'Property brokers post flats and requests in dozens of WhatsApp groups a day. The right flat was posted this morning. By evening nobody can find it.',
-     'PropAI, started by a Mumbai property broker, worked on this and has opened its code. Car dealers, builders and recruiters who work from chat groups have it too.',
-     'How many of the matches your agent picked were worth a call, how many good ones it missed, and the minutes from a request to the first call.',
-     'You know a trade that runs on WhatsApp groups, such as property, cars, hiring or wholesale, or you know one person who works in it.'),
+    ('lost-in-the-group', 'The search works. What would make a broker use it every day?',
+     'PropAI built a search over the WhatsApp groups that property brokers live in. It works, and the code is open. Very few brokers used it.',
+     'PropAI, started by a Mumbai property broker. You start from its code and solve the part it did not. Car dealers, builders and recruiters who work from chat groups have the same problem.',
+     'How many days out of fourteen a broker acted on it without a reminder, the calls they made from it, and how that compares with the search alone.',
+     'You know a trade that runs on WhatsApp groups, such as property, cars, hiring or wholesale, or you like finding out why people do not use a thing that works.'),
 ]
 
 

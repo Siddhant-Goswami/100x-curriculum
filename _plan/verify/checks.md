@@ -80,10 +80,12 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "One, the third, is our own"
 - don't see "100x has it too"
 - don't see "about to give up"
-- see "Which message in the group has the flat my client wants?"
+- see "What would make a broker use it every day?"
+- don't see "Which message in the group has the flat"
 - open /c8/module-3/capstone/lost-in-the-group
 - see "Capstone problem 5 of 5"
-- see "PropAI"
+- see "Building this again is not a capstone"
+- see "Start where PropAI stopped"
 - open /c8/module-3/capstone/who-to-call
 - don't see "100x has it too"
 

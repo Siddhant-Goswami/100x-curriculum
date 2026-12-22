@@ -315,69 +315,83 @@ P.append(dict(
 ))
 
 # ---------------------------------------------------------------- 5
-# Facts about PropAI come from its public README and docs (github.com/vishalgojha/propai-open-source, read 22 Dec 2026).
+# Direction from Siddhant, 22 Dec 2026: the code is open, so asking for the same thing again is not a capstone. Start from
+# what PropAI built, and solve what it says it did not. Facts come from its public repository, read 22 Dec 2026: README.md
+# ("Status"), docs/TECHNICAL_DEBT.md (TD-001 same flat, TD-004 matching) and docs/BROKER_AGENT_KNOWLEDGE.md (availability, shorthand).
 PROPAI = 'https://github.com/vishalgojha/propai-open-source'
+KNOWS = PROPAI + '/blob/main/docs/BROKER_AGENT_KNOWLEDGE.md'
+IMPORT = PROPAI + '#import-a-group-export-instead-of-pairing'
 P.append(dict(
     slug='lost-in-the-group', n=5,
-    title='Which message in the group has the flat my client wants?',
-    dek='Property brokers post flats and requests in dozens of WhatsApp groups a day. The right flat was posted this morning. By evening nobody can find it.',
-    desc='C8 capstone problem, from PropAI: read the messages in a trade\'s WhatsApp groups, find the few that fit one client\'s request, and say why each is worth a call.',
-    one='A broker has a client\'s request and a phone full of group messages. Build what finds the few messages worth a call today, says why, and says so when nothing fits.',
-    who='This is the problem PropAI worked on. It was started by a Mumbai property broker, for the groups brokers use every day, and its <a href="%s">code is open</a> for you to read. Any trade that runs on chat groups has the same problem: car dealers, builders, recruiters.' % PROPAI,
+    title='The search works. What would make a broker use it every day?',
+    dek='PropAI built a search over the WhatsApp groups that property brokers live in. It works, and the code is open. Very few brokers used it.',
+    desc='C8 capstone problem, from PropAI: start from its open code, which already reads and searches brokers\' WhatsApp groups, and solve what it did not: one broker who acts on it every day for two weeks.',
+    one='Start where PropAI stopped. The search over the groups is already built. Build the part that was missing, so that one broker acts on what it gives them, day after day, for two weeks.',
+    who='PropAI was started by a Mumbai property broker and ran from July to December 2026. Its <a href="%s">code is open</a>, and you may build on it. Any trade that runs on chat groups has the same problem: car dealers, builders, recruiters.' % PROPAI,
     scene='''<p>10:15 AM. A client calls a broker in Mumbai. Two bedrooms, on rent, in Bandra West, and they have a dog.</p>
-<p>The broker opens WhatsApp. There are dozens of groups, and every one has new messages. Some offer a flat. Some ask for one. One message lists eight flats. The same flat appears in three groups, at two prices. The broker scrolls, searches "Bandra", scrolls again, and calls about four flats. Two are gone.</p>
-<p>The flat that fits was posted at 9:40, in a group the broker did not open.</p>
-<p class="pull">Every message was there to read. So what was missing?</p>''',
+<p>The broker has dozens of WhatsApp groups, and every one has new messages. The flat that fits was posted at 9:40, in a group the broker did not open.</p>
+<p>PropAI was built for this moment. It reads the messages, turns them into rows, and finds the flat when you search for it. It was shortlisted in the top 25 at India PropTech Demo Day 2026. In December it closed. Its own page says why:</p>
+<blockquote class="q9">It works. What it never had was distribution: a handful of brokers connected, most never captured a message, and the selling sat on one person who was also the one building it.</blockquote>
+<p class="pull">The flat was there. The search could find it. So why did the broker not open it?</p>
+<p><b>What is already built.</b> Reading a chat export, turning messages into rows, and searching the rows. Building this again is not a capstone. Use it.</p>
+<p><b>What is still open.</b> PropAI's own pages name these:</p>''' + pts([
+        '<b>Use.</b> A handful of brokers connected, and most never got as far as a first message.',
+        '<b>The match.</b> It could match a client\'s request to new flats, but its own list of open work, in September, says this was not yet proven from start to end.',
+        '<b>Is it still there?</b> A post seen twice tells you a broker sent it again. It does not tell you the flat is free.',
+        '<b>Is it the same flat?</b> Two brokers, two prices, maybe one home.',
+    ]) + '''<p>The first one is your capstone. Any of the other three may be the reason for it, or none of them. Finding out is your first job.</p>''',
     know=pts([
-        '<b>There are two kinds of message.</b> An offer: "I have a flat." A request: "I need a flat." They use almost the same words.',
-        '<b>One message is not one flat.</b> A broker may list eight in one post. And one flat may be in three posts.',
+        '<b>There are two ways to start, and both count the same.</b> Code: run PropAI on your laptop and <a href="%s">give it a chat export</a>. No-code: give the export to a free chat, with names and numbers taken out, and ask for one row per flat in a sheet.' % IMPORT,
+        '<b>Check the rows before you trust them.</b> PropAI\'s free setup reads by rules, with no LLM, and it can miss a loosely written post. Compare ten rows with their messages. How many are right?',
         '<b>A post is a claim, not a fact.</b> It says what a broker wrote, at the time they wrote it. A flat can be gone within hours.',
         '<b>What is not said matters.</b> The post does not mention pets. Is that a yes, a no, or a question to ask?',
-        '<b>Every trade has its own shorthand.</b> In these groups, "(+1)" after a flat means the person posting does not hold it directly. It comes through another broker. Who would tell you that?',
-        '<b>The reading has been built once already.</b> PropAI turned these messages into rows you can search, and it works. In its own words, what it never had was distribution: only a handful of brokers connected. So what else does a broker need, besides a search that works?',
+        '<b>The shorthand is already written down.</b> "(+1)" after a flat means it comes through another broker. PropAI keeps what brokers taught it in <a href="%s">one open file</a>. What would your broker add to it, or cross out?' % KNOWS,
+        '<b>A tool that works and a tool that is used are different things.</b> Think of an app you installed, liked, and never opened again. What did you go back to doing?',
     ]),
     tryit='''<p>One client and six messages. All made up.</p>''' + case('The client', '''<p>"2 BHK on rent in Bandra West. Up to ₹1.2 lakh a month. Family of three with a dog. One car. Moving in on 1 February."</p>''') + case('From the groups', '''<p><b>1.</b> Nine days ago, Broker P: "Direct. 2 BHK, Sea Pearl, Bandra W, 750 carpet, semi furnished, 1.15 L, 1 parking, avl 1 Feb"</p>
 <p><b>2.</b> Today, Broker Q: "2 bhk Bandra West, high floor, 1.1 L, 1 parking, family only, no pets"</p>
 <p><b>3.</b> Today, Broker R: "Need 2 BHK Bandra West, budget 1.2 L, family, 1 parking, urgent"</p>
 <p><b>4.</b> Today, Broker S: "Avl on rent. A) Palm Court, Khar W, 2 BHK, 95k. B) Palm Court, 3 BHK, 1.6 L. C) Rosewood, Bandra W, 2 BHK, 1.3 L nego, 2 parking, pets ok"</p>
 <p><b>5.</b> Today, Broker T: "2 BHK Sea Pearl Bandra W, 750 cpt, semi furn, 1.2 L, parking (+1)"</p>
-<p><b>6.</b> Today, Broker U: "Bandra W 2 BHK, sea facing, 1.2, call for details"</p>''') + '''<p>L is lakh, "avl" is available, "nego" is negotiable, and carpet is the floor area you can use.</p>''' + ta('try-hand', 'You have time for two calls. Which two, and what is your first question on each? Which messages do you drop, and why?', 4) + '''<p>Now give the client and the six messages to any free chat and ask: "Which messages fit my client?"</p>''' + ta('try-chat', 'How many did the chat give you to call? What did it say (+1) means?', 3) + reveal('Open this after you have written both', '''<p>Compare your answer with the chat's:</p><ul class="pt"><li>It probably dropped 2 and 3, as you did. Those are the easy ones.</li><li>You had time for two calls. Did it choose two, or hand you a longer list?</li><li>Are 1 and 5 the same flat? If they are, who do you call, and at which price?</li><li>4C is over the budget and is the only one that says yes to the dog. Is it a match? Who decides?</li><li>If it explained "(+1)", was it right? Did it sound unsure?</li></ul><p>None of the six is certain. So what should your agent hand to a broker: an answer, or a reason to call? And what would it say on a day when nothing fits?</p>'''),
+<p><b>6.</b> Today, Broker U: "Bandra W 2 BHK, sea facing, 1.2, call for details"</p>''') + '''<p>L is lakh, "avl" is available, "nego" is negotiable, and carpet is the floor area you can use.</p>''' + ta('try-hand', 'You have time for two calls. Which two, and what is your first question on each? Which messages do you drop, and why?', 4) + '''<p>Now say a good search hands you messages 1, 2, 4 and 5 in a second.</p>''' + ta('try-left', 'You have that list. What do you still have to do yourself before you can call the client back?', 3) + reveal('Open this after you have written both', '''<p>Look at your second answer. Was any of it on the list?</p><ul class="pt"><li>Message 1 is nine days old. Who checks if the flat is still there?</li><li>Are 1 and 5 the same flat? If they are, who do you call, and at which price?</li><li>4C is over the budget, and is the only one that says yes to the dog. Is it a match? Who decides?</li><li>To use the search, the broker first has to remember that it is there. Would you, at 10:15, with a client on the phone?</li></ul><p>The search saved the scrolling. How much of the work was scrolling?</p>'''),
     assume=qs([
         'The broker\'s trouble is finding the message. Or is it knowing whether the flat is still there?',
-        'More matches are better. Or does a broker want two good ones?',
+        'PropAI had few users because of selling. Or was something missing in what it gave a broker?',
         'A broker will open a new app for this. Or does the answer have to reach them where they already are?',
-        'The client said everything that matters in the first call.',
+        'A broker who says "very nice" will use it tomorrow.',
+        'More matches are better. Or does a broker want two good ones?',
         'The group will be fine with a tool reading what they post.',
-        'PropAI had few users because of selling. Or was something missing in what it gave a broker each morning?',
     ]),
-    broken='An AI search over WhatsApp groups will help brokers close more deals.',
-    hand='''<p><b>Find one person whose work runs on chat groups.</b> A property broker is the closest. A recruiter, a car dealer or a wholesaler works too. Ask about what happened, not what they think:</p>''' + qs([
+    broken='A better search will make brokers use PropAI.',
+    hand='''<p><b>Find one person whose work runs on chat groups.</b> A property broker is the closest. A recruiter, a car dealer or a wholesaler works too. PropAI's code reads property posts only, so for another trade use the no-code start. Ask about what happened, not what they think:</p>''' + qs([
         'Tell me about the last request a client gave you. What did you do in the next ten minutes?',
-        'Show me how you looked for it. Which groups did you open, and which did you skip?',
         'When did you last find out about the right one too late? Where had it been posted?',
         'Tell me about a post you called on that wasted your time. Could you have known from the message?',
-        'Have you tried any tool for this? What made you stop?',
-    ]) + '''<p><b>Then be the tool for one week.</b> Ask them for ten real requests, and for the chat export of one group, with the group told and in agreement. For each request, read the last seven days by hand. Write down every message you would call about, and why. Time it.</p>
-<p>Then show your list to the person. Which would they have called? Which did you miss? Their answers are your first test cases. Keep the requests where nothing fits: you need at least five.</p>
-<p>Write the card: what goes in, each step, what comes out, the minutes before and after.</p>''' + ta('hand', 'Who is the person? Which group, and who will you ask for a yes? Where will ten real requests come from?', 3),
+        'Which tool did you try for this and stop using? What happened on the day you stopped?',
+        'What do you open first in the morning, and what do you do with it?',
+    ]) + '''<p><b>Then be the missing part for one week, by hand.</b> Ask them for real requests, and for the chat export of one group, with the group told and in agreement. Find the messages any way you like: PropAI, a chat, or your own eyes. That is not what you are testing.</p>
+<p>You are testing what you give them, when, and where. Each day, write down three things: what you gave, what they did with it, and whether you had to remind them. Change one thing at a time. What made them act?</p>
+<p>Keep at least ten requests with the messages they would have called about. These are your first test cases. Keep the requests where nothing fits: you need at least five.</p>
+<p>Write the card: what goes in, each step, what comes out, the minutes before and after.</p>''' + ta('hand', 'Who is the person? Which group, and who will you ask for a yes? What will you give them on day one?', 3),
     loop=qs([
-        'Write the goal as what goes in and what comes out. Is the output a list, a reason, a question to ask on the call, or all three?',
+        'PropAI\'s search waits for a question and gives back rows. Where does your loop start, and what does it hand over that a search does not?',
+        'What is your goal: a match, a call made, or a broker who comes back? How would you verify the one you chose?',
         'Which checks can a rule do? Think of price, area and the date of the post.',
         'Which need judgment? "₹1.3 L, negotiable" against a budget of ₹1.2 L: is that a rule or a judgment? Whose?',
-        'What does it do when a message does not say? How does the broker see the difference between "fits" and "did not say"?',
-        'When does it stop: done, tries used, or it asks? What does it say when nothing fits?',
+        'What does it do when a message does not say? What does it say on a day when nothing fits?',
         'What must it never do without a yes? Think about messages to another broker, and about telling a client a flat is available.',
-        'The shorthand and the broker\'s taste are written nowhere. How do you get them into a <a href="%s">file</a>, and test the file before the LLM sees a single marked answer?' % FILES,
-        'When should it run, and what should be waiting for the broker in the morning?',
+        'PropAI wrote down the shorthand. Your broker\'s taste is written nowhere. How do you get it into a <a href="%s">file</a>, and test the file before the LLM sees a single marked answer?' % FILES,
+        'The broker ignores it for two days. How would you know, and what should change?',
     ]),
     nottold=pts([
-        'How to tell that two posts are the same flat.',
+        'Why a search that works was not enough.',
+        'What makes a broker come back on day two, and what makes them come back on day ten.',
         'How old a post can be before it stops being worth a call.',
+        'How to tell that two posts are the same flat.',
         'How to count the good flats it missed.',
-        'Why a search that works was not enough, and what would make a broker come back on day two.',
     ]),
-    number='Matches worth a call, out of all it showed. Good ones it missed. Minutes from request to first call, next to searching by hand.',
-    care='Use chat exports only, and only when the group has agreed. Do not connect a tool to a live WhatsApp account: the live reader in PropAI\'s code is an unofficial one, and that is against WhatsApp\'s terms. Take out names and phone numbers before anything goes into a chat. You do not need to run PropAI\'s code to do this problem.',
+    number='Days out of fourteen that the broker acted on it, without a reminder. Calls made from it, and how many were worth making. Then the same requests with the search alone, next to yours.',
+    care='Use chat exports only, and only when the group has agreed. Do not connect a tool to a live WhatsApp account: the live reader in PropAI\'s code is an unofficial one, and that is against WhatsApp\'s terms. Take out names and phone numbers before anything goes into a chat. In your hand-in, say which part is PropAI\'s and which part is yours.',
 ))
 
 
