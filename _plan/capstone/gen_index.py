@@ -4,7 +4,7 @@
    A reading page, in the same quiet layout as the five briefs. It is written as the questions a learner
    has on opening it, in the order they have them: why this counts, what the problems are, can I do this,
    what will I have, what do I do this week, when, the rules.
-   The cohort figures are counts from the Launch Pad form (205 learners, July 2026): totals only, nobody's words.
+   The North Star shares come from reading the 204 statements in cohort-8-north-stars.csv (22 Dec 2026), sorted by hand into four groups: rough shares only, nobody's words. "111 had never coded" is from the Launch Pad form.
    Dates must agree with c8/calendar/dates.js. No partner names, no 100x fees or sales figures."""
 import os
 
@@ -67,20 +67,23 @@ def sec(n, title, body):
 
 S1 = '''<p>Until now, everything had a safety net. The analyst in the lectures was made up. The hackathon problems were ours. Your first proof started from your own life.</p>
 <p>The capstone is the first time the problem belongs to somebody else. At the end, a real person either uses what you built, or they do not.</p>
-<p>That is also what you came here for. When you joined, we asked where you wanted to be in six months. 205 of you answered:</p>
+<p>That is also what you came here for. We went back to all 204 of your North Stars. They sound very different, but they fall into four groups of about the same size:</p>
 <ul>
-  <li><b>Two in three of you said:</b> "I built something with AI, a product, tool or business, and I am running it."</li>
-  <li><b>One in three said:</b> "I got a better job, promotion or raise, and AI is the reason."</li>
+  <li><b>My own business, with paying clients.</b> The largest group, a little over a quarter of you.</li>
+  <li><b>A product that real people use.</b> About a quarter.</li>
+  <li><b>The go-to AI person where I work.</b> About a quarter.</li>
+  <li><b>A new role in AI.</b> About a fifth.</li>
 </ul>
+<p>So a little over half of you want to build something of your own, and the rest want a better place inside a company.</p>
 <p>Read your own North Star again. Then ask one question: what would make a stranger believe it?</p>
 <p>A certificate says you attended. It does not say you can do the work. What a stranger believes is this: a real person used what you built, and something changed that you can count.</p>
 <p>That is the one thing all your North Stars need, and it is the one thing the capstone is built to give you.</p>
 <div class="scroll"><table class="ns">
   <tr><th>If your North Star is</th><th>What is missing today</th><th>What the capstone gives you</th></tr>
+  <tr><td>My own business, with paying clients</td><td>You have not yet sold a result to someone who had the problem.</td><td>A real case with a real number, to show the next client.</td></tr>
   <tr><td>A product that real people use</td><td>Nobody outside your circle has used something you built for more than a day.</td><td>Someone who is not you, using it for two weeks, and a list of what broke.</td></tr>
-  <tr><td>The go-to AI person on my team</td><td>Your team has seen demos. It has not seen a result.</td><td>One task from your own team, with the hours before and after.</td></tr>
+  <tr><td>The go-to AI person where I work</td><td>Your team has seen demos. It has not seen a result.</td><td>One task from your own team, with the hours before and after.</td></tr>
   <tr><td>A new role in AI</td><td>A hiring manager cannot tell what you can do from a course name.</td><td>One page they can check: the problem, your test cases, what failed, the number.</td></tr>
-  <tr><td>My own business or clients</td><td>You have not yet sold a result to someone who had the problem.</td><td>A real case with a real number, to show the next client.</td></tr>
 </table></div>'''
 
 S2 = '''<p>None of these is a made-up exercise. Two came to us from organisations outside 100x. Three are problems we have ourselves. In every one, a real person is doing this work by hand today, and it goes wrong in ways that cost them.</p>
@@ -109,6 +112,7 @@ S3 = '''<p>Most of you are asking this, in one of the forms below. Find yours.</
 <p>Nobody does on the first day. Go to <a href="#s05">what to do this week</a>. It has five steps, and the first one is reading.</p>
 <h3>"I want this to lead to a job."</h3>
 <p>Then choose the problem closest to the work you want to be hired for, and treat the person who has it as your first client. What makes work worth showing is the same every time: a real user, a number that moved, and one failure you were honest about.</p>
+<p>Several of you wrote "Forward Deployed Engineer" in your North Star. Look at what that job is: go to someone who has a problem, build the agent with them, and stay until they use it. That is this capstone.</p>
 <h3>"I already have my own idea."</h3>
 <p>Good. Read the five anyway, because the bar is the same. Then see <a href="#s08">a problem of your own</a>.</p>
 <p>None of the five problems needs a tool you pay for.</p>'''
