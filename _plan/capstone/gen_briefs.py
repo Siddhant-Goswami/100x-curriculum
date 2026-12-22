@@ -390,7 +390,7 @@ HEAD = '''<!DOCTYPE html>
 </head>
 <body data-page="capstone-{slug}" class="read">
 <header class="top"><div class="in">
-  <a class="brand" href="/">100x<b>·</b><span>C8 Capstone</span></a>
+  <a class="brand" href="/c8/module-3/capstone/">100x<b>·</b><span>C8 Capstone</span></a>
   <nav aria-label="This brief"><a href="#s01">The problem</a><a href="#s04">Start</a><a href="#s08">Hand in</a></nav>
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
@@ -426,6 +426,7 @@ def page(p):
     o += sec(8, 'What You Hand In', HANDIN + '<p><b>The number to bring for this problem.</b> %s</p><p><b>Take care.</b> %s</p>' % (p['number'], p['care']))
     o += sec(9, 'What I Am Not Telling You', '<p>These are open. I do not have a clean answer to any of them, and your capstone is partly your answer.</p>' + p['nottold'] + '<p>I will show the best work on this problem to people who have it. That gets you a conversation. It is not a promise of a job.</p><div class="copyrow"><button class="btn" id="copyall" type="button">Copy what I wrote</button><small>Paste it into your notes, or into a chat when you start building.</small></div><p><i>Guess first. Test the guess by hand. Then build.</i></p>')
     o += '''<nav class="goon" aria-label="Go on"><h2>Go on</h2><ul>
+  <li><a href="/c8/module-3/capstone/">The capstone: all five problems, the dates and what you hand in</a></li>
   <li><a href="%s">Build your agent: the page from Lecture 2</a></li>
   <li><a href="%s">Lecture 1 notes: write any job as a loop</a></li>
   <li><a href="%s">First Proof: observation, hypothesis, by hand</a></li>
