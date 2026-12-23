@@ -94,7 +94,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - press "Code"
 - see "in someone's hands"
 - press "Open the capstone page"
-- see "One real problem. One agent."
+- see "Final Capstone"
 - see "Sun 7 Feb"
 - don't see "Masked data counts as real"
 - press "I did not hand in Assignment 2."
@@ -105,7 +105,7 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "Put your agent in someone's hands"
 - don't see "From our list on 22 Dec"
 - press "Read the five problems"
-- see "One real problem. One agent."
+- see "Final Capstone"
 
 ## A problem of your own goes through the self-check (22 Dec)
 - open /c8/module-3/capstone
