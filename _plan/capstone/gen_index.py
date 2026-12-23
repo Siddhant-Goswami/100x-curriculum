@@ -67,7 +67,7 @@ def sec(n, title, body):
 
 S1 = '''<p>Until now, everything had a safety net. The analyst in the lectures was made up. The hackathon problems were ours. Your first proof started from your own life.</p>
 <p>The capstone is the first time the problem belongs to somebody else. At the end, a real person either uses what you built, or they do not.</p>
-<p>That is also what you came here for. We went back to all 204 of your North Stars. They sound very different, but they fall into four groups of about the same size:</p>
+<p>That is also what you came here for. We went back to all of your North Stars. They sound very different, but they fall into four groups of about the same size:</p>
 <ul>
   <li><b>My own business, with paying clients.</b> The largest group, a little over a quarter of you.</li>
   <li><b>A product that real people use.</b> About a quarter.</li>
