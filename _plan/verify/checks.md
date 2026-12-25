@@ -196,3 +196,20 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - open /c8/module-3/lecture-02-build-a-small-agent/files/build-your-agent-coach/SKILL.md
 - see "Build Your Agent Coach"
 - see "Step 9 of 9"
+
+## The zoom map (beta) opens an idea on its exact line (25 Dec)
+- open /c8/map-beta#L10/s02
+- see "Supplying data to a system that predicts reduces hallucination."
+- see "Next:"
+
+## The zoom map (beta) finds an idea (25 Dec)
+- open /c8/map-beta
+- type "hallucination" in "Search the map"
+- see "concepts mention this"
+
+## The zoom map (beta) gives directions to an idea (25 Dec)
+- open /c8/map-beta#L13/s09
+- press "How do I get here?"
+- see "steps to"
+- press "Start"
+- see "Step 1 of"

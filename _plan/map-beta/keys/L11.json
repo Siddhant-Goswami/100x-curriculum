@@ -1,0 +1,98 @@
+{
+ "para": "Priya runs a shop from one Google Sheet. Every morning she pastes orders into ChatGPT, and the copy is soon out of date. How can the AI get the right rows by itself? It writes a request, and a server, a program with fixed rules, checks the request and reads the sheet. MCP is one shared way for any AI app to reach servers like this. The answer can still be wrong, so check the record of what ran.",
+ "secs": {
+  "s01": {
+   "key": "Tools give an agent capabilities. A protocol defines how those capabilities are exposed.",
+   "back": []
+  },
+  "s02": {
+   "key": "Confidence is not proof. A better prompt and a lower temperature help, and neither adds a fact.",
+   "back": [
+    {
+     "to": "L10.s02",
+     "why": "The same three scores, read once more",
+     "say": "With no context the LLM scored 1 out of 10, with a short description 5, with the full curriculum 7."
+    }
+   ]
+  },
+  "s03": {
+   "key": "The sheet is right. The way it reaches the LLM is the problem.",
+   "back": [
+    {
+     "to": "L10.s07",
+     "why": "The paste problem, now in a real shop",
+     "say": "She needs two things: a trusted source , which she has, and a bridge that fetches from it"
+    }
+   ]
+  },
+  "s04": {
+   "key": "The rule: revenue counts every order except cancelled ones.",
+   "back": [
+    {
+     "to": "L10.s06",
+     "why": "A golden pair, ready before any run",
+     "say": "So the golden pair is ready before any model runs"
+    }
+   ]
+  },
+  "s05": {
+   "key": "If it doesn't reach the LLM, the LLM can't use it. An order the server never fetched does not exist.",
+   "back": []
+  },
+  "s06": {
+   "key": "The sheet stores. The LLM predicts. Only the server can be trusted to fetch.",
+   "back": [
+    {
+     "to": "L10.s11",
+     "why": "The same bridge, now guarding Priya's sheet",
+     "say": "The server stands between. The API is the door. The server is the guard at the door."
+    },
+    {
+     "to": "L6.s06",
+     "why": "Why keys live on the server",
+     "say": "Keys stay on the server. Never in the browser, never given to the LLM."
+    }
+   ]
+  },
+  "s07": {
+   "key": "The request holds no orders. It only says what the LLM wants. The LLM never opens the sheet and never sees the keys.",
+   "back": [
+    {
+     "to": "L10.s12",
+     "why": "The reverse call, traced on a real sheet",
+     "say": "This is the reverse call from Lecture 10"
+    }
+   ]
+  },
+  "s08": {
+   "key": "The schema is like a form: it tells the LLM what to fill in.",
+   "back": []
+  },
+  "s09": {
+   "key": "A real error is better than an invented answer.",
+   "back": [
+    {
+     "to": "L4.s02",
+     "why": "The same codes, now explained to Priya",
+     "say": "400 The LLM sent a status that doesn't exist"
+    }
+   ]
+  },
+  "s10": {
+   "key": "Don't verify what the AI says. Verify what the system did.",
+   "back": []
+  },
+  "s11": {
+   "key": "MCP, the Model Context Protocol, is one standard way for an AI app to find out what a server can do and ask for it.",
+   "back": []
+  },
+  "s12": {
+   "key": "The client carries the request to the Google Sheets MCP server. That is MCP. The server validates it, calls the Sheets API, and reads six orders.",
+   "back": []
+  },
+  "s13": {
+   "key": "Write the verifier before you run: expected input, expected output, expected execution record.",
+   "back": []
+  }
+ }
+}

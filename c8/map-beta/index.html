@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Curriculum map, beta | 100xEngineers</title>
+<meta name="description" content="Cohort 8 as one map you zoom into: the whole course, then a lecture in a few words, one line, one paragraph, one page, and the full notes.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/c8/map-beta/data/map.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/c8/map-beta/map.css">
+<script src="/c8/map-beta/map.js" defer></script>
+<script src="/analytics.js" defer></script>
+</head>
+<body>
+<div id="stage" tabindex="-1" aria-label="Curriculum map. Zoom in for more detail, zoom out for less.">
+  <canvas id="land" aria-hidden="true"></canvas>
+  <div id="world"></div>
+</div>
+<div id="defs"></div>
+
+<header id="find" class="float" role="search">
+  <a class="brand" href="/c8/map-beta" aria-label="100x map, beta: the whole course">100x<b>E</b></a>
+  <label class="vh" for="q">Search the map</label>
+  <input id="q" type="search" placeholder="Find an idea" autocomplete="off" spellcheck="false" aria-controls="hits">
+  <span class="beta">Beta</span>
+  <ul id="hits" role="listbox" hidden></ul>
+</header>
+
+<div id="track" class="float" role="radiogroup" aria-label="Your track">
+  <button type="button" role="radio" data-track="code">Code</button><button type="button" role="radio" data-track="nocode">No-code</button>
+</div>
+
+<nav id="depth" aria-label="Depth">
+  <button type="button" class="step float" id="in" aria-label="Go one level deeper"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <div class="rule"><i id="thumb"></i><ol id="rungs"></ol></div>
+  <button type="button" class="step float" id="out" aria-label="Come back up one level"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+</nav>
+
+<div id="here">
+  <canvas id="mini" class="float" width="1" height="1" aria-label="The whole map, small. Click to go there."></canvas>
+  <nav id="crumb" aria-label="Where you are"></nav>
+</div>
+
+<button type="button" id="up" class="float">Zoom out</button>
+<div id="way" class="float" hidden aria-live="polite"></div>
+<div id="hint" hidden></div>
+<noscript><p style="padding:24px;font:16px sans-serif">This map needs JavaScript. The <a href="/">current map</a> and every lecture's notes work too.</p></noscript>
+</body>
+</html>
