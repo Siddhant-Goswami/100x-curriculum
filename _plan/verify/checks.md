@@ -38,6 +38,21 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "Led by"
 - don't see "Cohort 8"
 
+## The Cohort 9 calendar opens from its map, and both show the same dates (24 Dec)
+- open /c9
+- press "Calendar"
+- see "Module 1, day by day"
+- see "Fri 8 Jan"
+- see "Working with Audio in AI Video Models"
+- see "20 Dec to 7 Jan"
+- see "After Lecture 8"
+- don't see "Demo Day"
+- press "Mid-capstone project"
+- see "closes Module 1"
+- open /c9-map#D6
+- see "Working with Audio in AI Video Models"
+- see "Fri 8 Jan"
+
 ## Assignment 2 leads to the worked example (12 Dec)
 - open /c8/module-2/lecture-16-deriving-harness-engineering/card
 - press "Mine, on my real saved posts"
