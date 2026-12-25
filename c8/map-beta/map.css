@@ -30,6 +30,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .io:not(.big){text-align:left;transform:translate(16px,-50%)!important}
 .isle{transform:translate(12px,-50%)!important;text-align:left!important;font-size:12.5px;line-height:1.25;color:var(--ink2);max-width:76px;padding:1px 3px;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fff,0 0 7px #fff,0 0 9px #fff}
 .isle:hover{text-decoration:underline;text-underline-offset:3px}
+.nextup{transform:translate(14px,-50%)!important;font:600 11.5px/1 var(--sans);color:var(--coral-ink);background:var(--card);border-radius:11px;padding:5px 9px;box-shadow:var(--float);white-space:nowrap}
+.flip .nextup{transform:translate(calc(-100% - 14px),-50%)!important}
+.nextup:hover{color:var(--ink)}
 .terr{padding:16px 26px;background:radial-gradient(closest-side,var(--h) 62%,transparent)}
 .terr b{display:block;font-weight:500;font-size:30px;line-height:1.05;letter-spacing:-.03em;color:var(--ci)}
 .terr span{display:block;margin-top:5px;font-size:13px;color:var(--ink2)}
@@ -82,7 +85,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .plot[data-lv="d"] .no{top:52px;height:32px;min-width:32px;border-radius:16px;font-size:14px}
 .plot[data-lv="d"] .in{position:relative;overflow:visible;padding:44px 60px 40px}
 .plot[data-lv="d"] .ttl{font-size:28px;letter-spacing:-.02em;line-height:1.2;margin:6px 0 16px}
-.plot[data-lv="d"] .crumb{margin:0;font-size:13.5px;color:var(--ink3)}
+.plot[data-lv="d"] .crumb{margin:0;font-size:13.5px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;align-items:baseline}
 .plot[data-lv="d"] .pk{font-size:18px;line-height:1.5}
 .plot[data-lv="d"] img{width:100%;margin-top:16px}
 .plot.focus{cursor:auto;z-index:3;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 40px rgba(0,0,0,.10)}
@@ -116,7 +119,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .signs .row{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .signs .nx{background:var(--coral);color:#fff;border-radius:10px;padding:11px 16px;font-weight:500;line-height:1.3;max-width:100%}
 .signs .nx:hover{background:#DF5330}
-.signs .rt{color:var(--coral-ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;padding:6px 0}
+.plot .rt{color:var(--coral-ink);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.plot .rt:hover{color:var(--ink)}
 
 /* a door: a page you go into (practice set, bench, office hour) */
 .plot.door{background:var(--bg);box-shadow:0 0 0 1px var(--line2)}
@@ -151,6 +155,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #depth .step{width:42px;height:42px;border-radius:21px;display:grid;place-items:center}
 #depth .step svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #depth .step:hover{color:var(--coral-ink)}
+#depth .step:disabled{color:var(--line2);cursor:default}
+#rungs button[aria-disabled]{opacity:.4;cursor:default}
+#rungs button[aria-disabled]:hover{color:var(--ink3)}
 #depth .rule{position:relative;width:42px;height:252px;cursor:ns-resize;touch-action:none}
 #depth .rule::before{content:"";position:absolute;left:20px;top:0;bottom:0;width:2px;border-radius:1px;background:var(--line2)}
 #thumb{position:absolute;left:12px;width:18px;height:18px;margin-top:-9px;border-radius:9px;background:var(--coral);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:2;pointer-events:none}
@@ -190,6 +197,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .onway .city,.onway .place.on{opacity:.22}
 
 #up{display:none;position:fixed;right:12px;bottom:calc(14px + var(--sab));z-index:20;height:42px;padding:0 18px;border-radius:21px;font-weight:500;font-size:14px}
+#down{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--bg);font-size:16px;text-align:center;padding:24px}
+#down p{margin:0 0 4px;font-size:20px;font-weight:500}
+#down a{color:var(--coral-ink);text-underline-offset:3px}
 #hint{position:fixed;left:50%;bottom:calc(26px + var(--sab));transform:translateX(-50%);z-index:15;background:var(--ink);color:#fff;border-radius:20px;padding:10px 18px;font-size:14px;white-space:nowrap;animation:in .4s;pointer-events:none}
 
 @media (max-width:719px){

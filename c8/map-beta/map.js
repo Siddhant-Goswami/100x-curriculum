@@ -15,7 +15,8 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
 const note = (n, p) => { try { window.posthog && posthog.capture(n, p); } catch (e) {} };
 
-const DATA = await fetch(BASE + 'data/map.json').then(r => r.json());
+const DATA = await fetch(BASE + 'data/map.json').then(r => r.ok ? r.json() : null).catch(() => null);
+if (!DATA) { document.body.classList.add('down'); document.body.insertAdjacentHTML('beforeend', '<div id="down"><p>The map did not load.</p><a href="">Try again</a><a href="/">Open the current map</a></div>'); return; }
 fetch(BASE + 'data/defs.svg.html').then(r => r.text()).then(t => { $('#defs').innerHTML = t; });
 
 /* ================= The land: four countries, and islands on the bridges between them ================= */
@@ -111,7 +112,9 @@ function corners(b, pad) { return [[b.x0 - pad, b.y0 - pad], [b.x0 + b.w + pad, 
 const NAMES = ['Whole course', 'Territories', 'Title', 'One line', 'One paragraph', 'One page', 'Full notes'];
 const sx = x => (x - cam.x) * cam.k + vw / 2, sy = y => (y - cam.y) * cam.k + vh / 2, wx = x => (x - vw / 2) / cam.k + cam.x, wy = y => (y - vh / 2) / cam.k + cam.y;
 let focusD = null, focusP = null, ground = false, lv = 0;
-function levelOf(k) { const w = k * G.BW; let l = 0; for (let i = 1; i < 6; i++) if (w >= T[i]) l = i; return l; }
+/* while a search is showing its places, the land stays open: it never closes into the one box */
+const open = w => pins.length ? Math.max(w, T[1] * 1.13) : w;
+function levelOf(k) { const w = open(k * G.BW); let l = 0; for (let i = 1; i < 6; i++) if (w >= T[i]) l = i; return l; }
 const readK = p => G.read / p.w, plotW = p => p.w * cam.k;
 const kMax = () => (focusP ? readK(focusP) : G.read / (G.PW * .22)) * (phone ? 2 : 1.3);
 
@@ -139,7 +142,7 @@ function draw() {
     if (!pass) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 7 * rw * px; } else if (i < cut) { ctx.strokeStyle = '#F2603C'; ctx.lineWidth = 3 * rw * px; } else { ctx.strokeStyle = '#A9A59C'; ctx.lineWidth = 2.2 * rw * px; ctx.setLineDash([1 * px, 7 * px]); } ctx.stroke(); ctx.setLineDash([]); }
   if (w < T[2]) { const a = 1 - lramp(w, T[2] * .9, T[2]); ctx.globalAlpha = a; for (const D of Object.values(S)) { ctx.beginPath(); ctx.arc(...node(D), (D.next ? 6 : 3.6) * px, 0, 7); ctx.fillStyle = D.held ? D.land.c : D.next ? '#F2603C' : '#fff'; ctx.strokeStyle = D.held || D.next ? '#fff' : '#A9A59C'; ctx.lineWidth = 1.4 * px; ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1; }
   /* the whole course as one box, seen from furthest away */
-  const fa = 1 - lramp(w, T[1] * .86, T[1] * 1.12); if (fa > 0) { const f = G.frame, pd = 260, my = (f[1] + f[3]) / 2; ctx.globalAlpha = fa; ctx.fillStyle = 'rgba(253,251,247,.88)'; ctx.strokeStyle = '#F2603C'; ctx.lineWidth = 1.4 * px; ctx.beginPath(); if (phone) { const mx = (f[0] + f[2]) / 2; ctx.moveTo(mx, f[1] - pd - 40 * px); ctx.lineTo(mx, f[1] - pd); ctx.moveTo(mx, f[3] + pd); ctx.lineTo(mx, f[3] + pd + 40 * px); } else { ctx.moveTo(f[0] - pd - 900, my); ctx.lineTo(f[0] - pd, my); ctx.moveTo(f[2] + pd, my); ctx.lineTo(f[2] + pd + 900, my); } ctx.stroke(); ctx.beginPath(); ctx.roundRect(f[0] - pd, f[1] - pd, f[2] - f[0] + pd * 2, f[3] - f[1] + pd * 2, 260); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
+  const fa = 1 - lramp(open(w), T[1] * .86, T[1] * 1.12); if (fa > 0) { const f = G.frame, pd = 260, my = (f[1] + f[3]) / 2; ctx.globalAlpha = fa; ctx.fillStyle = 'rgba(253,251,247,.88)'; ctx.strokeStyle = '#F2603C'; ctx.lineWidth = 1.4 * px; ctx.beginPath(); if (phone) { const mx = (f[0] + f[2]) / 2; ctx.moveTo(mx, f[1] - pd - 40 * px); ctx.lineTo(mx, f[1] - pd); ctx.moveTo(mx, f[3] + pd); ctx.lineTo(mx, f[3] + pd + 40 * px); } else { ctx.moveTo(f[0] - pd - 900, my); ctx.lineTo(f[0] - pd, my); ctx.moveTo(f[2] + pd, my); ctx.lineTo(f[2] + pd + 900, my); } ctx.stroke(); ctx.beginPath(); ctx.roundRect(f[0] - pd, f[1] - pd, f[2] - f[0] + pd * 2, f[3] - f[1] + pd * 2, 260); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
   /* blocks and the street that runs through them, in the order they were taught */
   if (ba > 0) for (const D of D_) if (D.plots.length) {
     ctx.fillStyle = '#fff'; ctx.globalAlpha = ba; for (const p of D.plots) { ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 7 * D.sc * (phone ? 1 : 2)); ctx.fill(); }
@@ -169,19 +172,21 @@ function buildNames() {
   world.innerHTML = ''; for (const k in EL) delete EL[k]; names = [];
   LAND.filter(l => l.isle && !phone).forEach(l => { const D = S[l.of[0]]; names.push({ x: D.rx, y: D.y - G.BH * .12, lo: () => T[1], hi: () => T[2], z: () => 1, el: make(`<div class="place"><button type="button" class="isle" data-go="${D.id}">${esc(D.short)}</button></div>`) }); });
   LAND.filter(l => !l.isle).forEach(l => names.push({ x: l.m[0], y: l.m[1], lo: () => T[1], hi: () => T[2], z: () => clamp(Math.sqrt(cam.k * G.BW / T[1]) * .8, .7, 1.5), el: make(`<div class="place"><button type="button" class="terr halo" data-go="@${l.id}" style="--ci:${l.ci};--h:${l.soft}"><b>${l.id === 'camp' ? 'What to<br>build' : l.name}</b><span>${l.id === 'camp' ? 'What is worth<br>building?' : l.q}</span></button></div>`) }));
-  const f = G.frame, io = (id, k, t, x, y, big, far) => names.push({ x, y, far, lo: () => 0, hi: () => big ? T[1] : T[3], z: () => big ? 1 : lerp(clamp(cam.k / kFit, .9, 1.3) * (phone ? .75 : .82), phone ? .8 : 1, 1 - lramp(cam.k * G.BW, T[1] * .8, T[1] * 1.1)), el: make(`<div class="place"><button type="button" class="io${big ? ' big' : ''}" data-go="${id}">${k ? `<small>${k}</small>` : ''}<b>${t}</b>${big ? '<p>Everything between where you stand and where you want to be</p>' : ''}</button></div>`) });
+  const f = G.frame, io = (id, k, t, x, y, big, far) => names.push({ x, y, far, lo: () => 0, hi: () => big ? T[1] : T[3], z: () => big ? 1 : lerp(clamp(cam.k / kFit, .9, 1.3) * (phone ? .75 : .82), phone ? .8 : 1, 1 - lramp(open(cam.k * G.BW), T[1] * .8, T[1] * 1.1)), el: make(`<div class="place"><button type="button" class="io${big ? ' big' : ''}" data-go="${id}">${k ? `<small>${k}</small>` : ''}<b>${t}</b>${big ? '<p>Everything between where you stand and where you want to be</p>' : ''}</button></div>`) });
   io('@all', '', 'Process', (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, 1); const my = (f[1] + f[3]) / 2; io('b1', 'Input', 'You, today', ...NODES.in, 0, phone ? [(f[0] + f[2]) / 2, f[1] - 260, -52, -66] : [f[0] - 260, my, -162, -34]); io('cap', 'Output', 'North Star', ...NODES.ns, 0, phone ? [(f[0] + f[2]) / 2, f[3] + 260, -52, 66] : [f[2] + 260, my, 38, -34]);
+  const nx = Object.values(S).find(D => D.next && !(D.land.isle && !phone)); /* the next session, named where you first look */
+  if (nx) names.push({ x: nx.rx, y: nx.y - G.BH * .12, side: 1, lo: () => T[1], hi: () => T[2], z: () => 1, el: make(`<div class="place"><button type="button" class="nextup" data-go="${nx.id}" data-lv="3">Next${phone ? '' : ' · ' + niceDay(nx.s.date)}</button></div>`) });
   names.forEach(n => world.append(n.el));
   Object.values(S).forEach(D => { D.el = make(`<div class="city${D.held ? '' : ' later'}${D.next ? ' next' : ''}" data-d="${D.id}" style="--c:${D.land.c};--ci:${D.land.ci};--h:${D.land.isle ? '#FBFAF7' : D.land.soft}"></div>`); D.lv = -1; world.append(D.el); });
 }
 const when = D => D.next ? 'Next · ' + niceDay(D.s.date) : D.s.date && D.s.kind !== 'step' ? niceDay(D.s.date) : '';
-function cityHTML(D, l) { const w = when(D) ? `<span class="when">${when(D)}</span>` : '', missing = D.s.kind === 'lec' && !D.doc ? ' The notes are not on the map yet.' : '';
+function cityHTML(D, l) { const w = when(D) ? `<span class="when">${when(D)}</span>` : '', missing = /lec|m3/.test(D.s.kind) && !D.doc ? ' The notes are not on the map yet.' : '';
   return `<button type="button" class="in" data-go="${D.id}"><span class="no">${esc(D.num)}</span><span class="ct">${esc(l === 1 ? D.short : D.t)}</span>${l > 1 ? w : ''}${l > 1 ? `<span class="cb">${esc(l === 3 ? (D.para || D.line) + missing : D.line)}</span>` : ''}</button>`; }
 const put = (el, x, y, z) => { el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${z.toFixed(4)})`; };
 function flip(el, r) { if (el && !calm && Math.abs(r - 1) > .02 && r > .2 && r < 5) el.animate([{ transform: `scale(${r})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' }); }
 function words() {
-  const w = cam.k * G.BW;
-  for (const n of names) { const on = w >= n.lo() && w < n.hi(); n.el.classList.toggle('on', on); if (on || n.was) { let x = sx(n.x), y = sy(n.y); if (n.far) { const t = 1 - smooth(lramp(w, T[1] * .84, T[1] * 1.12)); x = lerp(x, sx(n.far[0]) + n.far[2], t); y = lerp(y, sy(n.far[1]) + n.far[3], t); if (phone && n.far[3] > 0) { x -= 66 * (1 - t); y -= 26 * (1 - t); } } put(n.el, x, y, n.z()); } n.was = on; }
+  const w = cam.k * G.BW, wo = open(w);
+  for (const n of names) { const on = wo >= n.lo() && wo < n.hi(); n.el.classList.toggle('on', on); if (on || n.was) { let x = sx(n.x), y = sy(n.y); if (n.far) { const t = 1 - smooth(lramp(wo, T[1] * .84, T[1] * 1.12)); x = lerp(x, sx(n.far[0]) + n.far[2], t); y = lerp(y, sy(n.far[1]) + n.far[3], t); if (phone && n.far[3] > 0) { x -= 66 * (1 - t); y -= 26 * (1 - t); } } if (n.side) n.el.classList.toggle('flip', x + 15 + (n.wd || (n.wd = n.el.firstChild.offsetWidth)) > vw - 6); put(n.el, x, y, n.z()); } n.was = on; }
   const cl = w < T[2] ? 0 : w < T[3] ? 1 : w < T[4] ? 2 : w < T[5] ? 3 : 4;
   for (const D of Object.values(S)) {
     let l = cl; if (l === 4 && !D.plots.length) l = 3;
@@ -205,9 +210,9 @@ function plotHTML(p, l, foc) {
   if (p.door) { const [k, t, line, href] = p.door; return `<span class="no">↗</span><div class="in"><span class="kind">${esc(k)}</span><h3 class="ttl">${esc(t)}</h3>${l === 'a' ? '' : `<p class="pk">${esc(line)}</p>`}${l === 'd' || l === 'c' ? `<a class="open" href="${href}" target="_blank" rel="noopener">Open it</a>` : ''}</div>`; }
   const no = `<span class="no">${p.n}</span>`, t = `<h3 class="ttl">${esc(p.c.t)}</h3>`, k = `<p class="pk">${esc(p.c.key)}</p>`;
   if (l === 'a') return `${no}<div class="in">${t}</div>`; if (l === 'b') return `${no}<div class="in">${t}${k}</div>`; if (l === 'c') return `${no}<div class="in">${t}${k}${thumbOf(p) || `<p class="pe">${esc(opening(p))}</p>`}</div>`;
-  const total = p.D.doc.secs.length, crumb = `<p class="crumb">${esc(p.D.short)}, ${p.n} of ${total}</p>`; if (!foc) return `${no}<div class="in">${crumb}${t}${k}${thumbOf(p)}</div>`;
-  const nx = p.next && !p.next.door ? p.next : null, nd = nx ? null : nextCity(p.D), path = wayTo(p);
-  return `${no}<div class="in">${crumb}${t}<div class="doc read ${p.D.doc.cls}"><div class="wait"></div></div><footer class="signs">${p.back.length ? `<div><h4>Builds on</h4><ul>${p.back.map(sign).join('')}</ul></div>` : ''}${p.fwd.length ? `<div><h4>Leads to</h4><ul>${p.fwd.slice(0, 5).map(sign).join('')}</ul></div>` : ''}<div class="row">${nx ? `<button type="button" class="nx" data-go="${nx.id}">Next: ${esc(nx.c.t)}</button>` : nd ? `<button type="button" class="nx" data-go="${nd.id}">Next lecture: ${esc(nd.short)}</button>` : ''}${path.length > 2 ? `<button type="button" class="rt" data-way="${p.id}">How do I get here? ${path.length} steps</button>` : ''}</div></footer></div>`;
+  const total = p.D.doc.secs.length, path = foc ? wayTo(p) : [], crumb = `<p class="crumb"><span>${esc(p.D.short)}, ${p.n} of ${total}</span>${path.length > 2 ? `<button type="button" class="rt" data-way="${p.id}">How do I get here? ${path.length} steps</button>` : ''}</p>`; if (!foc) return `${no}<div class="in">${crumb}${t}${k}${thumbOf(p)}</div>`;
+  const nx = p.next && !p.next.door ? p.next : null, nd = nx ? null : nextCity(p.D);
+  return `${no}<div class="in">${crumb}${t}<div class="doc read ${p.D.doc.cls}"><div class="wait"></div></div><footer class="signs">${p.back.length ? `<div><h4>Builds on</h4><ul>${p.back.map(sign).join('')}</ul></div>` : ''}${p.fwd.length ? `<div><h4>Leads to</h4><ul>${p.fwd.slice(0, 5).map(sign).join('')}</ul></div>` : ''}<div class="row">${nx ? `<button type="button" class="nx" data-go="${nx.id}">Next: ${esc(nx.c.t)}</button>` : nd ? `<button type="button" class="nx" data-go="${nd.id}">Next lecture: ${esc(nd.short)}</button>` : ''}</div></footer></div>`;
 }
 const nextCity = D => { for (let i = D.i + 1; i < stops.length; i++) if (S[stops[i].id].plots.length) return S[stops[i].id]; return null; };
 function fillNotes(p, el) { const box = $('.doc', el); if (!box) return; const go = j => { if (!j || !el.isConnected || el._p !== p) return; box.style.setProperty('--mk', p.D.land.mk); box.innerHTML = `<section class="s">${j[p.c.id]}</section>`; };
@@ -237,7 +242,7 @@ function pickFocus() {
   else if (cur && el && el._sig === 'd!' && !aim && ax > cur.x && ax < cur.x + cur.w && ay > cur.y && ay < cur.y + el.offsetHeight * el._z / cam.k) focusP = cur;
   else { let b = null, d0 = 1e12; for (const p of focusD.plots) { const dx = Math.max(p.x - ax, 0, ax - p.x - p.w), dy = Math.max(p.y - ay, 0, ay - p.y - p.h), d = dx * dx + dy * dy; if (d < d0) { d0 = d; b = p; } } focusP = b; }
 }
-function setGround(v) { if (ground === v) return; ground = v; document.body.classList.toggle('ground', v); if (v) { note('mapbeta_read', { concept: focusP.id }); arrive = Date.now(); if (!store.get('c8zoom-read')) hint(coarse ? 'Swipe to read. Pinch in to rise.' : 'Scroll to read. Esc to rise.', 4200), store.set('c8zoom-read', 1); } else walk(); }
+function setGround(v) { if (ground === v) return; ground = v; document.body.classList.toggle('ground', v); if (v) { note('mapbeta_read', { concept: focusP.id }); arrive = Date.now(); if (!store.get('c8zoom-read')) hint(coarse ? 'Swipe to read. Pinch to zoom out.' : 'Scroll to read. Esc to zoom out.', 4200), store.set('c8zoom-read', 1); } else walk(); }
 let arrive = 0; function walk(force) { const p = lastRead; if (p && (force || Date.now() - arrive > 5000) && !walked.has(p.id)) { walked.add(p.id); store.set('c8zoom-walked', [...walked].join(',')); const el = live.get(p.id); el && el.classList.add('walked'); } }
 let lastRead = null;
 /* how far the text on the ground runs, in screen px of camera travel */
@@ -297,7 +302,7 @@ function settled() {
 }
 const DEPTH = { 2: 'title', 3: 'line', 4: 'paragraph' };
 function address(push) { const D = focusD, h = ground && focusP ? '#' + focusP.id.replace('.', '/') : lv >= 5 && D ? '#' + D.id : lv >= 2 && D ? '#' + D.id + ':' + DEPTH[lv] : ''; if (location.hash === h || (!h && !location.hash)) return; try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} }
-function fromAddress(now) { const m = decodeURIComponent(location.hash.slice(1)).match(/^([A-Za-z]+\d*n?)(?:[/.](\w+))?(?::(\w+))?$/); if (!m) return false; const o = now ? { now: true } : {}; const id = m[2] ? m[1] + '.' + m[2] : m[1]; if (m[2]) { if (!P[id] && !swap(id)) return false; go(id, o); return true; } const at = () => S[m[1]] || Object.values(S).find(d => d.dk === m[1]); if (!at()) swap(m[1] + '.'); const D = at(); if (!D) return false; const l = +(Object.keys(DEPTH).find(k => DEPTH[k] === m[3]) || 5); goLevel(D, l, o); return true; }
+function fromAddress(now) { const m = decodeURIComponent(location.hash.slice(1)).match(/^([A-Za-z]+\d*n?)(?:[/.](\w+)|~(\d+))?(?::(\w+))?$/); if (!m) return false; const o = now ? { now: true } : {}; if (m[3] && P[m[1] + '~' + m[3]]) { go(m[1] + '~' + m[3], o); return true; } const id = m[2] ? m[1] + '.' + m[2] : m[1]; if (m[2]) { if (!P[id] && !swap(id)) return false; go(id, o); return true; } const at = () => S[m[1]] || Object.values(S).find(d => d.dk === m[1]); if (!at()) swap(m[1] + '.'); const D = at(); if (!D) return false; const l = +(Object.keys(DEPTH).find(k => DEPTH[k] === m[4]) || 5); goLevel(D, l, o); return true; }
 const mark = () => { try { history.pushState(null, '', location.hash || location.pathname + location.search); } catch (e) {} };
 
 /* ================= Hands: wheel, touch, mouse, keys ================= */
@@ -336,7 +341,7 @@ let tapped = 0;
 stage.addEventListener('click', e => {
   if (dragged) { e.preventDefault(); e.stopPropagation(); return; } const a = e.target.closest('[data-go]'), r = e.target.closest('[data-way]'), pl = e.target.closest('.plot'), st = e.target.closest('[data-stop]');
   if (st) return stepWay(+st.dataset.stop); if (r) { mark(); return startWay(P[r.dataset.way]); } if (e.target.closest('a[href]') && !a) return;
-  if (a) { if (a.tagName === 'A' && (e.metaKey || e.ctrlKey)) return; e.preventDefault(); mark(); const id = a.dataset.go, D = S[id]; if (D && a.closest('.city')) return lv >= 5 ? goLevel(D, 5) : lv === 4 && !D.plots.length ? null : goLevel(D, lv + 1); return go(id); }
+  if (a) { if (a.tagName === 'A' && (e.metaKey || e.ctrlKey)) return; e.preventDefault(); mark(); const id = a.dataset.go, D = S[id]; if (D && a.dataset.lv) return goLevel(D, +a.dataset.lv); if (D && a.closest('.city')) return lv >= 5 ? goLevel(D, 5) : lv === 4 && !D.plots.length ? null : goLevel(D, lv + 1); return go(id); }
   if (pl) { const p = P[pl.dataset.p]; if (p === focusP && ground) return; mark(); return goPlot(p); }
   if (ground) return rise();
   const x = wx(e.clientX), y = wy(e.clientY), D = lv >= 2 && Object.values(S).find(d => x > d.x0 - 40 && x < d.x0 + d.w + 40 && y > d.y0 - 40 && y < d.y0 + d.h + 40); if (D && !(lv === 4 && !D.plots.length)) { mark(); if (lv < 5) return goLevel(D, lv + 1); }
@@ -357,14 +362,15 @@ $('#in').onclick = deeper; $('#out').onclick = rise; $('#up').onclick = rise;
 
 /* ================= What floats: depth, where you are, find, the way there ================= */
 const rungs = $('#rungs'), rule = $('.rule'); rungs.innerHTML = NAMES.map((n, i) => `<li style="top:${i / 6 * 100}%"><button type="button" data-l="${i}">${n}</button></li>`).join('');
-rungs.onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = +b.dataset.l; mark(); if (l === 6) { const p = focusP || (focusD && focusD.plots[0]); if (p) goPlot(p); } else goLevel(focusD || S.L1, l); };
+rungs.onclick = e => { const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled')) return; const l = +b.dataset.l; mark(); if (l === 6) { const p = focusP || (focusD && focusD.plots[0]); if (p) goPlot(p); } else goLevel(focusD || S.L1, l); };
 function depthPos() { const w = cam.k * G.BW, wn = focusD ? G.notes / (G.PW * focusD.sc) * G.BW : T[5] * 3, wr = focusD ? G.read / (G.PW * focusD.sc) * G.BW : wn * 2, st = [kMin * G.BW, kFor(1) * G.BW, kFor(2) * G.BW, kFor(3) * G.BW, kFor(4) * G.BW, T[5] * 1.1, wr]; if (ground) return 6; for (let i = 0; i < 6; i++) if (w < st[i + 1]) return i + lramp(w, st[i], st[i + 1]); return 6; }
 function depthSet(v) { v = clamp(v, 0, 6); const D = focusD || S.L1, wr = G.read / (G.PW * D.sc), st = [kMin, kFor(1), kFor(2), kFor(3), kFor(4), T[5] * 1.1 / G.BW, D.plots.length ? wr : T[5] * 1.1 / G.BW], i = Math.min(5, Math.floor(v)); halt(); if (v < 5.9) setGround(false); zoomDir = 1; aim = null; if (cam.k * G.BW < T[2]) { cam.x = lerp(cam.x, D.x, .2); cam.y = lerp(cam.y, D.y, .2); } zoomTo = { k: Math.exp(lerp(Math.log(st[i]), Math.log(st[i + 1]), v - i)), x: vw / 2, y: vh / 2 }; dirty = true; }
 rule.addEventListener('pointerdown', e => { if (e.target.closest('#rungs button')) return; const r = rule.getBoundingClientRect(), mv = ev => depthSet((ev.clientY - r.top) / r.height * 6); mv(e); rule.setPointerCapture(e.pointerId); rule.onpointermove = mv; rule.onpointerup = () => { rule.onpointermove = null; }; });
 const thumb = $('#thumb'), crumb = $('#crumb'), mini = $('#mini'), mc = mini.getContext('2d'); let crumbSig = null, rung = -1, miniBase;
 function chrome() {
   document.body.classList.toggle('near', lv >= 1); document.body.classList.toggle('near2', lv >= 2); if (lv >= 2 && !ground && !$('#hint').hidden && store.get('c8zoom-hint') !== '1') { store.set('c8zoom-hint', '1'); hint(); }
-  const d = depthPos(), l = ground ? 6 : lv === 5 && focusP && plotW(focusP) >= G.notes ? 6 : lv; thumb.style.top = d / 6 * 100 + '%'; if (l !== rung) { rung = l; $$('li', rungs).forEach((e, i) => i === l ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')); }
+  const d = depthPos(), l = ground ? 6 : lv === 5 && focusP && plotW(focusP) >= G.notes ? 6 : lv; thumb.style.top = d / 6 * 100 + '%'; const end = lv >= 2 && focusD && !focusD.plots.length; $('#in').disabled = ground || (end && lv >= 4); $('#out').disabled = !lv && cam.k <= kFor(0) * 1.02; if (end !== chrome.end) { chrome.end = end; $$('button', rungs).forEach((b, i) => i > 4 && end ? b.setAttribute('aria-disabled', 'true') : b.removeAttribute('aria-disabled')); }
+  if (l !== rung) { rung = l; $$('li', rungs).forEach((e, i) => i === l ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current')); }
   const L = focusD && LAND.find(x => x.of.includes(focusD.id)), sig = lv < 2 ? '' : [L.id, focusD.id, lv >= 5 && ground && focusP ? focusP.id : ''].join('|');
   if (sig !== crumbSig) { crumbSig = sig; crumb.innerHTML = !sig ? '<a href="/">Go to the current map</a>' : (L.isle ? '' : `<button type="button" data-g="@${L.id}">${L.name}</button><span>›</span>`) + `<button type="button" data-g="${focusD.id}">${esc(focusD.num)} ${esc(focusD.short)}</button>` + (ground && focusP ? `<span>›</span><button type="button" data-g="${focusP.id}">${esc(focusP.c ? focusP.c.t : focusP.door[1])}</button>` : ''); }
   if (!phone) drawMini(); if (way) placeStops();

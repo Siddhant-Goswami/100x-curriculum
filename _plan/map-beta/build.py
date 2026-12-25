@@ -132,6 +132,7 @@ def rename(t, k):
     return t
 
 # ---------- mark the key line inside the section ----------
+INLINE = ('p', 'li', 'b', 'strong', 'em', 'i', 'span', 'a', 'td', 'th', 'code', 'blockquote')
 def mark(soup, key, where):
     nodes = [n for n in soup.find_all(string=True) if not n.find_parent(['svg', 'style', 'script'])]
     chars = []  # (node index, char index) for every non-space character
@@ -142,8 +143,13 @@ def mark(soup, key, where):
     if at < 0: sys.exit(f'{where}: this line is not in the notes: {key}')
     span = {}
     for ni, ci, _ in chars[at:at+len(want)]: lo, hi = span.get(ni, (ci, ci)); span[ni] = (min(lo, ci), max(hi, ci))
+    first = min(span)
+    for ni in range(first + 1, max(span)):  # a space between two marked pieces is part of the line too
+        if ni not in span and str(nodes[ni]).isspace() and nodes[ni].parent.name in INLINE: span[ni] = (0, len(nodes[ni]) - 1)
     for ni, (lo, hi) in span.items():
-        n = nodes[ni]; t = str(n); m = soup.new_tag('mark', attrs={'class': 'key'}); m.string = t[lo:hi+1]
+        n = nodes[ni]; t = str(n)
+        if ni != first and not t[:lo].strip(): lo = 0
+        m = soup.new_tag('mark', attrs={'class': 'key'}); m.string = t[lo:hi+1]
         parts = [NavigableString(t[:lo]), m, NavigableString(t[hi+1:])]
         n.replace_with(*[x for x in parts if str(x)])
 

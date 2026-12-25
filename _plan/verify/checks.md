@@ -207,6 +207,11 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - type "hallucination" in "Search the map"
 - see "concepts mention this"
 
+## The zoom map (beta) reopens a link to a practice set or bench (25 Dec)
+- open /c8/map-beta#L10~0
+- see "Your sheet is the data"
+- see "Open it"
+
 ## The zoom map (beta) gives directions to an idea (25 Dec)
 - open /c8/map-beta#L13/s09
 - press "How do I get here?"
