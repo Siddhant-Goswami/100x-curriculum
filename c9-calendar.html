@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>C9 calendar: Module 1, day by day | 100xEngineers</title>
-<meta name="description" content="Cohort 9 on one page: Orientation, the eight Module 1 lectures from 5 December 2026 to 15 January 2027, and what comes after them.">
+<title>C9 calendar: every date so far | 100xEngineers</title>
+<meta name="description" content="Cohort 9 on one page: the Module 1 lectures from 5 December 2026, then the build sprint, from class 1 on 29 January to demo day on 26 February 2027.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -24,14 +24,19 @@
 .lec{--k:#1F5CA8;--kt:#fff} /* the blue of Module 1 on the map */
 .also{--k:var(--card);--kb:var(--ink);--kt:var(--ink)}
 .none{--k:var(--bg2);--kb:var(--line2);--kt:var(--ink2)}
+/* the build sprint, in the amber of Module 2 */
+.cls{--k:var(--det);--kt:#1B1B1B}
+.build{--k:var(--det-soft);--kb:var(--line2);--kt:var(--det-ink)}
+.live{--k:var(--card);--kb:var(--ink);--kt:var(--ink)}
+.due{--k:var(--ink);--kt:var(--bg)}
+.demo{--k:var(--coral);--kt:#1B1B1B}
 
 .wk,.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dow span{font:500 12px var(--sans);color:var(--ink2);text-align:center;padding-bottom:5px}
 .wk{margin-bottom:4px}
-.day{height:clamp(64px,calc((100svh - 200px)/var(--weeks,7)),104px);border-radius:7px;border:1px solid var(--line);background:transparent;padding:8px 10px;font:500 12px/1.2 var(--sans);color:var(--ink2);text-align:left;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;overflow:hidden}
+.day{height:clamp(38px,calc((100svh - 200px)/var(--weeks,13) - 4px),60px);border-radius:7px;border:1px solid var(--line);background:transparent;padding:4px 8px;font:500 12px/1.2 var(--sans);color:var(--ink2);text-align:left;box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden}
 .day i{font:500 12px/1.2 var(--mono);font-style:normal;white-space:nowrap;flex:none}
-.day b{font:500 13.5px/1.2 var(--sans);white-space:nowrap}
-.day small{font:400 12.5px/1.25 var(--sans)}
+.day b{font:500 13px/1.2 var(--sans);white-space:nowrap}
 button.day{cursor:pointer;background:var(--k);border-color:var(--kb,var(--k));color:var(--kt)}
 button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .day.past{opacity:.5}
@@ -78,9 +83,8 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   .cal .pr{display:none}
 }
 @media (max-width:760px){
-  .day{align-items:center;justify-content:center;gap:3px;padding:2px;height:clamp(48px,calc((100svh - 230px)/var(--weeks,7)),72px)}
+  .day{flex-direction:column;justify-content:center;gap:1px;padding:2px;height:clamp(38px,calc((100svh - 290px)/var(--weeks,13) - 4px),52px)}
   .day i{font-size:11px}
-  .day small{display:none}
   .day b{font-size:0}
   .day b::after{content:attr(data-sm);font-size:12px}
   .day b[data-sm=""]{display:none}
@@ -98,7 +102,7 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   .top,footer,.pr,.tag,.more,.todo,.next{display:none!important}
   .cal{padding:0;max-width:none}
   .cal h1{font-size:18px}.cal .hd{margin-bottom:6px}.key{font-size:10px}
-  .day{height:14.5mm;padding:3px 6px;gap:2px}.wk{margin-bottom:2px}.wk,.dow{gap:2px}.day i{font-size:9.5px}.day b{font-size:11px}.day small{font-size:10px}
+  .day{height:7.6mm;padding:2px 5px}.wk{margin-bottom:2px}.wk,.dow{gap:2px}.day i{font-size:9.5px}.day b{font-size:10px}
   .dow span{font-size:9.5px;padding-bottom:2px}
   .plan{column-gap:18px;margin-top:10px}
   .plan .g{margin-bottom:6px}.plan h3{font-size:10px;padding:0 0 1px;margin-bottom:1px}
@@ -115,15 +119,15 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   <button id="theme" class="tbtn" type="button" aria-label="Toggle dark mode"></button>
 </div></header>
 <main class="cal">
-  <div class="hd"><h1>Module 1, day by day</h1><div class="key" id="key"></div></div>
+  <div class="hd"><h1>Cohort 9, day by day</h1><div class="key" id="key"></div></div>
   <div id="wall" role="group" aria-label="Cohort 9 calendar"></div>
   <div class="more"><h2>What each date is</h2><button class="pr" type="button" onclick="print()">Print or save as PDF</button></div>
   <div class="plan" id="plan" data-nolink></div>
-  <div class="more"><h2 id="nextH"></h2><span class="n">In this order. No dates yet.</span></div>
+  <div class="more"><h2>Still without a date</h2><span class="n">In the order of the map.</span></div>
   <ol class="next" id="next" data-nolink></ol>
   <div class="more"><h2>Your checklist</h2><span class="n" id="todoN" aria-live="polite"></span></div>
   <ol class="todo" id="todo" data-nolink></ol>
-  <noscript><p>This calendar needs JavaScript. Module 1: Orientation Sat 5 Dec, lectures on 6, 11, 12, 18 and 19 Dec, then 8, 9 and 15 Jan.</p></noscript>
+  <noscript><p>This calendar needs JavaScript. Module 1: Orientation Sat 5 Dec, lectures on 6, 11, 12, 18 and 19 Dec, then 8, 9 and 15 Jan. Build sprint: classes on 29 and 30 Jan, 5 and 6 Feb, Send Night Fri 12 Feb, hand in Mon 22 Feb by 9 PM, show rooms 23 and 24 Feb, demo day Fri 26 Feb.</p></noscript>
 </main>
 <script>
 (function(){
@@ -138,37 +142,28 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
   /* ?now=YYYY-MM-DD shows the page as it will look on that day, as on the map */
   var q=/^(\d{4})-(\d{2})-(\d{2})$/.exec(new URLSearchParams(location.search).get('now')||''), n=q?new Date(+q[1],q[2]-1,+q[3]):new Date(), today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
 
-  /* The second line inside a day, by the title in the sheet. A title that changes there only loses this line. */
-  var SHORT={
-    'Intro to Magnific Image, Video and Magnific Spaces':'Intro to Magnific',
-    'Creating Image Workflows on Magnific':'Image workflows',
-    'Creating Video Workflows on Magnific':'Video workflows',
-    'Turning Magnific Spaces into Reusable Workflows':'Reusable workflows',
-    'AI UGC Workflows and Their Different Types':'AI UGC workflows',
-    'Working with Audio in AI Video Models':'Audio in AI video',
-    'Building 3D Blockouts and Depth Maps for AI Video':'3D blockouts',
-    'Magnific with AI Agents (MCP)':'Magnific with agents'
-  };
-  /* What follows Module 1, in the map's order and colours; each opens its stop. */
-  var NEXT=[['MID','Mid-capstone project','var(--ink)'],['b1','What to build','#F2603C'],['b3','Assignment 1','var(--ink)'],['L1','Module 2: Deterministic','#D98E00'],['HK','Hackathon','var(--ink)'],['L9','Module 2: Probabilistic','#6E4BE8'],['A2','Assignment 2','var(--ink)'],['M1','Module 3: Human','#1E9B57'],['cap','Final capstone','var(--ink)'],['ns','Your North Star','#E0A000']];
+  /* What has no date yet, in the map's order and colours; each opens its stop. The build sprint teaches What to build, Assignment 1 and the Deterministic part, so they are not here. */
+  var NEXT=[['MID','Mid-capstone project','var(--ink)'],['HK','Hackathon','var(--ink)'],['L9','Module 2: Probabilistic','#6E4BE8'],['A2','Assignment 2','var(--ink)'],['M1','Module 3: Human','#1E9B57'],['cap','Final capstone','var(--ink)'],['ns','Your North Star','#E0A000']];
 
   function draw(tab){
     /* Orientation is day one and is not a row in the sheet, on the map either. */
-    var E=[{kind:'first',a:new Date(2026,11,5),t:'Orientation',s:'Orientation',sm:'Start',sub:'And your North Star',note:'Day one. You also write your North Star.',href:'/c9#NS0'}];
-    var L=tab.lectures.map(function(r){ return {kind:'lec',a:parse(r.date),t:r.title,s:'Lecture '+r.n,sm:'L'+r.n,sub:SHORT[r.title]||'',note:'Lecture '+r.n,href:'/c9#D'+r.n}; }).filter(function(e){ return e.a; }).sort(function(x,y){ return x.a-y.a; });
-    /* more than a week between two lectures is worth showing */
-    L.forEach(function(e,i){ if(i&&gap(L[i-1].a,e.a)>7) E.push({kind:'none',a:add(L[i-1].a,1),b:add(e.a,-1),t:'No lectures',s:'No lectures',sm:'',note:e.s+' is on '+fmt(e.a)+'.'}); });
+    var E=[{kind:'first',a:new Date(2026,11,5),t:'Orientation',s:'Orientation',sm:'Start',note:'Day one. You also write your North Star.',href:'/c9#NS0'}];
+    var L=tab.lectures.map(function(r){ return {kind:'lec',a:parse(r.date),t:r.title,s:'Lecture '+r.n,sm:'L'+r.n,note:'Lecture '+r.n,href:'/c9#D'+r.n}; }).filter(function(e){ return e.a; }).sort(function(x,y){ return x.a-y.a; });
+    var S=C9_SPRINT.map(function(r){ return {kind:r.kind,a:parse(r.date),b:parse(r.end||r.date),t:r.title,s:r.short,sm:r.sm,note:r.note,help:r.help}; });
+    /* more than a week between two lectures or classes is worth showing */
+    var T=L.concat(S.filter(function(e){ return e.kind==='cls'; }));
+    T.forEach(function(e,i){ if(i&&gap(T[i-1].a,e.a)>7) E.push({kind:'none',a:add(T[i-1].a,1),b:add(e.a,-1),t:'No lectures',s:'No lectures',sm:'',note:e.s+' is on '+fmt(e.a)+'.'}); });
     /* a row in the sheet with a date but no lecture number */
     var X=tab.events.map(function(r){ return {kind:'also',a:parse(r.date),t:r.title,s:r.title,sm:'•',note:r.type||''}; }).filter(function(e){ return e.a; });
-    E=E.concat(L,X).sort(function(x,y){ return x.a-y.a; });
+    E=E.concat(L,S,X).sort(function(x,y){ return x.a-y.a; });
     E.forEach(function(e,i){ e.i=i; e.b=e.b||e.a; });
-    var now=E.filter(function(e){ return e.b>=today&&e.kind!=='none'; })[0], last=L[L.length-1];
+    var now=E.filter(function(e){ return e.b>=today&&e.kind!=='none'; })[0];
 
     /* the words, one line per date */
     var html='', mon=-1;
     E.forEach(function(e){
       if(e.a.getMonth()!==mon){ html+=(mon<0?'':'</ol></div>')+'<div class="g"><h3>'+['January','February','March','April','May','June','July','August','September','October','November','December'][mon=e.a.getMonth()]+'</h3><ol>'; }
-      var when=e.b>e.a ? e.a.getDate()+(e.a.getMonth()===e.b.getMonth()?'':' '+MO[e.a.getMonth()])+' to '+e.b.getDate()+' '+MO[e.b.getMonth()] : fmt(e.a), g=gap(today,e.a);
+      var when=e.b>e.a ? e.a.getDate()+(e.a.getMonth()===e.b.getMonth()?'':' '+MO[e.a.getMonth()])+(gap(e.a,e.b)===1?' and ':' to ')+e.b.getDate()+' '+MO[e.b.getMonth()] : fmt(e.a), g=gap(today,e.a);
       var tag=e!==now?'':g<=0?'Today':g===1?'Tomorrow':'In '+g+' days';
       html+='<li class="ev '+e.kind+(e.b<today?' past':'')+'" data-i="'+e.i+'"><span class="when">'+when+'</span><div><b>'+(e.href?'<a href="'+e.href+'">'+esc(e.t)+'</a>':esc(e.t))+'</b>'+(tag?'<span class="tag">'+tag+'</span>':'')+esc(e.note)+'</div></li>';
     });
@@ -181,22 +176,21 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
       out+='<div class="wk">';
       for(var k=0;k<7;k++){
         var d=add(start,w*7+k), on=E.filter(function(e){ return e.a<=d&&d<=e.b; }), e=on[0];
-        if(on.length>1) e=on.filter(function(x){ return x.kind!=='none'; })[0]||e;
+        if(on.length>1) e=on.filter(function(x){ return x.kind!=='none'&&x.kind!=='build'; })[0]||e;
         var cls=(d<today?' past':'')+(+d===+today?' today':''), num='<i>'+d.getDate()+(d.getDate()===1||(!w&&!k)?' '+MO[d.getMonth()]:'')+'</i>';
         if(!e){ out+='<div class="day'+cls+'">'+num+'</div>'; continue; }
         /* a stretch of days is named on its first day and on each Monday */
-        var named=e.a>=e.b||+d===+e.a||k===0;
-        out+='<button type="button" class="day '+e.kind+cls+'" data-i="'+on.map(function(x){ return x.i; }).join(' ')+'" title="'+esc(e.t)+'" aria-label="'+esc(fmt(d)+': '+on.map(function(x){ return x.t; }).join(', '))+'">'+num+(named?'<b data-sm="'+esc(e.sm)+'">'+esc(e.s)+'</b>'+(e.sub?'<small>'+esc(e.sub)+'</small>':''):'')+'</button>';
+        var help=e.help&&e.help.indexOf(d.getDay())>=0, named=e.a>=e.b||+d===+e.a||k===0||help||e.kind==='live';
+        out+='<button type="button" class="day '+e.kind+cls+'" data-i="'+on.map(function(x){ return x.i; }).join(' ')+'" title="'+esc(e.t)+'" aria-label="'+esc(fmt(d)+': '+on.map(function(x){ return x.t; }).join(', '))+'">'+num+(named?'<b data-sm="'+esc(help?'Help':e.sm)+'">'+esc(help?'Help, 7 PM':e.s)+'</b>':'')+'</button>';
       }
       out+='</div>';
     }
     $('wall').style.setProperty('--weeks',weeks);
     $('wall').innerHTML=out;
-    $('key').innerHTML=[['first','Day one'],['lec','Lecture'],['none','No lectures']].concat(X.length?[['also','Also on']]:[]).map(function(x){ return '<span class="'+x[0]+'">'+x[1]+'</span>'; }).join('');
+    $('key').innerHTML=[['first','Day one, hand in'],['lec','Lecture'],['cls','Sprint class'],['build','Build'],['live','Live evening'],['demo','Demo day'],['none','No lectures']].concat(X.length?[['also','Also on']]:[]).map(function(x){ return '<span class="'+x[0]+'">'+x[1]+'</span>'; }).join('');
 
-    $('nextH').textContent='After '+last.s;
     $('next').innerHTML=NEXT.map(function(x){ return '<li><a href="/c9#'+x[0]+'" style="--c:'+x[2]+'">'+x[1]+'</a></li>'; }).join('');
-    todo(L.filter(function(e){ return e.a>=today; }));
+    todo(L.concat(S.filter(function(e){ return e.kind==='cls'; })).filter(function(e){ return e.a>=today; }));
   }
 
   /* the checklist: what a learner has to do, and by when. Ticks stay on this device. */
@@ -207,7 +201,9 @@ button.day.on,button.day:focus-visible{outline:2px solid var(--ink);outline-offs
       ['star','Day one','Write your North Star','On the map. Everything after it is chosen for it.'],
       ['build','72 hours later','Put your first build live','Hand in the link on the LMS.']
     ];
-    if(left.length) T.push(['block','Today',left.length>1?'Block the lecture days that are left':'Block the last lecture day',days(left)+'.']);
+    if(left.length) T.push(['block','Today',left.length>1?'Block the lecture and class days that are left':'Block the last class day',days(left)+'.']);
+    T.push(['person','By Thu 28 Jan','Find one real person','Someone you can message, with a job they repeat. You build for them.'],
+           ['handin','By Mon 22 Feb','Hand in what you have','9 PM. Finished or not.']);
     tl.innerHTML=T.map(function(t){ return '<li><label><input type="checkbox" data-k="'+t[0]+'"'+(done[t[0]]?' checked':'')+'><span class="by">'+t[1]+'</span><span>'+t[2]+'<small>'+t[3]+'</small></span></label></li>'; }).join('');
     count();
   }

@@ -41,12 +41,15 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 ## The Cohort 9 calendar opens from its map, and both show the same dates (24 Dec)
 - open /c9
 - press "Calendar"
-- see "Module 1, day by day"
+- see "Cohort 9, day by day"
 - see "Fri 8 Jan"
 - see "Working with Audio in AI Video Models"
 - see "20 Dec to 7 Jan"
-- see "After Lecture 8"
-- don't see "Demo Day"
+- see "Class 1: What is worth building?"
+- see "Send Night"
+- see "7 to 22 Feb"
+- see "Fri 26 Feb"
+- see "Still without a date"
 - press "Mid-capstone project"
 - see "closes Module 1"
 - open /c9-map#D6
