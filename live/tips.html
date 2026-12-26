@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 tips from the person who built Claude Code, in plain words | 100xEngineers</title>
+<meta name="description" content="He wrote them for programmers. Tap each one to see what it means for your job, with no code.">
+<meta property="og:title" content="12 tips from the person who built Claude Code, in plain words">
+<meta property="og:description" content="He wrote them for programmers. Tap each one to see what it means for your job, with no code.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F4F3EF">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/live/live.css?v=3">
+<style>
+main{max-width:640px;margin:0 auto;padding:22px 18px 80px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 14px;font-size:14.5px;color:var(--ink2)}
+.bar button{border:1.5px solid var(--line2);background:var(--card);border-radius:999px;padding:7px 13px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tip{display:grid;grid-template-columns:38px 1fr;gap:0 12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer;transition:background .25s,border-color .25s,transform .15s}
+.tip:active{transform:scale(.985)}
+.tip .n{font:700 24px/1.1 var(--sans);letter-spacing:-.02em;color:var(--ink3)}
+.tip .who{display:block;font:500 11.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.tip .t{display:block;font-size:16.5px;line-height:1.4}
+.tip .mv{display:inline-block;margin:8px 0 0;font:600 12px var(--sans);border-radius:999px;padding:3px 9px;background:var(--bg2);color:var(--ink2)}
+.tip .you{display:none}
+.tip.on{background:var(--coral-soft);border-color:#F6C6B6}
+.tip.on .n{color:var(--coral)}
+.tip.on .he{display:none}
+.tip.on .you{display:block;animation:in .3s var(--e-out)}
+.tip.on .who{color:var(--coral-ink)}
+.tips.five .tip:not([data-mv]){display:none}
+.src{margin:26px 0 0;font-size:14px;color:var(--ink3)}
+.src a{color:var(--ink2)}
+</style>
+<script src="/analytics.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/live">100x<b>E</b></a>
+    <span class="crumb">12 tips, in plain words</span>
+  </div>
+</header>
+<main data-nolabel>
+  <p class="kick">From the person who built Claude Code · 24 December 2026</p>
+  <h1>He wrote 12 tips for programmers. Tap one to see it for your job.</h1>
+  <p class="dek">No code needed for any of them. Five of the twelve are the moves we did live.</p>
+  <div class="bar"><span id="cnt">0 of 12 turned over</span><button id="five" type="button" aria-pressed="false">Only the five moves</button></div>
+  <ol class="tips" id="tips"></ol>
+  <p class="src">The tips are from a post by Boris Cherny, retold in our words. <a href="https://x.com/bcherny/status/2135821781680509089" target="_blank" rel="noopener">Read his post</a>. <a href="/live">Back to your build</a>.</p>
+</main>
+<script>
+(function () {
+  var T = [
+    ['He runs several projects at once, gives each one a big ask, and hears from it only when it needs help.', 'Start three tasks, not one. Then answer whichever has a question for you.', ''],
+    ['He runs the work on computers in the cloud, so it carries on for hours with his laptop shut.', 'Aim for work that does not need you watching. It starts with a prompt you trust enough to walk away from.', ''],
+    ['A second AI decides which routine steps are safe, so he has stopped clicking yes.', 'Let a second chat check the first one\u2019s answer. It never saw the working, so it has nothing to defend.', ''],
+    ['He gives the AI a way to test its own work from start to end. He says this is the one tip that has not changed in a year.', 'Write one sentence a stranger could use to say pass or fail. Put it in the prompt.', 'Move 3 \u00b7 Its own check'],
+    ['He puts the weekly chores on a schedule and does not check in on them.', 'What you do every Monday can run every Monday. Send it only if the check passes.', 'Move 5 \u00b7 On a schedule'],
+    ['He says what he wants, the way he would to a coworker. He has stopped listing every step.', 'Say the result you want and who it is for. Leave the steps to it.', 'Move 2 \u00b7 The result, not the steps'],
+    ['He connects the tools his team works in, so the AI sees what he sees.', 'When it gets something wrong, ask what it did not know. Then give it that.', 'Move 4 \u00b7 Brief it like a new colleague'],
+    ['He writes the team\u2019s principles down where the AI reads them every time.', 'Keep a short note called \u201cour way\u201d. Every miss adds one line to it.', 'Move 4 \u00b7 Brief it like a new colleague'],
+    ['AI reviews his team\u2019s work before a person does.', 'Before you send anything, ask a fresh chat to review it against your check.', ''],
+    ['He gives it a number to hit and lets it keep trying until it gets there.', 'Give it a target you can measure: under 150 words, every row filled, the total matches.', ''],
+    ['He asks for short films and pages that explain what was built.', 'Ask it to explain its answer as one page you could show your manager.', ''],
+    ['He asks for things he thinks are too hard. If it cannot do one yet, he tries again a month or two later.', 'Ask for the whole job, not a piece of it. If it fails today, try again in two months.', 'Move 1 \u00b7 The whole job']
+  ];
+  var ol = document.getElementById('tips'), cnt = document.getElementById('cnt'), five = document.getElementById('five'), seen = {};
+  var esc = function (s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+  ol.innerHTML = T.map(function (t, i) {
+    return '<li><button class="tip" type="button" data-i="' + i + '"' + (t[2] ? ' data-mv="1"' : '') + ' aria-pressed="false"><span class="n">' + (i + 1) + '</span><span>' +
+      '<span class="he"><span class="who">For programmers</span><span class="t">' + esc(t[0]) + '</span></span>' +
+      '<span class="you"><span class="who">For your job</span><span class="t">' + esc(t[1]) + '</span></span>' +
+      (t[2] ? '<span class="mv">' + esc(t[2]) + '</span>' : '') + '</span></button></li>';
+  }).join('');
+  ol.addEventListener('click', function (e) {
+    var b = e.target.closest('.tip'); if (!b) return;
+    var on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on);
+    if (on && !seen[b.dataset.i]) { seen[b.dataset.i] = 1; try { window.posthog && posthog.capture('lb_tip', { tip: +b.dataset.i + 1 }); } catch (x) {} }
+    cnt.textContent = Object.keys(seen).length + ' of 12 turned over';
+  });
+  five.addEventListener('click', function () { var on = ol.classList.toggle('five'); five.setAttribute('aria-pressed', on); });
+})();
+</script>
+</body>
+</html>
