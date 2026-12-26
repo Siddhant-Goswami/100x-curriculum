@@ -40,6 +40,8 @@ const niceDay = iso => { const d = new Date(iso + 'T00:00'); return ['Sun', 'Mon
 
 let track = store.get('c8m2-track') === 'nocode' ? 'nocode' : 'code';
 let walked = new Set((store.get('c8zoom-walked') || '').split(',').filter(Boolean));
+/* Yours: one learner's own layer, handed over by the LMS when it shows this page in a frame (see the end of this file). ME is what to say, MINE the cards to stand on each stop. */
+let ME = null, MINE = {};
 
 let vw, vh, dpr, phone, G, S = {}, stops = [], P = {}, LAND = [], NODES = {}, bounds, T, kMin, kFit;
 const cam = { x: 0, y: 0, k: .05 };
@@ -68,7 +70,7 @@ function layout() {
   stops.forEach((s, i) => {
     const v = variant(s), [cx, cy] = POS[s.id], doc = v.doc && DATA.docs[v.doc], land = Object.values(LANDS).find(l => l.of.includes(s.id));
     const D = S[s.id] = { id: s.id, i, s, v, doc, dk: v.doc, land, num: s.num, short: s.short, t: v.t || s.t, line: v.line, para: v.para, x: cx * G.GX, y: cy * G.GY, hh: phone ? 62 + ((v.t || s.t).length * 8.6 + (s.date ? 72 : 0) > vw * .9 - 22 ? 19 : 0) : 68, held: i <= held, next: s.id === nextId, plots: [] };
-    const items = (doc ? doc.secs.map((c, n) => ({ id: v.doc + '.' + c.id, c, n: n + 1, h: Math.max(room(c.t, c.key), phone ? 250 + (c.fig ? 90 : 0) + Math.min(c.w, 600) * .16 : 330 + (c.fig ? 190 : 0) + Math.min(c.w, 700) * .45) })) : [])
+    const items = (MINE[s.id] || []).map((p, n) => ({ id: s.id + '~me' + n, door: p, h: room(p[1], p[2]) + (phone ? 36 : 74) })).concat(doc ? doc.secs.map((c, n) => ({ id: v.doc + '.' + c.id, c, n: n + 1, h: Math.max(room(c.t, c.key), phone ? 250 + (c.fig ? 90 : 0) + Math.min(c.w, 600) * .16 : 330 + (c.fig ? 190 : 0) + Math.min(c.w, 700) * .45) })) : [])
       .concat(v.places.map((p, n) => ({ id: s.id + '~' + n, door: p, h: room(p[1], p[2]) + (phone ? 36 : 74) })));
     if (items.length) {
       let best; const cw = G.PW + G.SX;
@@ -100,7 +102,7 @@ function layout() {
   bounds = [Math.min(...bx.map(b => b[0]), ...io.map(p => p[0] - 100)), Math.min(...bx.map(b => b[1]), ...io.map(p => p[1] - 200)), Math.max(...bx.map(b => b[2]), ...io.map(p => p[0] + (phone ? 200 : 900))), Math.max(...bx.map(b => b[3]), ...io.map(p => p[1] + 200))];
   const lb = LAND.reduce((a, l) => [Math.min(a[0], l.box[0]), Math.min(a[1], l.box[1]), Math.max(a[2], l.box[2]), Math.max(a[3], l.box[3])], [1e9, 1e9, -1e9, -1e9]); G.frame = lb;
   /* depth thresholds, as the width of one lecture on screen */
-  G.m = phone ? [10, 10, 112, 70] : [28, 132, 84, 30]; kFit = Math.min((vw - G.m[0] - G.m[1]) / (bounds[2] - bounds[0]), (vh - G.m[2] - G.m[3]) / (bounds[3] - bounds[1])); kMin = kFit * .54;
+  G.m = phone ? [10, 10, 112, 70] : [28, ME && ME.goal ? 214 : 132, 84, 30]; kFit = Math.min((vw - G.m[0] - G.m[1]) / (bounds[2] - bounds[0]), (vh - G.m[2] - G.m[3]) / (bounds[3] - bounds[1])); kMin = kFit * .54;
   const wf = kFit * G.BW, U = phone ? Math.min(vw * .9, 380) : Math.min(clamp(vw * .6, 560, 980), Math.max(420, (vh - 150) / .74));
   T = [0, wf * .66, Math.max(phone ? 74 : U * .125, wf * 1.3), phone ? U * .43 : U * .25, phone ? U * .68 : U * .47, U];
   G.notes = phone ? G.PW * .74 : Math.min(460, G.read * .6);
@@ -140,7 +142,7 @@ function draw() {
   const cut = ORDER.indexOf(stops[Object.values(S).reduce((a, D) => D.held ? Math.max(a, D.i) : a, 0)].id), rw = lerp(1, 1.5, lramp(w, T[2], T[5]));
   for (const pass of [0, 1]) for (let i = 0; i < ORDER.length - 1; i++) { const s = routeSeg(i); ctx.globalAlpha = 1; ctx.beginPath(); ctx.moveTo(...s[4]); ctx.lineTo(...s[0]); ctx.bezierCurveTo(...s[1], ...s[2], ...s[3]); ctx.lineTo(...s[5]);
     if (!pass) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 7 * rw * px; } else if (i < cut) { ctx.strokeStyle = '#F2603C'; ctx.lineWidth = 3 * rw * px; } else { ctx.strokeStyle = '#A9A59C'; ctx.lineWidth = 2.2 * rw * px; ctx.setLineDash([1 * px, 7 * px]); } ctx.stroke(); ctx.setLineDash([]); }
-  if (w < T[2]) { const a = 1 - lramp(w, T[2] * .9, T[2]); ctx.globalAlpha = a; for (const D of Object.values(S)) { ctx.beginPath(); ctx.arc(...node(D), (D.next ? 6 : 3.6) * px, 0, 7); ctx.fillStyle = D.held ? D.land.c : D.next ? '#F2603C' : '#fff'; ctx.strokeStyle = D.held || D.next ? '#fff' : '#A9A59C'; ctx.lineWidth = 1.4 * px; ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (w < T[2]) { const a = 1 - lramp(w, T[2] * .9, T[2]); ctx.globalAlpha = a; for (const D of Object.values(S)) { ctx.beginPath(); ctx.arc(...node(D), (D.next ? 6 : 3.6) * px, 0, 7); ctx.fillStyle = D.held ? D.land.c : D.next ? '#F2603C' : '#fff'; ctx.strokeStyle = D.held || D.next ? '#fff' : '#A9A59C'; ctx.lineWidth = 1.4 * px; ctx.fill(); ctx.stroke(); const m = ME && ME.stops[D.id]; if (m && m.state !== 'open') { ctx.beginPath(); ctx.arc(...node(D), 8 * px, 0, 7); ctx.strokeStyle = m.state === 'here' ? '#1B1B1B' : '#1E9B57'; ctx.lineWidth = 2 * px; ctx.stroke(); } } ctx.globalAlpha = 1; }
   /* the whole course as one box, seen from furthest away */
   const fa = 1 - lramp(open(w), T[1] * .86, T[1] * 1.12); if (fa > 0) { const f = G.frame, pd = 260, my = (f[1] + f[3]) / 2; ctx.globalAlpha = fa; ctx.fillStyle = 'rgba(253,251,247,.88)'; ctx.strokeStyle = '#F2603C'; ctx.lineWidth = 1.4 * px; ctx.beginPath(); if (phone) { const mx = (f[0] + f[2]) / 2; ctx.moveTo(mx, f[1] - pd - 40 * px); ctx.lineTo(mx, f[1] - pd); ctx.moveTo(mx, f[3] + pd); ctx.lineTo(mx, f[3] + pd + 40 * px); } else { ctx.moveTo(f[0] - pd - 900, my); ctx.lineTo(f[0] - pd, my); ctx.moveTo(f[2] + pd, my); ctx.lineTo(f[2] + pd + 900, my); } ctx.stroke(); ctx.beginPath(); ctx.roundRect(f[0] - pd, f[1] - pd, f[2] - f[0] + pd * 2, f[3] - f[1] + pd * 2, 260); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
   /* blocks and the street that runs through them, in the order they were taught */
@@ -172,21 +174,25 @@ function buildNames() {
   world.innerHTML = ''; for (const k in EL) delete EL[k]; names = [];
   LAND.filter(l => l.isle && !phone).forEach(l => { const D = S[l.of[0]]; names.push({ x: D.rx, y: D.y - G.BH * .12, lo: () => T[1], hi: () => T[2], z: () => 1, el: make(`<div class="place"><button type="button" class="isle" data-go="${D.id}">${esc(D.short)}</button></div>`) }); });
   LAND.filter(l => !l.isle).forEach(l => names.push({ x: l.m[0], y: l.m[1], lo: () => T[1], hi: () => T[2], z: () => clamp(Math.sqrt(cam.k * G.BW / T[1]) * .8, .7, 1.5), el: make(`<div class="place"><button type="button" class="terr halo" data-go="@${l.id}" style="--ci:${l.ci};--h:${l.soft}"><b>${l.id === 'camp' ? 'What to<br>build' : l.name}</b><span>${l.id === 'camp' ? 'What is worth<br>building?' : l.q}</span></button></div>`) }));
-  const f = G.frame, io = (id, k, t, x, y, big, far) => names.push({ x, y, far, lo: () => 0, hi: () => big ? T[1] : T[3], z: () => big ? 1 : lerp(clamp(cam.k / kFit, .9, 1.3) * (phone ? .75 : .82), phone ? .8 : 1, 1 - lramp(open(cam.k * G.BW), T[1] * .8, T[1] * 1.1)), el: make(`<div class="place"><button type="button" class="io${big ? ' big' : ''}" data-go="${id}">${k ? `<small>${k}</small>` : ''}<b>${t}</b>${big ? '<p>Everything between where you stand and where you want to be</p>' : ''}</button></div>`) });
-  io('@all', '', 'Process', (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, 1); const my = (f[1] + f[3]) / 2; io('b1', 'Input', 'You, today', ...NODES.in, 0, phone ? [(f[0] + f[2]) / 2, f[1] - 260, -52, -66] : [f[0] - 260, my, -162, -34]); io('cap', 'Output', 'North Star', ...NODES.ns, 0, phone ? [(f[0] + f[2]) / 2, f[3] + 260, -52, 66] : [f[2] + 260, my, 38, -34]);
+  const f = G.frame, io = (id, k, t, x, y, big, far, sub) => names.push({ x, y, far, fit: !!sub, lo: () => 0, hi: () => big ? T[1] : T[3], z: () => big ? 1 : lerp(clamp(cam.k / kFit, .9, 1.3) * (phone ? .75 : .82), phone ? .8 : 1, 1 - lramp(open(cam.k * G.BW), T[1] * .8, T[1] * 1.1)), el: make(`<div class="place"><button type="button" class="io${big ? ' big' : ''}${sub ? ' ph-no-capture mine ' + (id === 'cap' ? 'up' : 'one') : ''}" data-go="${id}">${k ? `<small>${k}</small>` : ''}<b>${t}</b>${big ? '<p>Everything between where you stand and where you want to be</p>' : sub ? `<p>${sub}</p>` : ''}</button></div>`) });
+  io('@all', '', 'Process', (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, 1); const my = (f[1] + f[3]) / 2; io('b1', 'Input', ME && ME.name ? esc(ME.name) + ', today' : 'You, today', ...NODES.in, 0, phone ? [(f[0] + f[2]) / 2, f[1] - 260, -52, -66] : [f[0] - 260, my, -162, -34], ME && esc(ME.start)); io('cap', 'Output', 'North Star', ...NODES.ns, 0, phone ? [(f[0] + f[2]) / 2, f[3] + 260, -52, 66] : [f[2] + 260, my, 38, -34], ME && esc(ME.goal));
   const nx = Object.values(S).find(D => D.next && !(D.land.isle && !phone)); /* the next session, named where you first look */
   if (nx) names.push({ x: nx.rx, y: nx.y - G.BH * .12, side: 1, lo: () => T[1], hi: () => T[2], z: () => 1, el: make(`<div class="place"><button type="button" class="nextup" data-go="${nx.id}" data-lv="3">Next${phone ? '' : ' · ' + niceDay(nx.s.date)}</button></div>`) });
+  /* yours: a mark on each stop you have something on, and where you are now */
+  if (ME) [...new Set([...Object.keys(ME.stops), ME.here])].forEach(id => { const D = S[id], m = ME.stops[id] || { state: 'here', label: '', tag: '' }, here = id === ME.here; if (!D || (m.state === 'open' && !here && !ME.staff)) return;
+    names.push({ x: D.rx, y: D.y - G.BH * .12, side: 1, lo: () => T[1], hi: () => T[2], z: () => 1, el: make(`<div class="place"><button type="button" class="nextup pill ${here ? 'here' : m.state}${D.next || (D.land.isle && !phone) ? ' low' : ''}" data-go="${D.id}" data-lv="5">${here ? 'You are here' : m.state === 'done' ? '✓ ' + esc(m.label || D.short) : esc(m.label || D.short) + ': ' + esc(m.tag)}</button></div>`) }); });
   names.forEach(n => world.append(n.el));
-  Object.values(S).forEach(D => { D.el = make(`<div class="city${D.held ? '' : ' later'}${D.next ? ' next' : ''}" data-d="${D.id}" style="--c:${D.land.c};--ci:${D.land.ci};--h:${D.land.isle ? '#FBFAF7' : D.land.soft}"></div>`); D.lv = -1; world.append(D.el); });
+  Object.values(S).forEach(D => { const m = ME && ME.stops[D.id]; D.el = make(`<div class="city${D.held ? '' : ' later'}${D.next ? ' next' : ''}${m ? ' ph-no-capture mine-' + (D.id === ME.here ? 'here' : m.state) : ''}" data-d="${D.id}" style="--c:${D.land.c};--ci:${D.land.ci};--h:${D.land.isle ? '#FBFAF7' : D.land.soft}"></div>`); D.lv = -1; world.append(D.el); });
 }
 const when = D => D.next ? 'Next · ' + niceDay(D.s.date) : D.s.date && D.s.kind !== 'step' ? niceDay(D.s.date) : '';
+const mine = D => { const m = ME && ME.stops[D.id]; return m && m.tag ? `<span class="mine ${D.id === ME.here ? 'here' : m.state}">${D.id === ME.here ? 'You are here · ' : ''}${esc(m.tag)}</span>` : ''; };
 function cityHTML(D, l) { const w = when(D) ? `<span class="when">${when(D)}</span>` : '', missing = /lec|m3/.test(D.s.kind) && !D.doc ? ' The notes are not on the map yet.' : '';
-  return `<button type="button" class="in" data-go="${D.id}"><span class="no">${esc(D.num)}</span><span class="ct">${esc(l === 1 ? D.short : D.t)}</span>${l > 1 ? w : ''}${l > 1 ? `<span class="cb">${esc(l === 3 ? (D.para || D.line) + missing : D.line)}</span>` : ''}</button>`; }
+  return `<button type="button" class="in" data-go="${D.id}"><span class="no">${esc(D.num)}</span><span class="ct">${esc(l === 1 ? D.short : D.t)}</span>${l > 1 ? w : ''}${mine(D)}${l > 1 ? `<span class="cb">${esc(l === 3 ? (D.para || D.line) + missing : D.line)}</span>` : ''}</button>`; }
 const put = (el, x, y, z) => { el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${z.toFixed(4)})`; };
 function flip(el, r) { if (el && !calm && Math.abs(r - 1) > .02 && r > .2 && r < 5) el.animate([{ transform: `scale(${r})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' }); }
 function words() {
   const w = cam.k * G.BW, wo = open(w);
-  for (const n of names) { const on = wo >= n.lo() && wo < n.hi(); n.el.classList.toggle('on', on); if (on || n.was) { let x = sx(n.x), y = sy(n.y); if (n.far) { const t = 1 - smooth(lramp(wo, T[1] * .84, T[1] * 1.12)); x = lerp(x, sx(n.far[0]) + n.far[2], t); y = lerp(y, sy(n.far[1]) + n.far[3], t); if (phone && n.far[3] > 0) { x -= 66 * (1 - t); y -= 26 * (1 - t); } } if (n.side) n.el.classList.toggle('flip', x + 15 + (n.wd || (n.wd = n.el.firstChild.offsetWidth)) > vw - 6); put(n.el, x, y, n.z()); } n.was = on; }
+  for (const n of names) { const on = wo >= n.lo() && wo < n.hi(); n.el.classList.toggle('on', on); if (on || n.was) { let x = sx(n.x), y = sy(n.y); if (n.far) { const t = 1 - smooth(lramp(wo, T[1] * .84, T[1] * 1.12)); x = lerp(x, sx(n.far[0]) + n.far[2], t); y = lerp(y, sy(n.far[1]) + n.far[3], t); if (phone && n.far[3] > 0) { x -= 66 * (1 - t); y -= 26 * (1 - t); } } if (n.fit) n.el.style.setProperty('--room', Math.max(86, vw - x - 26).toFixed(0) + 'px'); if (n.side) n.el.classList.toggle('flip', x + 15 + (n.wd || (n.wd = n.el.firstChild.offsetWidth)) > vw - 6); put(n.el, x, y, n.z()); } n.was = on; }
   const cl = w < T[2] ? 0 : w < T[3] ? 1 : w < T[4] ? 2 : w < T[5] ? 3 : 4;
   for (const D of Object.values(S)) {
     let l = cl; if (l === 4 && !D.plots.length) l = 3;
@@ -207,7 +213,7 @@ const thumbOf = p => p.c.fig ? `<img alt="" loading="lazy" decoding="async" drag
 function sign(l, k) { return `<li><button type="button" data-go="${l.p.id}" style="--dc:${l.p.D.land.ci}"><span class="n">${esc(l.p.D.num)}</span><span>${esc(l.p.c.t)}</span>${l.why && l.why !== l.p.c.t ? `<small>${esc(l.why)}</small>` : ''}</button></li>`; }
 function opening(p) { if (p.open != null) return p.open; const j = notes[p.D.dk] && notes[p.D.dk].ok; if (!j) return ''; const t = document.createElement('template'); t.innerHTML = j[p.c.id]; let o = ''; for (const e of t.content.querySelectorAll('p,li')) { if (o.length > 420) break; if (e.closest('figure,.wbx') || e.querySelector('mark.key,p,li')) continue; o += e.textContent.trim().replace(/\s+/g, ' ') + ' '; } return p.open = o.trim(); }
 function plotHTML(p, l, foc) {
-  if (p.door) { const [k, t, line, href] = p.door; return `<span class="no">↗</span><div class="in"><span class="kind">${esc(k)}</span><h3 class="ttl">${esc(t)}</h3>${l === 'a' ? '' : `<p class="pk">${esc(line)}</p>`}${l === 'd' || l === 'c' ? `<a class="open" href="${href}" target="_blank" rel="noopener">Open it</a>` : ''}</div>`; }
+  if (p.door) { const [k, t, line, href, own] = p.door; return `<span class="no">${own ? '★' : '↗'}</span><div class="in"><span class="kind">${esc(k)}</span><h3 class="ttl">${esc(t)}</h3>${l === 'a' ? '' : `<p class="pk">${esc(line)}</p>`}${(l === 'd' || l === 'c') && href ? `<a class="open" href="${esc(href)}" target="${own === 1 ? '_top' : '_blank'}" rel="noopener">Open it</a>` : ''}</div>`; }
   const no = `<span class="no">${p.n}</span>`, t = `<h3 class="ttl">${esc(p.c.t)}</h3>`, k = `<p class="pk">${esc(p.c.key)}</p>`;
   if (l === 'a') return `${no}<div class="in">${t}</div>`; if (l === 'b') return `${no}<div class="in">${t}${k}</div>`; if (l === 'c') return `${no}<div class="in">${t}${k}${thumbOf(p) || `<p class="pe">${esc(opening(p))}</p>`}</div>`;
   const total = p.D.doc.secs.length, path = foc ? wayTo(p) : [], crumb = `<p class="crumb"><span>${esc(p.D.short)}, ${p.n} of ${total}</span>${path.length > 2 ? `<button type="button" class="rt" data-way="${p.id}">How do I get here? ${path.length} steps</button>` : ''}</p>`; if (!foc) return `${no}<div class="in">${crumb}${t}${k}${thumbOf(p)}</div>`;
@@ -222,7 +228,7 @@ function blocks() {
   if (w >= T[5]) for (const D of Object.values(S)) { if (!D.plots.length || sx(D.x0 + D.w) < 0 || sx(D.x0) > vw || sy(D.y0 + D.h) < 0 || sy(D.y0) > vh) continue; if (D.dk) tile(D.dk);
     for (const p of D.plots) { const foc = p === focusP, x = sx(p.x), y = sy(p.y), pw = p.w * cam.k; if (!foc && (x + pw < -40 || x > vw + 40 || y + p.h * cam.k < -40 || y > vh + 40)) continue; keep.add(p.id);
       const l = pw >= G.notes ? 'd' : pw >= G.cuts[1] ? 'c' : pw >= G.cuts[0] ? 'b' : 'a', lay = G.lay[l], z = pw / lay; let el = live.get(p.id);
-      if (!el) { el = make(`<article class="plot${p.door ? ' door' : ''}" tabindex="0" data-p="${p.id}" style="--c:${D.land.c};--ci:${D.land.ci}"></article>`); live.set(p.id, el); world.append(el); el._p = p; }
+      if (!el) { el = make(`<article class="plot${p.door ? ' door' : ''}${p.door && p.door[4] ? ' mine ph-no-capture' : ''}" tabindex="0" data-p="${p.id}" style="--c:${D.land.c};--ci:${D.land.ci}"></article>`); live.set(p.id, el); world.append(el); el._p = p; }
       const sig = l + (l === 'd' && foc ? '!' : l === 'c' && p.c && !p.c.fig && notes[p.D.dk] && notes[p.D.dk].ok ? '+' : '');
       if (el._sig !== sig) { const o = $('.ttl', el), fs = o ? parseFloat(getComputedStyle(o).fontSize) * el._z : 0; el.innerHTML = plotHTML(p, l, foc); el.dataset.lv = l; el._sig = sig; el.style.width = lay + 'px'; el.style.setProperty('--sx', (-G.SX / 2 * lay / G.PW).toFixed(1) + 'px');
         const free = l === 'd' && foc; el.style.height = free ? 'auto' : p.nh * lay / G.PW + 'px'; el.style.minHeight = free ? p.nh + 'px' : ''; el.classList.toggle('focus', free); el.classList.toggle('walked', walked.has(p.id)); if (free && !p.door) fillNotes(p, el);
@@ -278,7 +284,7 @@ function halt() { if (flight) { const p = flight.p; flight = null; if (p) focusP
 const kFor = l => ({ 0: kMin * 1.04, 1: kFit, 2: Math.min(T[2] * 1.42, T[3] * .95) / G.BW, 3: Math.min(T[3] * 1.45, T[4] * .95) / G.BW, 4: Math.min(T[4] * 1.4, T[5] * .95) / G.BW })[l];
 function goLevel(D, l, o) {
   if (l <= 1) { const m = l && pins.length && vw > 1000 ? [378, G.m[1], G.m[2], G.m[3]] : G.m, k = m === G.m ? kFor(l) : Math.min((vw - m[0] - m[1]) / (bounds[2] - bounds[0]), kFit); return fly((bounds[0] + bounds[2]) / 2 + (m[1] - m[0]) / 2 / k, (bounds[1] + bounds[3]) / 2 - (m[2] - m[3]) / 2 / k, k, o); }
-  if (l >= 5 && D.plots.length) { const top = (phone ? 72 : 80) + (D.hh || (phone ? 64 : 68)), bot = phone ? 70 : 34, k = Math.max(T[5] * 1.03 / G.BW, Math.min(G.cuts[0] * 1.04 / (G.PW * D.sc), vw * .9 / D.w), Math.min((vw * (phone ? .93 : .86)) / D.w, phone ? 9 : (vh - top - bot) / D.h, (phone ? 176 : G.notes * .92) / (G.PW * D.sc))); const tall = D.h * k > vh - top - bot; return fly(D.x0 + D.w / 2 + (phone ? 0 : 6 / k), tall ? D.y0 + (vh / 2 - top) / k : D.y - (top - bot) / 2 / k, k, o); }
+  if (l >= 5 && D.plots.length) { const top = (phone ? 72 : 80) + (D.hh || (phone ? 64 : 68)), bot = phone ? 70 : 34, k = Math.max(T[5] * 1.03 / G.BW, Math.min(G.cuts[0] * 1.04 / (G.PW * D.sc), vw * .9 / D.w), Math.min((vw * (phone ? .93 : .86)) / D.w, phone ? 9 : (vh - top - bot) / D.h, (phone ? 176 : G.notes * .92) / (G.PW * D.sc))); const tall = D.h * k > vh - top - bot; return fly(D.x0 + D.w / 2 + (phone ? 0 : 6 / k), tall ? D.y0 + (vh / 2 - top) / k : D.y0 + (D.doc ? G.BH : D.h) / 2 - (top - bot) / 2 / k, k, o); }
   const k = kFor(Math.min(l, 4)); fly(phone && l > 2 ? D.rx + (vw / 2 - 30) / k : D.x, l === 2 ? D.y : node(D, k)[1] + vh * (phone ? .28 : .2) / k, k, o);
 }
 function goPlot(p, o = {}) { if (p.door && !o.stay && lv >= 5 && focusP === p && ground) return; const k = readK(p); fly(p.x + p.w / 2, p.y + (vh / 2 - (phone ? 64 : 84)) / k, k, { p, ...o }); }
@@ -424,11 +430,37 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 [stage, world].forEach(e => e.addEventListener('scroll', () => { e.scrollTop = e.scrollLeft = 0; })); /* the camera moves the map, never the browser */
 addEventListener('popstate', () => { if (!fromAddress()) goLevel(null, 1); });
 
+/* ================= Yours ================= */
+/* The LMS shows this page in a frame and hands it one learner's trail: what they handed in, where they are, their goal.
+   It is taken only from the LMS's own address, and only as plain words: drawn on the land, never kept, never sent on.
+   Opened on its own, this page knows nobody and is the same map for everyone. */
+const LMS = ['https://100x-lms.vercel.app', 'http://localhost:3041', 'http://localhost:3000'];
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+function setMe(m, from) {
+  if (!m || m.v !== 1 || !m.stops || typeof m.stops !== 'object') return;
+  const st = {}; MINE = {};
+  for (const id of Object.keys(m.stops).slice(0, 40)) { const s = m.stops[id]; if (!POS[id] || !s || id === 'in' || id === 'ns') continue;
+    st[id] = { state: ['done', 'here', 'open'].includes(s.state) ? s.state : 'open', label: str(s.label, 30), tag: str(s.tag, 60) };
+    MINE[id] = (Array.isArray(s.cards) ? s.cards : []).slice(0, 4).map(c => [str(c.kind, 40), str(c.title, 100), str(c.line, 240), /^\/[\w\-/]*$/.test(c.path || '') ? from + c.path : /^https:\/\/[^\s"'<>]+$/.test(c.url || '') ? c.url : '', /^\//.test(c.path || '') ? 1 : 2]); }
+  /* A learner's own words are on the page from here on, so this visit stops being recorded and its clicks are no longer read: only the map's own named events go on, and they carry stop ids, never words. */
+  try { if (window.posthog) { posthog.set_config({ autocapture: false, capture_dead_clicks: false, capture_heatmaps: false }); posthog.stopSessionRecording(); } } catch (e) {}
+  ME = { name: str(m.name, 30), start: str(m.start, 120), goal: str(m.goal, 160), here: POS[m.here] && m.here !== 'in' && m.here !== 'ns' ? m.here : '', stops: st, staff: !!m.staff };
+  document.body.classList.add('me'); crumb.classList.add('ph-no-capture');
+  const t = m.track === 'nocode' ? 'nocode' : 'code', D = focusD, l = lv;
+  if (t !== track) { track = t; paintTrack(); } /* shown, not saved: this browser keeps nothing about the learner */
+  if (way) endWay(); clearFind(true); build();
+  if (D && l >= 2) goLevel(S[D.id], Math.min(l, 5), { now: true }); else if (!location.hash) goLevel(null, 1, { dur: 1100, then: () => { zoomDir = 0; } }); /* the first thing you see is your own marks on the whole course */
+  dirty = true; note('mapbeta_mine', { here: ME.here, staff: ME.staff });
+}
+addEventListener('message', e => { if (LMS.includes(e.origin) && e.data && e.data.type === '100x-map-me') setMe(e.data.me, e.origin); });
+
 /* ================= Begin: far away, then one step in, so the first thing you learn is that zooming unfolds ================= */
 build(); paintTrack(); world.style.visibility = 'visible';
 if (!fromAddress(true)) { goLevel(null, 0, { now: true }); if (!calm && !new URLSearchParams(location.search).has('still')) setTimeout(() => { if (!flight && !zoomTo && !moving && cam.k <= kFor(0) * 1.01) goLevel(null, 1, { dur: 1300, then: () => { zoomDir = 0; } }); }, 950); if (store.get('c8zoom-hint') !== '1') hint(coarse ? 'Pinch or tap to zoom in' : 'Scroll to zoom in'); }
 addEventListener('focusin', e => { if (!ground || !focusP || !e.target.closest('.plot.focus') || e.target.matches('.plot')) return; const b = e.target.getBoundingClientRect(); if (b.top < 80 || b.bottom > vh - 60) { const r = groundRange(); cam.y = clamp(cam.y + (b.top - vh * .5) / cam.k, r[0], r[1]); dirty = true; } }); /* Tab brings what it lands on into view */
-window.__map = { wayTo, cam, get S() { return S; }, get P() { return P; }, go, goLevel, T: () => T, state: () => ({ lv, ground, focus: focusP && focusP.id, at: focusD && focusD.id, w: cam.k * G.BW, busy: !!(flight || zoomTo || glide || moving), live: live.size }), G: () => G };
+/* In a frame: say that the map is ready, and say it again for a few seconds, in case the page around it was not listening yet. It says nothing else. */
+if (parent !== window) { let n = 0; const call = () => { if (ME || n++ > 14) return; try { parent.postMessage({ type: '100x-map-ready' }, '*'); } catch (e) {} setTimeout(call, 500); }; call(); }
+window.__map = { me: () => ME, wayTo, cam, get S() { return S; }, get P() { return P; }, go, goLevel, T: () => T, state: () => ({ lv, ground, focus: focusP && focusP.id, at: focusD && focusD.id, w: cam.k * G.BW, busy: !!(flight || zoomTo || glide || moving), live: live.size }), G: () => G };
 requestAnimationFrame(frame);
 document.fonts && document.fonts.ready.then(() => { Object.values(S).forEach(D => { D.lay = 0; }); dirty = true; }); /* measure again once the real font is in */
 })();
