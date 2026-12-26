@@ -221,3 +221,9 @@ Run by _plan/deploy.sh before and after every deploy. When someone reports a bug
 - see "steps to"
 - press "Start"
 - see "Step 1 of"
+
+## The live build page sorts a week and asks for a check (26 Dec)
+- open /live
+- see "Live build"
+- press "Founder"
+- see "Step 1"
