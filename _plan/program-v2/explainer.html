@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program V2 explainer</title>
+<meta name="claude:search" content="A short whiteboard-style explainer of Program V2, the one platform that runs a cohort: a learner app, a mentor desk and the LMS in one codebase. Nine hand-drawn boards that draw themselves, with a Play button that walks through them in about 90 seconds. Covers the idea, the six-month goal gate, what learners and mentors see, how it was built and checked, where it stands and how to start with real learners.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a wall of whiteboards read top to bottom; each board is one drawing on the left and a few words on the right.
+   Light theme is a whiteboard with markers, dark theme is a chalkboard. */
+:root{
+  --wall:#e7ebef; --board:#ffffff; --frame:#c3cad4; --ink:#1c2333; --soft:#5a6475;
+  --blue:#1d5bd1; --red:#cf3b29; --green:#1b8748; --hi:#f7d84e; --tint:rgba(29,91,209,.10);
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --wall:#131917; --board:#22302b; --frame:#6d5c46; --ink:#eef1ea; --soft:#aab6ae;
+    --blue:#8fc6ff; --red:#ff9d8b; --green:#9ce3b0; --hi:#f3dc7a; --tint:rgba(143,198,255,.13);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --wall:#131917; --board:#22302b; --frame:#6d5c46; --ink:#eef1ea; --soft:#aab6ae;
+  --blue:#8fc6ff; --red:#ff9d8b; --green:#9ce3b0; --hi:#f3dc7a; --tint:rgba(143,198,255,.13);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;padding:0 16px 110px}
+.wrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.top{padding:44px 4px 4px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.top h1{font-family:var(--hand);font-weight:700;font-size:clamp(2.4rem,6vw,3.6rem);line-height:1;margin:0;text-wrap:balance}
+.top h1 mark{background:linear-gradient(transparent 58%,var(--hi) 58%);color:inherit;padding:0 .08em}
+:root[data-theme="dark"] .top h1 mark{background:none;color:var(--hi)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .top h1 mark{background:none;color:var(--hi)}}
+.top p{margin:0;color:var(--soft);max-width:60ch}
+
+.board{background:var(--board);border:2px solid var(--frame);border-radius:14px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:14px;scroll-margin:20px 0 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 24px -18px rgba(0,0,0,.35)}
+.board header{display:flex;align-items:baseline;gap:12px}
+.board .n{font-family:var(--hand);font-weight:700;font-size:1.7rem;color:var(--blue);min-width:1.2em}
+.board h2{font-family:var(--hand);font-weight:700;font-size:clamp(1.9rem,4.4vw,2.5rem);line-height:1.05;margin:0;text-wrap:balance}
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,34px);align-items:center}
+.sketch{width:100%;height:auto;display:block;overflow:visible}
+.say{display:flex;flex-direction:column;gap:10px;min-width:0}
+.say p{margin:0;max-width:46ch}
+.say .lead{font-weight:600;font-size:1.12rem}
+.say ul,.say ol{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:6px;max-width:46ch}
+.say li::marker{color:var(--blue)}
+.say .note{color:var(--soft);font-size:.95rem}
+.eg{font-family:var(--hand);font-size:1.45rem;line-height:1.15;color:var(--blue);margin:0}
+code,pre{font-family:var(--mono);font-size:.82rem}
+pre{margin:4px 0 0;padding:9px 11px;border:1.5px dashed var(--frame);border-radius:8px;overflow-x:auto;white-space:pre;color:var(--ink);background:var(--tint)}
+code{background:var(--tint);padding:.08em .35em;border-radius:4px}
+pre code{background:none;padding:0}
+.cmds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 18px;align-items:center;border-top:1.5px dashed var(--frame);padding-top:14px}
+.cmds div{min-width:0}
+.cmds pre{margin:0}
+@media (max-width:760px){.row{grid-template-columns:1fr}.cmds{grid-template-columns:1fr;gap:4px}.cmds pre{margin-bottom:8px}}
+
+/* the drawings */
+.sk{filter:url(#wob)}
+.d{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.thin{stroke-width:1.7}.sb{stroke:var(--blue)}.sr{stroke:var(--red)}.sg{stroke:var(--green)}.ss{stroke:var(--soft)}.fat{stroke-width:3.2}
+.f{stroke:none;fill:var(--tint)}.fh{fill:var(--hi);fill-opacity:.8}.fg{fill:var(--green);fill-opacity:.2}.fi{fill:var(--ink)}
+.dash{fill:none;stroke:var(--soft);stroke-width:2.2;stroke-dasharray:7 7;stroke-linecap:round}
+.t{font-family:var(--hand);font-weight:600;font-size:21px;fill:var(--ink)}
+.t.s{font-size:17px}.t.b{font-size:32px;font-weight:700}.t.m{font-size:24px}
+.blue{fill:var(--blue)}.red{fill:var(--red)}.green{fill:var(--green)}.soft{fill:var(--soft)}
+.mid{text-anchor:middle}
+.on .d{animation:draw .75s ease-out both;animation-delay:calc(var(--i,0)*.2s)}
+.on .t,.on .f,.on .dash{animation:pop .45s ease-out both;animation-delay:calc(var(--i,0)*.2s + .15s)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.on .d,.on .t,.on .f,.on .dash{animation:none}html{scroll-behavior:auto}}
+
+/* the player */
+.player{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));background:var(--board);border:2px solid var(--frame);border-radius:999px;padding:7px 14px 7px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 28px -14px rgba(0,0,0,.5);z-index:5}
+.player button{font:600 .95rem var(--body);color:var(--ink);background:none;border:1.5px solid var(--frame);border-radius:999px;height:38px;min-width:38px;padding:0 10px;cursor:pointer}
+.player button:hover{border-color:var(--ink)}
+.player #play{background:var(--ink);color:var(--board);border-color:var(--ink);padding:0 18px;min-width:84px}
+.player button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.track{flex:1;height:6px;border-radius:6px;background:var(--tint);overflow:hidden;min-width:40px}
+.track i{display:block;height:100%;width:100%;background:var(--blue);transform-origin:left;transform:scaleX(.11)}
+.count{font-variant-numeric:tabular-nums;color:var(--soft);font-size:.9rem;white-space:nowrap}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4"/></filter></svg>
+
+<div class="wrap">
+<div class="top">
+  <h1>Program V2, on <mark>nine boards</mark></h1>
+  <p>What we set out to do, what exists today, and how to start with real learners. Press Play for a 90-second walk, or scroll.</p>
+</div>
+
+<!-- 1 -->
+<section class="board" data-secs="10">
+  <header><span class="n">1</span><h2>The idea: one place to run a cohort</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="Three separate tools on the left join into one platform on the right, with a learner side, a mentor desk and the LMS.">
+      <g class="sk">
+        <rect class="d ss" pathLength="1" style="--i:0" x="20" y="30" width="150" height="50" rx="8"/>
+        <rect class="d ss" pathLength="1" style="--i:1" x="20" y="125" width="150" height="50" rx="8"/>
+        <rect class="d ss" pathLength="1" style="--i:2" x="20" y="220" width="150" height="50" rx="8"/>
+        <path class="d" pathLength="1" style="--i:3" d="M176 58 L258 142"/>
+        <path class="d" pathLength="1" style="--i:3" d="M176 150 L262 150 m-12 -8 l12 8 l-12 8"/>
+        <path class="d" pathLength="1" style="--i:3" d="M176 242 L258 158"/>
+        <rect class="f" style="--i:4" x="280" y="40" width="220" height="222" rx="12"/>
+        <rect class="d sb fat" pathLength="1" style="--i:4" x="280" y="40" width="220" height="222" rx="12"/>
+        <rect class="d" pathLength="1" style="--i:6" x="298" y="92" width="184" height="44" rx="8"/>
+        <rect class="d" pathLength="1" style="--i:7" x="298" y="146" width="184" height="44" rx="8"/>
+        <rect class="d" pathLength="1" style="--i:8" x="298" y="200" width="184" height="44" rx="8"/>
+      </g>
+      <text class="t soft mid" style="--i:0" x="95" y="61">learner app</text>
+      <text class="t soft mid" style="--i:1" x="95" y="156">LMS</text>
+      <text class="t soft mid" style="--i:2" x="95" y="251">sheets and chats</text>
+      <text class="t m blue mid" style="--i:5" x="390" y="74">one platform</text>
+      <text class="t mid" style="--i:6" x="390" y="120">learner: one next step</text>
+      <text class="t mid" style="--i:7" x="390" y="174">mentor: who needs me</text>
+      <text class="t mid" style="--i:8" x="390" y="228">LMS: lessons, hand-ins</text>
+    </svg>
+    <div class="say">
+      <p class="lead">Past learners went quiet when they had no goal to measure the course against.</p>
+      <ul>
+        <li>Every learner gets a clear six-month goal and one next step.</li>
+        <li>The team gets one place to see who needs help.</li>
+        <li>One codebase, so there is one thing to run and extend.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="board" data-secs="10">
+  <header><span class="n">2</span><h2>The gate: a North Star for six months</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="A star with its four parts: who you are, one specific thing, a date, a level or a number. Below: two tries alone, then a mentor session, then clear or flagged.">
+      <g class="sk">
+        <path class="f fh" style="--i:0" d="M130 50 L147.6 95.7 L196.6 98.4 L158.5 129.3 L171.1 176.6 L130 150 L88.9 176.6 L101.5 129.3 L63.4 98.4 L112.4 95.7 Z"/>
+        <path class="d fat" pathLength="1" style="--i:0" d="M130 50 L147.6 95.7 L196.6 98.4 L158.5 129.3 L171.1 176.6 L130 150 L88.9 176.6 L101.5 129.3 L63.4 98.4 L112.4 95.7 Z"/>
+        <path class="d ss thin" pathLength="1" style="--i:2" d="M226 38 q-12 0 -12 14 v46 q0 12 -10 14 q10 2 10 14 v46 q0 14 12 14"/>
+        <path class="d sg fat" pathLength="1" style="--i:3" d="M240 50 l7 8 l13 -17"/>
+        <path class="d sg fat" pathLength="1" style="--i:4" d="M240 95 l7 8 l13 -17"/>
+        <path class="d sg fat" pathLength="1" style="--i:5" d="M240 140 l7 8 l13 -17"/>
+        <path class="d sg fat" pathLength="1" style="--i:6" d="M240 185 l7 8 l13 -17"/>
+        <path class="d" pathLength="1" style="--i:8" d="M132 250 L166 250 m-10 -6 l10 6 l-10 6"/>
+        <path class="d" pathLength="1" style="--i:10" d="M318 250 L352 250 m-10 -6 l10 6 l-10 6"/>
+      </g>
+      <text class="t soft mid" style="--i:1" x="130" y="208">six months from now</text>
+      <text class="t m" style="--i:3" x="272" y="59">who you are</text>
+      <text class="t m" style="--i:4" x="272" y="104">one specific thing</text>
+      <text class="t m" style="--i:5" x="272" y="149">a date</text>
+      <text class="t m" style="--i:6" x="272" y="194">a level or a number</text>
+      <text class="t" style="--i:7" x="20" y="256">2 tries alone</text>
+      <text class="t" style="--i:9" x="176" y="256">a mentor session</text>
+      <text class="t" style="--i:11" x="362" y="256"><tspan class="green">clear</tspan> or <tspan class="red">flagged</tspan></text>
+    </svg>
+    <div class="say">
+      <p class="lead">No clear goal, no route. That is on purpose.</p>
+      <p class="eg">"By June 2027, I am a freelance AI consultant with five paying clients."</p>
+      <ul>
+        <li>The app asks for one missing part at a time.</li>
+        <li>After two tries, a human coaches.</li>
+        <li>Still unclear after coaching is a signal we want to see.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="board" data-secs="10">
+  <header><span class="n">3</span><h2>What a learner sees</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="A phone showing one question, Which problem are you taking, with four tabs: Today, Route, Work, Help. Beside it a route of eight stops from 14 January to 21 February.">
+      <g class="sk">
+        <rect class="d fat" pathLength="1" style="--i:0" x="30" y="12" width="172" height="276" rx="24"/>
+        <rect class="f" style="--i:1" x="44" y="58" width="144" height="156" rx="10"/>
+        <rect class="d sb" pathLength="1" style="--i:1" x="44" y="58" width="144" height="156" rx="10"/>
+        <rect class="d ss thin" pathLength="1" style="--i:3" x="56" y="120" width="120" height="16" rx="6"/>
+        <rect class="d ss thin" pathLength="1" style="--i:3" x="56" y="142" width="120" height="16" rx="6"/>
+        <rect class="d ss thin" pathLength="1" style="--i:3" x="56" y="164" width="120" height="16" rx="6"/>
+        <rect class="f fi" style="--i:4" x="56" y="188" width="52" height="17" rx="6"/>
+        <path class="d ss thin" pathLength="1" style="--i:4" d="M34 246 L198 246"/>
+        <path class="d sb fat" pathLength="1" style="--i:6" d="M240 250 L275 225 L310 232 L340 195 L375 180 L405 140 L440 125 L480 72"/>
+        <circle class="f fg" style="--i:7" cx="240" cy="250" r="8"/>
+        <circle class="d sg" pathLength="1" style="--i:7" cx="240" cy="250" r="8"/>
+        <circle class="d" pathLength="1" style="--i:7" cx="275" cy="225" r="6"/>
+        <circle class="d" pathLength="1" style="--i:7" cx="310" cy="232" r="6"/>
+        <circle class="d" pathLength="1" style="--i:8" cx="340" cy="195" r="6"/>
+        <circle class="d" pathLength="1" style="--i:8" cx="375" cy="180" r="6"/>
+        <circle class="d" pathLength="1" style="--i:8" cx="405" cy="140" r="6"/>
+        <circle class="d" pathLength="1" style="--i:9" cx="440" cy="125" r="6"/>
+        <circle class="f fh" style="--i:9" cx="480" cy="72" r="10"/>
+        <circle class="d fat" pathLength="1" style="--i:9" cx="480" cy="72" r="10"/>
+      </g>
+      <text class="t s soft" style="--i:1" x="48" y="46">Today · about 1 min</text>
+      <text class="t" style="--i:2" x="56" y="84">Which problem</text>
+      <text class="t" style="--i:2" x="56" y="106">are you taking?</text>
+      <text class="t s blue" style="--i:5" x="42" y="270">Today</text>
+      <text class="t s soft" style="--i:5" x="86" y="270">Route</text>
+      <text class="t s soft" style="--i:5" x="128" y="270">Work</text>
+      <text class="t s soft" style="--i:5" x="166" y="270">Help</text>
+      <text class="t green" style="--i:7" x="226" y="282">14 Jan: lock a problem</text>
+      <text class="t m blue" style="--i:8" x="356" y="232">8 stops</text>
+      <text class="t" style="--i:9" x="330" y="46">21 Feb: result and a talk</text>
+    </svg>
+    <div class="say">
+      <p class="lead">One step at a time, a few minutes each.</p>
+      <ul>
+        <li>First the goal, then the capstone route: eight stops from 14 Jan to 21 Feb 2027.</li>
+        <li>Work is handed in here and comes back with one thing to change.</li>
+        <li>Help reaches a mentor, who answers in the same place.</li>
+        <li>Half the learners get a card, half get a map, so we learn which works.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="board" data-secs="10">
+  <header><span class="n">4</span><h2>What a mentor sees: the desk</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="A desk screen with tabs Today, People, Numbers, Guide, Setup and three rows of learners who need something, each with a drafted message. An arrow leads to a learner's phone showing the mentor's one note first.">
+      <g class="sk">
+        <rect class="d fat" pathLength="1" style="--i:0" x="14" y="14" width="336" height="256" rx="10"/>
+        <path class="d thin" pathLength="1" style="--i:1" d="M14 44 L350 44"/>
+        <circle class="d thin" pathLength="1" style="--i:1" cx="32" cy="29" r="4"/>
+        <circle class="d thin" pathLength="1" style="--i:1" cx="46" cy="29" r="4"/>
+        <circle class="d thin" pathLength="1" style="--i:1" cx="60" cy="29" r="4"/>
+        <path class="d sb fat" pathLength="1" style="--i:2" d="M28 76 L64 76"/>
+        <rect class="d" pathLength="1" style="--i:3" x="28" y="90" width="308" height="40" rx="8"/>
+        <rect class="d" pathLength="1" style="--i:4" x="28" y="138" width="308" height="40" rx="8"/>
+        <rect class="d" pathLength="1" style="--i:5" x="28" y="186" width="308" height="40" rx="8"/>
+        <path class="d sr fat" pathLength="1" style="--i:7" d="M358 150 L394 150 m-11 -7 l11 7 l-11 7"/>
+        <rect class="d fat" pathLength="1" style="--i:8" x="404" y="66" width="100" height="176" rx="15"/>
+        <rect class="d sr" pathLength="1" style="--i:9" x="414" y="90" width="80" height="58" rx="7"/>
+        <path class="d ss thin" pathLength="1" style="--i:10" d="M416 168 L490 168 M416 184 L472 184 M416 200 L484 200"/>
+      </g>
+      <text class="t s" style="--i:2" x="28" y="68"><tspan class="blue">Today</tspan> · People · Numbers · Guide · Setup</text>
+      <text class="t" style="--i:3" x="40" y="116">needs a goal session</text>
+      <text class="t" style="--i:4" x="40" y="164">handed in: to review</text>
+      <text class="t" style="--i:5" x="40" y="212">quiet for 5 days</text>
+      <text class="t s blue" style="--i:6" x="252" y="115">draft ready</text>
+      <text class="t s blue" style="--i:6" x="252" y="163">draft ready</text>
+      <text class="t s blue" style="--i:6" x="252" y="211">draft ready</text>
+      <text class="t s soft" style="--i:6" x="28" y="252">12 at a time, most urgent first</text>
+      <text class="t s mid" style="--i:8" x="454" y="54">learner sees it first</text>
+      <text class="t s red" style="--i:9" x="422" y="114">one thing</text>
+      <text class="t s red" style="--i:9" x="422" y="134">to change</text>
+    </svg>
+    <div class="say">
+      <p class="lead">Today answers one question: who needs me, and why?</p>
+      <ul>
+        <li>Each row comes with a drafted message. The app sends nothing; the mentor sends it.</li>
+        <li>A review is a yes, or one more pass with one thing to change.</li>
+        <li>People shows every learner. Numbers shows the gate, the look back, and card against map.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="board" data-secs="10">
+  <header><span class="n">5</span><h2>How we built it</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="A timeline for 25 December 2026: plan reviewed, better plan approved, core built, 61 real goals read, rehearsed with the real list, live. Below: 29 rule tests, 13 simulated test learners, 16 browser walks, 1 live walk from sign-in to review.">
+      <g class="sk">
+        <path class="d fat" pathLength="1" style="--i:0" d="M30 88 L494 88"/>
+        <circle class="f fi" style="--i:1" cx="40" cy="88" r="8"/>
+        <circle class="f fi" style="--i:2" cx="130" cy="88" r="8"/>
+        <circle class="f fi" style="--i:3" cx="220" cy="88" r="8"/>
+        <circle class="f fi" style="--i:4" cx="310" cy="88" r="8"/>
+        <circle class="f fi" style="--i:5" cx="400" cy="88" r="8"/>
+        <circle class="f fg" style="--i:6" cx="484" cy="88" r="12"/>
+        <circle class="d sg fat" pathLength="1" style="--i:6" cx="484" cy="88" r="12"/>
+        <rect class="d sb" pathLength="1" style="--i:8" x="18" y="188" width="112" height="74" rx="10"/>
+        <rect class="d sb" pathLength="1" style="--i:9" x="144" y="188" width="112" height="74" rx="10"/>
+        <rect class="d sb" pathLength="1" style="--i:10" x="270" y="188" width="112" height="74" rx="10"/>
+        <rect class="d sb" pathLength="1" style="--i:11" x="396" y="188" width="112" height="74" rx="10"/>
+      </g>
+      <text class="t blue" style="--i:0" x="30" y="58">25 Dec 2026</text>
+      <text class="t s mid" style="--i:1" x="40" y="118">plan</text><text class="t s mid" style="--i:1" x="40" y="135">reviewed</text>
+      <text class="t s mid" style="--i:2" x="130" y="118">better plan</text><text class="t s mid" style="--i:2" x="130" y="135">approved</text>
+      <text class="t s mid" style="--i:3" x="220" y="118">core</text><text class="t s mid" style="--i:3" x="220" y="135">built</text>
+      <text class="t s mid" style="--i:4" x="310" y="118">61 real</text><text class="t s mid" style="--i:4" x="310" y="135">goals read</text>
+      <text class="t s mid" style="--i:5" x="400" y="118">rehearsed with</text><text class="t s mid" style="--i:5" x="400" y="135">the real list</text>
+      <text class="t s green mid" style="--i:6" x="484" y="118">live</text>
+      <text class="t" style="--i:7" x="18" y="176">checked before any learner saw it</text>
+      <text class="t b mid" style="--i:8" x="74" y="222">29</text><text class="t s mid" style="--i:8" x="74" y="246">rule tests</text>
+      <text class="t b mid" style="--i:9" x="200" y="222">13</text><text class="t s mid" style="--i:9" x="200" y="246">test learners</text>
+      <text class="t b mid" style="--i:10" x="326" y="222">16</text><text class="t s mid" style="--i:10" x="326" y="246">browser walks</text>
+      <text class="t b mid" style="--i:11" x="452" y="222">1</text><text class="t s mid" style="--i:11" x="452" y="246">live walk</text>
+    </svg>
+    <div class="say">
+      <p class="lead">Built inside the LMS codebase, so nothing new to host.</p>
+      <ul>
+        <li>Every rule has a test. Every screen was walked at phone size.</li>
+        <li>Real goals broke the first goal reader. It was fixed before launch.</li>
+        <li>The live site was walked with TEST people, who were then removed.</li>
+      </ul>
+      <p class="note">Code: <code>100x-LMS</code>, branch <code>main</code>. Next.js, Supabase, Vercel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="board" data-secs="10">
+  <header><span class="n">6</span><h2>What the real goals taught us</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="Of 66 onboarding goals: 38 will be asked for a new date, 16 who they will be, 6 for one specific thing, 3 for a level or a number, and 3 are already clear.">
+      <g class="sk">
+        <rect class="f" style="--i:0" x="20" y="42" width="340" height="16" rx="4"/><rect class="d sb" pathLength="1" style="--i:0" x="20" y="42" width="340" height="16" rx="4"/>
+        <rect class="f" style="--i:2" x="20" y="94" width="143" height="16" rx="4"/><rect class="d sb" pathLength="1" style="--i:2" x="20" y="94" width="143" height="16" rx="4"/>
+        <rect class="f" style="--i:4" x="20" y="146" width="54" height="16" rx="4"/><rect class="d sb" pathLength="1" style="--i:4" x="20" y="146" width="54" height="16" rx="4"/>
+        <rect class="f" style="--i:6" x="20" y="198" width="27" height="16" rx="4"/><rect class="d sb" pathLength="1" style="--i:6" x="20" y="198" width="27" height="16" rx="4"/>
+        <rect class="f fg" style="--i:8" x="20" y="250" width="27" height="16" rx="4"/><rect class="d sg" pathLength="1" style="--i:8" x="20" y="250" width="27" height="16" rx="4"/>
+      </g>
+      <text class="t" style="--i:0" x="20" y="34">asked for a new date</text><text class="t m blue" style="--i:1" x="370" y="57">38</text>
+      <text class="t" style="--i:2" x="20" y="86">asked who they will be</text><text class="t m blue" style="--i:3" x="173" y="109">16</text>
+      <text class="t" style="--i:4" x="20" y="138">asked for one specific thing</text><text class="t m blue" style="--i:5" x="84" y="161">6</text>
+      <text class="t" style="--i:6" x="20" y="190">asked for a level or a number</text><text class="t m blue" style="--i:7" x="57" y="213">3</text>
+      <text class="t" style="--i:8" x="20" y="242">already clear</text><text class="t m green" style="--i:9" x="57" y="265">3</text>
+      <text class="t s soft" style="--i:9" x="400" y="290">66 goals</text>
+    </svg>
+    <div class="say">
+      <p class="lead">66 learners finished Assignment 1. They are the beta.</p>
+      <ul>
+        <li>Their goals were written at onboarding, for dates that have now passed.</li>
+        <li>So the first screen asks what became of it: achieved, made progress, direction changed, or still pursuing.</li>
+        <li>Then the next six months. Only three goals pass as written.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="board" data-secs="10">
+  <header><span class="n">7</span><h2>Where it stands today</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 300" role="img" aria-label="Done: built, tested and merged to main, live, 66 learners enrolled with you as mentor, 66 sign-in links made. Not yet: links sent, sign-in by email code, more mentors, a bar for the beta passing.">
+      <g class="sk">
+        <rect class="d" pathLength="1" style="--i:0" x="24" y="18" width="20" height="20" rx="4"/><path class="d sg fat" pathLength="1" style="--i:1" d="M27 27 l6 7 l13 -18"/>
+        <rect class="d" pathLength="1" style="--i:1" x="24" y="52" width="20" height="20" rx="4"/><path class="d sg fat" pathLength="1" style="--i:2" d="M27 61 l6 7 l13 -18"/>
+        <rect class="d" pathLength="1" style="--i:2" x="24" y="86" width="20" height="20" rx="4"/><path class="d sg fat" pathLength="1" style="--i:3" d="M27 95 l6 7 l13 -18"/>
+        <rect class="d" pathLength="1" style="--i:3" x="24" y="120" width="20" height="20" rx="4"/><path class="d sg fat" pathLength="1" style="--i:4" d="M27 129 l6 7 l13 -18"/>
+        <path class="d ss thin" pathLength="1" style="--i:5" d="M24 156 L496 156"/>
+        <rect class="d sr" pathLength="1" style="--i:6" x="24" y="172" width="20" height="20" rx="4"/>
+        <rect class="d sr" pathLength="1" style="--i:7" x="24" y="206" width="20" height="20" rx="4"/>
+        <rect class="d sr" pathLength="1" style="--i:8" x="24" y="240" width="20" height="20" rx="4"/>
+        <rect class="d sr" pathLength="1" style="--i:9" x="24" y="274" width="20" height="20" rx="4"/>
+      </g>
+      <text class="t m" style="--i:1" x="58" y="35">built, tested, merged to main</text>
+      <text class="t m" style="--i:2" x="58" y="69">live at 100x-lms.vercel.app</text>
+      <text class="t m" style="--i:3" x="58" y="103">66 learners enrolled, you as mentor</text>
+      <text class="t m" style="--i:4" x="58" y="137">66 personal sign-in links made</text>
+      <text class="t m" style="--i:6" x="58" y="189">links sent to learners</text>
+      <text class="t m" style="--i:7" x="58" y="223">sign-in by email code</text>
+      <text class="t m" style="--i:8" x="58" y="257">more mentors</text>
+      <text class="t m" style="--i:9" x="58" y="291">a bar for the beta passing</text>
+      <text class="t green" style="--i:4" x="440" y="35">done</text>
+      <text class="t red" style="--i:6" x="440" y="189">not yet</text>
+    </svg>
+    <div class="say">
+      <p class="lead">Nobody has been told. The beta starts when the links go out.</p>
+      <ul>
+        <li>Every check so far used invented or TEST people. Real use is the part we have not seen.</li>
+        <li>The links stop working after 24 Jan 2027, and the route runs to 21 Feb. Set up email sign-in or make fresh links before then.</li>
+        <li>One mentor for 66 learners is a guess until the desk fills up.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="board" data-secs="12">
+  <header><span class="n">8</span><h2>How to start with real learners</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 250" role="img" aria-label="Three steps: open your desk with a one-time link, send each learner their own link, open Today every day.">
+      <g class="sk">
+        <circle class="d sb fat" pathLength="1" style="--i:0" cx="80" cy="112" r="54"/>
+        <circle class="d" pathLength="1" style="--i:1" cx="64" cy="100" r="13"/>
+        <path class="d" pathLength="1" style="--i:1" d="M74 109 L106 136 M94 126 L88 134 M101 132 L95 140"/>
+        <path class="d" pathLength="1" style="--i:2" d="M140 112 L196 112 m-11 -7 l11 7 l-11 7"/>
+        <circle class="d sb fat" pathLength="1" style="--i:3" cx="260" cy="112" r="54"/>
+        <path class="d" pathLength="1" style="--i:4" d="M226 114 L292 84 L272 144 L256 122 Z M256 122 L292 84"/>
+        <path class="d" pathLength="1" style="--i:5" d="M320 112 L376 112 m-11 -7 l11 7 l-11 7"/>
+        <circle class="d sb fat" pathLength="1" style="--i:6" cx="440" cy="112" r="54"/>
+        <path class="d sg" pathLength="1" style="--i:7" d="M412 92 l5 6 l9 -12 M412 114 l5 6 l9 -12 M412 136 l5 6 l9 -12"/>
+        <path class="d" pathLength="1" style="--i:7" d="M434 92 L470 92 M434 114 L464 114 M434 136 L468 136"/>
+      </g>
+      <text class="t b blue mid" style="--i:0" x="80" y="44">1</text>
+      <text class="t b blue mid" style="--i:3" x="260" y="44">2</text>
+      <text class="t b blue mid" style="--i:6" x="440" y="44">3</text>
+      <text class="t m mid" style="--i:1" x="80" y="198">open your desk</text><text class="t s soft mid" style="--i:1" x="80" y="218">a one-time link</text>
+      <text class="t m mid" style="--i:4" x="260" y="198">send the links</text><text class="t s soft mid" style="--i:4" x="260" y="218">one learner, one link</text>
+      <text class="t m mid" style="--i:7" x="440" y="198">open Today</text><text class="t s soft mid" style="--i:7" x="440" y="218">every day</text>
+    </svg>
+    <div class="say">
+      <ol>
+        <li>In the <code>100x-LMS</code> folder, make your own link. It works once, for about an hour.</li>
+        <li>Send each learner the link beside their name in <code>data/beta/links.csv</code>. Whoever holds a link gets in as that learner.</li>
+        <li>Each day, act on Today. Each week, read Numbers.</li>
+      </ol>
+      <pre><code>npm run people:add -- --links \
+  --only YOUR_EMAIL \
+  --site https://100x-lms.vercel.app</code></pre>
+    </div>
+  </div>
+  <div class="cmds">
+    <div>Try it safely, with invented learners</div><div><pre><code>npm run practice &amp;&amp; npm run dev:practice</code></pre></div>
+    <div>After any change: check, push, walk the live site</div><div><pre><code>npm run check
+git push origin main
+npm run live:walk -- --site https://100x-lms.vercel.app</code></pre></div>
+    <div>Add a mentor, then share the learners out</div><div><pre><code>npm run people:add -- --team "Name, email, mentor"
+npm run people:add -- --split "a@x.com, b@y.com"</code></pre></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="board" data-secs="10">
+  <header><span class="n">9</span><h2>What it can become, and what is yours to decide</h2></header>
+  <div class="row">
+    <svg class="sketch" viewBox="0 0 520 290" role="img" aria-label="A shared core at the bottom: goal gate, next step, desk, sign-in. On top, the C8 capstone runs now; the C9 sprint and the LMS lessons can plug in next.">
+      <g class="sk">
+        <rect class="f" style="--i:0" x="30" y="196" width="460" height="70" rx="10"/>
+        <rect class="d sb fat" pathLength="1" style="--i:0" x="30" y="196" width="460" height="70" rx="10"/>
+        <rect class="f fg" style="--i:2" x="40" y="74" width="132" height="98" rx="10"/>
+        <rect class="d sg fat" pathLength="1" style="--i:2" x="40" y="74" width="132" height="98" rx="10"/>
+        <path class="d sg" pathLength="1" style="--i:3" d="M106 172 L106 196"/>
+        <rect class="dash" style="--i:4" x="194" y="74" width="132" height="98" rx="10"/>
+        <path class="dash" style="--i:4" d="M260 172 L260 196"/>
+        <rect class="dash" style="--i:6" x="348" y="74" width="132" height="98" rx="10"/>
+        <path class="dash" style="--i:6" d="M414 172 L414 196"/>
+      </g>
+      <text class="t m mid" style="--i:8" x="260" y="42">a new program is a new set of stops, not a new app</text>
+      <text class="t m blue mid" style="--i:1" x="260" y="226">the shared core</text>
+      <text class="t s mid" style="--i:1" x="260" y="250">goal gate · next step · desk · sign-in</text>
+      <text class="t m mid" style="--i:2" x="106" y="118">C8 capstone</text><text class="t green mid" style="--i:2" x="106" y="146">running now</text>
+      <text class="t m mid" style="--i:5" x="260" y="118">C9 sprint</text><text class="t soft mid" style="--i:5" x="260" y="146">next</text>
+      <text class="t m mid" style="--i:7" x="414" y="118">LMS lessons</text><text class="t soft mid" style="--i:7" x="414" y="146">merge in</text>
+    </svg>
+    <div class="say">
+      <p class="lead">Two calls only you can make.</p>
+      <ol>
+        <li>What counts as the beta passing. The plan says C9 follows the beta's numbers, but sets no bar yet.</li>
+        <li>When to add mentors.</li>
+      </ol>
+      <p class="note">The details live in the README of <code>100x-LMS</code> and its build log.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="player" role="group" aria-label="Walk through the boards">
+  <button id="prev" aria-label="Previous board">&#8592;</button>
+  <button id="play">Play</button>
+  <button id="next" aria-label="Next board">&#8594;</button>
+  <div class="track" aria-hidden="true"><i id="bar"></i></div>
+  <span class="count" id="count">1 / 9</span>
+</div>
+
+<script>
+(function () {
+  var boards = Array.prototype.slice.call(document.querySelectorAll('.board'));
+  var bar = document.getElementById('bar'), count = document.getElementById('count'), play = document.getElementById('play');
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var i = 0, playing = false, t0 = 0, dur = 0, raf = 0, held = 0;
+
+  function draw(b) { b.classList.remove('on'); void b.getBoundingClientRect(); b.classList.add('on'); b.dataset.seen = '1'; }
+  function show() { count.textContent = (i + 1) + ' / ' + boards.length; if (!playing) bar.style.transform = 'scaleX(' + (i + 1) / boards.length + ')'; }
+  function go(n, redraw) {
+    i = Math.max(0, Math.min(boards.length - 1, n));
+    var b = boards[i], tall = b.getBoundingClientRect().height > innerHeight * 0.86;
+    held = Date.now() + 900;
+    b.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: tall ? 'start' : 'center' });
+    if (redraw) draw(b);
+    show();
+  }
+  function tick() {
+    if (!playing) return;
+    var p = Math.min(1, (performance.now() - t0) / dur);
+    bar.style.transform = 'scaleX(' + (i + p) / boards.length + ')';
+    if (p >= 1) { if (i === boards.length - 1) return stop(); go(i + 1, true); begin(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function begin() { dur = (+boards[i].dataset.secs || 10) * 1000; t0 = performance.now(); raf = requestAnimationFrame(tick); }
+  function start() { playing = true; play.textContent = 'Pause'; go(i === boards.length - 1 ? 0 : i, true); begin(); }
+  function stop() { playing = false; cancelAnimationFrame(raf); play.textContent = 'Play'; show(); }
+
+  play.addEventListener('click', function () { playing ? stop() : start(); });
+  document.getElementById('prev').addEventListener('click', function () { var was = playing; stop(); go(i - 1, true); if (was) start(); });
+  document.getElementById('next').addEventListener('click', function () { var was = playing; stop(); go(i + 1, true); if (was) start(); });
+  ['wheel', 'touchmove'].forEach(function (e) { addEventListener(e, function () { if (playing) stop(); }, { passive: true }); });
+  addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('button')) return;
+    if (e.key === 'ArrowRight') { stop(); go(i + 1, true); } else if (e.key === 'ArrowLeft') { stop(); go(i - 1, true); }
+  });
+
+  /* each board draws itself the first time it comes into view; while scrolling by hand, the counter follows */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !e.target.dataset.seen) draw(e.target); }); }, { threshold: 0.3 });
+    boards.forEach(function (b) { io.observe(b); });
+  }
+  var busy = false;
+  addEventListener('scroll', function () {
+    if (playing || busy || Date.now() < held) return;
+    busy = true;
+    requestAnimationFrame(function () {
+      busy = false;
+      var mid = innerHeight / 2, best = 0, gap = Infinity;
+      boards.forEach(function (b, k) { var r = b.getBoundingClientRect(), g = Math.abs((r.top + r.bottom) / 2 - mid); if (g < gap) { gap = g; best = k; } });
+      if (best !== i) { i = best; show(); }
+    });
+  }, { passive: true });
+  show();
+})();
+</script>
+</body>
+</html>
