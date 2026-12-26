@@ -236,7 +236,13 @@ for k, ps in PLACES.items():
 # ---------- the stops ----------
 SHORT = dict(b1='Idea to App', b2='Discovery', b3='First Proof', L1='Orientation', L2='Interface', L3='Building UI', L4='API', L5='Backend', L6='Databases', L7='Backend to database', L8='End to end MVP', HK='Hackathon',
   L9='LLMs', L10='Tool calling', P2='Write the eval', FP='Sand to LLMs', L11='MCP', L12='Build with tools', L13='RAG', L14='RAG apps', L15='Second brain', L16='The harness', L17='Fine-tuning', L18='Data preparation', L19='Evaluation',
-  A2='Bridge to Module 3', M1='A job as a loop', M2='A small agent', M3='What stays yours', M4='Stop and ask', M5='Prove it works', M6='Runs without you', cap='Capstone')
+  A2='Bridge to Module 3', M1='The agent loop', M2='Building agents', M3='Task decomposition', M4='Human in the loop', M5='Agent evals', M6='Recursive self-improvement', cap='Capstone')
+# Module 3 on this map only: each stop leads with the name the AI field already uses, then the lecture's own title. The current map and the calendar keep their titles.
+M3T = dict(M1=('The agent loop: write any job as a loop', None), M2=('Building agents: build a small agent and run it', None),
+  M3=('Task decomposition: which steps stay yours', 'Break a job into steps and sort each one: a rule, an LLM or a person.'),
+  M4=('Human in the loop: make it stop and ask you', 'The agent pauses for your approval before anything that cannot be undone.'),
+  M5=('Agent evals: prove that it works', 'Score ten runs of your agent, then fix one thing that failed.'),
+  M6=('Recursive self-improvement: let it run without you', 'It runs on a schedule and gets better from its own results, and a person reviews.'))
 LINE = dict(b1='Watch a real problem before you have an idea. Write down where you want to end up, what you saw with your own eyes, and a guess that can turn out wrong.',
   b3='21 days, one observation from your own life, one link a stranger can use.', HK='Take the deterministic app you just deployed and build on it under time pressure, then cross into Probabilistic.',
   P2='Turn the score you gave by feel into a check anyone could run the same way.', FP='From one switch made of sand to a machine that guesses the next word, eight chapters, one drawing you play per lesson.')
@@ -246,11 +252,12 @@ for s in STOPS['stops']:
     i = s['id']
     if i in ('in', 'ns'): continue
     r = RECAP.get(i, {}); e = {'id': i, 'num': s['num'], 'short': SHORT[i], 't': s['t'], 'date': s.get('date'), 'by': s.get('owner'), 'kind': s['kind'], 'v': {}}
+    if i in M3T: e['t'] = M3T[i][0]
     if s.get('end'): e['end'] = s['end']
     for tr, doc in (('code', i), ('nocode', i + 'n')):
         dk = doc if doc in index else i if i in index else None
         rc = r.get('all') or r.get(tr) or {}
-        line = rc.get('line') or KEYS.get(dk or '', {}).get('line') or LINE.get(i) or tidy(s.get('can'))
+        line = (M3T[i][1] if i in M3T else None) or rc.get('line') or KEYS.get(dk or '', {}).get('line') or LINE.get(i) or tidy(s.get('can'))
         v = {'doc': dk, 'line': line, 'para': (index[dk]['para'] if dk else tidy(s.get('lo')) if tidy(s.get('lo')) else tidy(s.get('can')) if i in LINE else ''),
              'places': [list(p) for p in PLACES.get(doc if doc in PLACES else '' if doc.endswith('n') and doc in index else i, [])]}
         if s.get('split') and tr == 'code' and s.get('tCode'): v['t'] = s['tCode']; v['by'] = s.get('codeOwner')

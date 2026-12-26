@@ -24,7 +24,7 @@ const LANDS = {
   camp: { name: 'What to build', q: 'What is worth building?', c: '#F2603C', ci: '#B8431F', soft: '#FCE7DF', mk: '#FBD9CC', of: ['b1', 'b2'] },
   rules: { name: 'Deterministic', q: 'Which steps deserve rules?', c: '#D98E00', ci: '#8A5A00', soft: '#FAEFD5', mk: '#F9E2A9', of: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'] },
   judgment: { name: 'Probabilistic', q: 'Which steps deserve a model?', c: '#6E4BE8', ci: '#5332C9', soft: '#EAE4FB', mk: '#DDD3FA', of: ['L9', 'L10', 'P2', 'FP', 'L11', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19'] },
-  human: { name: 'Human', q: 'Which steps stay human?', c: '#1E9B57', ci: '#167A44', soft: '#DFF2E6', mk: '#C5EBD3', of: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'] },
+  human: { name: 'Agents', q: 'Which steps stay human?', c: '#1E9B57', ci: '#167A44', soft: '#DFF2E6', mk: '#C5EBD3', of: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'] },
   i1: { isle: 1, c: '#5A5A5A', ci: '#444', soft: '#FFFFFF', mk: '#FBD9CC', of: ['b3'] }, i2: { isle: 1, c: '#5A5A5A', ci: '#444', soft: '#FFFFFF', mk: '#F9E2A9', of: ['HK'] },
   i3: { isle: 1, c: '#5A5A5A', ci: '#444', soft: '#FFFFFF', mk: '#DDD3FA', of: ['A2'] }, i4: { isle: 1, c: '#5A5A5A', ci: '#444', soft: '#FFFFFF', mk: '#C5EBD3', of: ['cap'] }
 };
