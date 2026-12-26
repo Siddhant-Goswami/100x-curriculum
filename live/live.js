@@ -188,7 +188,7 @@
       var chips = Object.keys(ROLES).map(function (r) { return '<button class="chip" type="button" data-role="' + r + '" aria-pressed="' + (S.role === r) + '">' + ROLES[r].name + '</button>'; }).join('');
       return '<p class="kick">Live build \u00b7 Sunday 27 December</p>' +
         '<h1>Bring one task you do every week. Leave with it built.</h1>' +
-        '<p class="dek">Today we work the way the person who built Claude Code says he works now. No code. Do this on your phone while we build on screen. It saves as you go.</p>' +
+        '<p class="dek">Bring one task from your job. No code. Do this on your phone while we build on screen. It saves as you go.</p>' +
         '<ol class="road">' +
         '<li><span class="n">1</span><div><b>Sort your week</b><span>What AI does, what it drafts, what stays yours</span></div></li>' +
         '<li><span class="n">2</span><div><b>Write one check</b><span>One sentence a stranger could test</span></div></li>' +
