@@ -55,6 +55,20 @@
       'Turn a customer question into a reply from our policy',
       'Turn a stuck deal into the next move',
       'Turn the week\u2019s orders into a stock reorder list'] },
+    design: { name: 'Designer', tasks: [
+      'Turn a screen into a list of what breaks our design rules',
+      'Turn user feedback into the three things to fix first',
+      'Turn a design into notes a developer can build from',
+      'Turn a brief into three directions to explore',
+      'Turn a long page of copy into labels that fit the screen',
+      'Turn a finished design into a list of every state it needs'] },
+    lead: { name: 'Manager or team lead', tasks: [
+      'Turn my team\u2019s updates into one weekly status report',
+      'Turn meeting notes into action items with owners',
+      'Turn a project plan into this week\u2019s risks',
+      'Turn a teammate\u2019s work into review comments',
+      'Turn three candidates into the one to hire',
+      'Turn a quarter\u2019s numbers into a one-page review'] },
     other: { name: 'Something else', tasks: [
       'Turn meeting notes into action items with owners',
       'Turn a long email thread into a three-line summary',
