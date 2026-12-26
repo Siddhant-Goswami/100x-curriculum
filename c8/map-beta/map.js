@@ -451,6 +451,7 @@ function setMe(m, from) {
   if (way) endWay(); clearFind(true); build();
   if (D && l >= 2) goLevel(S[D.id], Math.min(l, 5), { now: true }); else if (!location.hash) goLevel(null, 1, { dur: 1100, then: () => { zoomDir = 0; } }); /* the first thing you see is your own marks on the whole course */
   dirty = true; note('mapbeta_mine', { here: ME.here, staff: ME.staff });
+  try { parent.postMessage({ type: '100x-map-drawn' }, from); } catch (e) {} /* tells the learner app, and only it, that the trail is on the map */
 }
 addEventListener('message', e => { if (LMS.includes(e.origin) && e.data && e.data.type === '100x-map-me') setMe(e.data.me, e.origin); });
 
